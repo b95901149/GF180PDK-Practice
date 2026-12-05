@@ -33,8 +33,8 @@ CH = [
   title="ch5：RX-5G 改善計畫——從七個問題到 v2 晶片",
   short="製程角、頻寬、完整 LVS、ESD、I/Q 鏡像抑制、線性度與電感 Q 最佳化，整合成 v2 全晶片。",
   tags=["process corners","ESD","LVS","linearity"]),
- dict(n="06", label="v3 面積最小化", dir="06-rx5g-v3", guide="GUIDE_RX5G_v3", video="RX5G_v3_tutorial",
-  title="ch6：RX-5G v3——補增益、算雜訊、加箝位、縮面積",
+ dict(n="06", label="v3 縮面積 beta", dir="06-rx5g-v3", guide="GUIDE_RX5G_v3", video="RX5G_v3_tutorial",
+  title="ch6（beta）：RX-5G v3——補增益、算雜訊、加箝位、縮面積",
   short="R_DEG 取捨補回系統增益、含鏡像摺疊的系統 NF、RC 觸發電源箝位，並把晶粒從 2.79 縮到 2.19 mm²（計畫與佈局經 Fable 審核）。",
   tags=["floorplan","area","ESD clamp","noise figure"]),
 ]

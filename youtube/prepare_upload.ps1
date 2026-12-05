@@ -4,11 +4,12 @@ param([string]$Source = "D:\cursor\openPDK\docs")
 $map = @{
  "00"=@("ngspice_tutorial","ngspice_LNA_tutorial"); "01"=@("xschem_pdk_tutorial","PDK_Xschem_tutorial");
  "02"=@("layout_drc_tutorial","Layout_DRC_tutorial"); "03"=@("lna_design_tutorial","LNA_Design_tutorial");
- "04"=@("rx5g_system_tutorial","RX5G_System_tutorial"); "05"=@("rx5g_improve_tutorial","RX5G_Improve_tutorial") }
+ "04"=@("rx5g_system_tutorial","RX5G_System_tutorial"); "05"=@("rx5g_improve_tutorial","RX5G_Improve_tutorial"); "06"=@("rx5g_v3_tutorial","RX5G_v3_tutorial") }
 $root = Split-Path $PSScriptRoot -Parent
 foreach ($n in $map.Keys | Sort-Object) {
   $d = Join-Path $root "youtube\upload\ch$n"; New-Item -ItemType Directory -Force $d | Out-Null
   $v = Join-Path $Source "$($map[$n][0])\video"
+  if (-not (Test-Path "$v\$($map[$n][1]).mp4")) { Write-Host "ch$n skipped: no video yet ($v)"; continue }
   Copy-Item "$v\$($map[$n][1]).mp4" "$d\video.mp4" -Force
   Copy-Item "$v\$($map[$n][1]).srt" "$d\subtitles.srt" -Force
   $png = Get-ChildItem "$v\preview_*.png" | Select-Object -First 1
