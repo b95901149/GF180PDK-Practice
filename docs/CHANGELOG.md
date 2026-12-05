@@ -4,6 +4,7 @@
 
 | 時間 Time | 更新內容 | What changed |
 |---|---|---|
+| 2026-12-06 03:00 | 附錄 B 影片上架 YouTube（VACASK 諧波平衡與 openEMS 電感，中文配音與字幕）；附錄 B 頁面內嵌影片 | Appendix B video is on YouTube (VACASK harmonic balance and an openEMS inductor, Chinese narration and subtitles) and embedded on its page |
 | 2026-12-06 02:30 | 附錄 B 影片完成（約 8 分鐘，中文配音與字幕）：上傳頁面與檢查清單加入附錄 B | Appendix B video done (about 8 minutes, Chinese narration and subtitles); the upload page and checklist now include appendix B |
 | 2026-12-06 01:30 | 新增附錄 B：VACASK 的諧波平衡（P1dB、IIP3）與 openEMS（GPU）的螺旋電感驗證，含從晶片 GDS 匯入的電磁模擬 | New appendix B: VACASK harmonic balance (P1dB, IIP3) and an openEMS (GPU) spiral-inductor check, including an EM run imported from the chip GDS |
 | 2026-12-05 20:30 | 附錄 A 影片上架 YouTube（VACASK 與 Xyce，中文配音與字幕）；附錄 A 頁面內嵌影片；修正附錄 A：VACASK 0.3.4 有 HB、HBAC、PSS，但還沒有週期雜訊（PNOISE） | Appendix A video is on YouTube (VACASK and Xyce, Chinese narration and subtitles) and embedded on its page; appendix A corrected: VACASK 0.3.4 has HB, HBAC and PSS but no periodic noise (PNOISE) yet |

@@ -10,7 +10,7 @@ FEED = PAGES + "feed.xml"   # RSS built from UPDATES below; every UPDATES line b
 #      subscribe-page link here and re-run. Empty = the site points readers to Blogtrottr instead.
 FOLLOW_IT_URL = ""
 # ---- fill these after each upload: the 11-character ID in https://youtu.be/<ID> ----
-YT_IDS = {"A": "9OikLILZyog", "07": "yA4LhjQ0ZEA", "06": "KklO-6KZdfg", "00": "Z3XDuYYxHmo", "01": "1cRDTIwkcOw", "02": "N-MNAevWBaY", "03": "4gvlmiyZvYQ", "04": "UiMsoICPFAQ", "05": "5IbNAnoHK3Y"}
+YT_IDS = {"B": "GtPaLKm3qR8", "A": "9OikLILZyog", "07": "yA4LhjQ0ZEA", "06": "KklO-6KZdfg", "00": "Z3XDuYYxHmo", "01": "1cRDTIwkcOw", "02": "N-MNAevWBaY", "03": "4gvlmiyZvYQ", "04": "UiMsoICPFAQ", "05": "5IbNAnoHK3Y"}
 
 CH = [
  dict(n="00", label="ngspice×ADS 報告", dir="00-ngspice-ads-report", guide="GUIDE_ngspice_LNA", video="ngspice_LNA_tutorial",
@@ -81,6 +81,8 @@ APPX = [a for a in APPX if (R/"chapters"/a["dir"]).exists()]   # show an appendi
 
 # ---- update log (newest first; Taiwan time UTC+8). Add one line per site update: (time, 中文, English).
 UPDATES = [
+ ("2026-12-06 03:00", "附錄 B 影片上架 YouTube（VACASK 諧波平衡與 openEMS 電感，中文配音與字幕）；附錄 B 頁面內嵌影片",
+                      "Appendix B video is on YouTube (VACASK harmonic balance and an openEMS inductor, Chinese narration and subtitles) and embedded on its page"),
  ("2026-12-06 02:30", "附錄 B 影片完成（約 8 分鐘，中文配音與字幕）：上傳頁面與檢查清單加入附錄 B",
                       "Appendix B video done (about 8 minutes, Chinese narration and subtitles); the upload page and checklist now include appendix B"),
  ("2026-12-06 01:30", "新增附錄 B：VACASK 的諧波平衡（P1dB、IIP3）與 openEMS（GPU）的螺旋電感驗證，含從晶片 GDS 匯入的電磁模擬",

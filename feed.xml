@@ -6,7 +6,14 @@
   <atom:link href="https://b95901149.github.io/GF180PDK-Practice/feed.xml" rel="self" type="application/rss+xml"/>
   <description>New chapters and site changes of GF180PDK Practice, an RF chip flow with open-source tools. GF180PDK 實作練習的新章節與網站更新。</description>
   <language>en</language>
-  <lastBuildDate>Sun, 06 Dec 2026 02:30:00 +0800</lastBuildDate>
+  <lastBuildDate>Sun, 06 Dec 2026 03:00:00 +0800</lastBuildDate>
+  <item>
+   <title>Appendix B video is on YouTube (VACASK harmonic balance and an openEMS inductor, Chinese narration and subtitles) and embedded on its page</title>
+   <link>https://b95901149.github.io/GF180PDK-Practice/#updates</link>
+   <guid isPermaLink="false">gf180pdk-practice-2026-12-06T03:00</guid>
+   <pubDate>Sun, 06 Dec 2026 03:00:00 +0800</pubDate>
+   <description>Appendix B video is on YouTube (VACASK harmonic balance and an openEMS inductor, Chinese narration and subtitles) and embedded on its page / 附錄 B 影片上架 YouTube（VACASK 諧波平衡與 openEMS 電感，中文配音與字幕）；附錄 B 頁面內嵌影片</description>
+  </item>
   <item>
    <title>Appendix B video done (about 8 minutes, Chinese narration and subtitles); the upload page and checklist now include appendix B</title>
    <link>https://b95901149.github.io/GF180PDK-Practice/#updates</link>

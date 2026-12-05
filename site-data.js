@@ -12,6 +12,11 @@ window.SITE = {
  ],
  "updates": [
   {
+   "date": "2026-12-06 03:00",
+   "zh": "附錄 B 影片上架 YouTube（VACASK 諧波平衡與 openEMS 電感，中文配音與字幕）；附錄 B 頁面內嵌影片",
+   "en": "Appendix B video is on YouTube (VACASK harmonic balance and an openEMS inductor, Chinese narration and subtitles) and embedded on its page"
+  },
+  {
    "date": "2026-12-06 02:30",
    "zh": "附錄 B 影片完成（約 8 分鐘，中文配音與字幕）：上傳頁面與檢查清單加入附錄 B",
    "en": "Appendix B video done (about 8 minutes, Chinese narration and subtitles); the upload page and checklist now include appendix B"
@@ -102,7 +107,7 @@ window.SITE = {
    "en": "First release: guides for ch0–ch5, the course site and the YouTube upload kit"
   }
  ],
- "last_update": "2026-12-06 02:30",
+ "last_update": "2026-12-06 03:00",
  "chapters": [
   {
    "n": "00",
@@ -569,7 +574,7 @@ window.SITE = {
    "html_en": "chapters/B-vacask-rf/GUIDE_VACASK_RF.en.html",
    "pdf_en": "chapters/B-vacask-rf/GUIDE_VACASK_RF.en.pdf",
    "md_en": "chapters/B-vacask-rf/GUIDE_VACASK_RF.en.md",
-   "yt": null,
+   "yt": "GtPaLKm3qR8",
    "usage": null,
    "appendix": true,
    "html": "chapters/B-vacask-rf/GUIDE_VACASK_RF.html",
