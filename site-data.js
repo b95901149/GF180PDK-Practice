@@ -238,6 +238,7 @@ window.SITE = {
     "cache_read": 0.2
    },
    "plan": 100.0,
+   "fx": 32.0,
    "lo": 35,
    "hi": 40,
    "windows": [
