@@ -6,7 +6,7 @@ USER, REPO = "b95901149", "GF180PDK-Practice"
 REPO_URL = f"https://github.com/{USER}/{REPO}"
 PAGES = f"https://{USER}.github.io/{REPO}/"
 # ---- fill these after each upload: the 11-character ID in https://youtu.be/<ID> ----
-YT_IDS = {"06": "", "00": "Z3XDuYYxHmo", "01": "1cRDTIwkcOw", "02": "N-MNAevWBaY", "03": "4gvlmiyZvYQ", "04": "UiMsoICPFAQ", "05": "5IbNAnoHK3Y"}
+YT_IDS = {"07": "", "06": "", "00": "Z3XDuYYxHmo", "01": "1cRDTIwkcOw", "02": "N-MNAevWBaY", "03": "4gvlmiyZvYQ", "04": "UiMsoICPFAQ", "05": "5IbNAnoHK3Y"}
 
 CH = [
  dict(n="00", label="ngspice×ADS 報告", dir="00-ngspice-ads-report", guide="GUIDE_ngspice_LNA", video="ngspice_LNA_tutorial",
@@ -37,6 +37,10 @@ CH = [
   title="ch6（beta）：RX-5G v3——補增益、算雜訊、加箝位、縮面積",
   short="R_DEG 取捨補回系統增益、含鏡像摺疊的系統 NF、RC 觸發電源箝位，並把晶粒從 2.79 縮到 2.19 mm²（計畫與佈局經 Fable 審核）。",
   tags=["floorplan","area","ESD clamp","noise figure"]),
+ dict(n="07", label="v3.1 2.0 mm² beta", dir="07-rx5g-v31", guide="GUIDE_RX5G_v31", video="RX5G_v31_tutorial",
+  title="ch7（beta）：RX-5G v3.1——2.0 mm²、把箝位畫進佈局、量 LO 輸出",
+  short="上排焊墊下移把晶粒縮到 1.993 mm²；gLayout 畫出 VDD18 電源箝位並通過 LVS；依實際走線電阻重跑 HBM，誠實列出沒過關的 9 V 與 15 V（計畫與佈局經 Fable 審核）。",
+  tags=["ESD clamp","layout","HBM","area"]),
 ]
 u = json.load(open(R/"docs"/"data_usage.json"))
 rows = u["rows"]
@@ -47,6 +51,7 @@ def f(x): return f"{x:,}"
 PRICE = dict(inp=4.0, out=20.0, cache_write_1h=8.0, cache_write_5m=5.0, cache_read=0.20)
 PLAN_USD = 100.0
 WEEKLY_END = 71   # weekly "all models" meter at the end of ch6 (started at 69%)
+WEEKLY_END7 = 72  # end of ch7 (started at 71%)
 FX = 32.0   # NT$ per US$ (assumed; Oct-2026 market range ~31.5-32.4) -- edit and re-run
 VALUE_LO, VALUE_HI = 35, 40   # author-measured: subscription delivers ~35-40x its fee in API-equivalent value
 WINDOWS = [dict(start="12-04 20:14", end="12-05 01:14", calls=425, usd=59.30), dict(start="12-05 01:16", end="12-05 03:48", calls=329, usd=27.01), dict(start="12-05 10:52", end="12-05 10:57", calls=17, usd=1.05)]  # tools/claude_windows.py
@@ -58,21 +63,26 @@ for c in CH:
 U6 = json.load(open(R/"docs"/"data_usage_ch6.json"))
 CH6 = {k: sum(r[k] for r in U6["rows"]) for k in ("calls","in","out","cache_write","cache_read")}
 CH6["by_model"] = U6["rows"]
+U7 = json.load(open(R/"docs"/"data_usage_ch7.json"))
+CH7 = {k: sum(r[k] for r in U7["rows"]) for k in ("calls","in","out","cache_write","cache_read")}
+CH7["by_model"] = U7["rows"]
 # Future chapters: add a dict to CH above (and copy its folder into chapters/) -- the page picks it up automatically.
-PLANNED = [dict(n="07", title="ch7：（規劃中）箝位佈局、2.0 mm²、金屬填充")]
+PLANNED = [dict(n="08", title="ch8：（規劃中）每個電源焊墊的箝位、重畫 RF 二極體、金屬開槽")]
 for c in CH:
     if c["usage"]: c["usage"]["cost"] = round(cost(c["usage"]), 2); c["usage"]["cost_5m"] = round(cost(c["usage"], "cache_write_5m"), 2)
 CH[6]["usage"] = dict(CH6, cost=U6["total_usd"], cost_5m=U6["total_usd"])
+CH[7]["usage"] = dict(CH7, cost=U7["total_usd"], cost_5m=U7["total_usd"])
 _t = {k: sum(r[k] for r in opus.values()) for k in ("calls","in","out","cache_write","cache_read")}
-COST = dict(price=PRICE, plan=PLAN_USD, fx=FX, lo=VALUE_LO, hi=VALUE_HI, windows=WINDOWS, total=round(cost(_t) + U6["total_usd"], 2), total_5m=round(cost(_t, "cache_write_5m") + U6["total_usd"], 2))
+COST = dict(price=PRICE, plan=PLAN_USD, fx=FX, lo=VALUE_LO, hi=VALUE_HI, windows=WINDOWS, total=round(cost(_t) + U6["total_usd"] + U7["total_usd"], 2), total_5m=round(cost(_t, "cache_write_5m") + U6["total_usd"] + U7["total_usd"], 2))
 COST["ch6_models"] = U6["rows"]
+COST["ch7_models"] = U7["rows"]
 COST["rx5g_est"] = CH[4]["usage"]["cost"]          # user's estimate: earlier RX-5G design ~ one ch4 session
 COST["grand"] = round(COST["total"] + COST["rx5g_est"], 2)
 COST["grand_5m"] = round(COST["total_5m"] + CH[4]["usage"]["cost_5m"], 2)
 site = dict(repo=REPO_URL, pages=PAGES, planned=PLANNED, chapters=[
   dict(c, yt=YT_IDS[c["n"]], html=f"chapters/{c['dir']}/{c['guide']}.html", pdf=f"chapters/{c['dir']}/{c['guide']}.pdf",
        md=f"chapters/{c['dir']}/{c['guide']}.md", video_file=f"youtube/videos/ch{c['n']}_{c['video']}.mp4", folder=f"{REPO_URL}/tree/main/chapters/{c['dir']}") for c in CH],
-  usage=dict(cost=COST, total_opus={k: sum(r[k] for r in opus.values()) + CH6[k] for k in ("calls","in","out","cache_write","cache_read")},
+  usage=dict(cost=COST, total_opus={k: sum(r[k] for r in opus.values()) + CH6[k] + CH7[k] for k in ("calls","in","out","cache_write","cache_read")},
              publishing=[r for r in sonnet]))
 (R/"site-data.js").write_text("window.SITE = " + json.dumps(site, ensure_ascii=False, indent=1) + ";\n", encoding="utf-8")
 
@@ -92,8 +102,8 @@ f"新台幣以 1 USD ≈ NT${FX:g} 換算（假設匯率，市場約 31.5–32.4
 "| 章 | API 等值（USD） | 推估實際花費（USD／NT$） | 占 $100 月費 |", "|---|--:|--:|--:|"]
 def real(v): return f"${v/VALUE_HI:,.2f}–${v/VALUE_LO:,.2f}（NT${v/VALUE_HI*FX:,.0f}–{v/VALUE_LO*FX:,.0f}）", f"{v/VALUE_HI/PLAN_USD:.1%}–{v/VALUE_LO/PLAN_USD:.1%}"
 for c in CH[1:]:
-    r = c["usage"]; a_, b_ = real(r["cost"]); L.append(f"| {c['n']} | ${r['cost']:,.2f}" + ("（多模型，見下）" if c["n"] == "06" else f"（${r['cost_5m']:,.2f}）") + f" | {a_} | {b_} |")
-a_, b_ = real(COST["total"]); L.append(f"| **ch1–ch6 合計** | **${COST['total']:,.2f}（${COST['total_5m']:,.2f}）** | **{a_}** | **{b_}** |")
+    r = c["usage"]; a_, b_ = real(r["cost"]); L.append(f"| {c['n']} | ${r['cost']:,.2f}" + ("（多模型，見下）" if c["n"] in ("06", "07") else f"（${r['cost_5m']:,.2f}）") + f" | {a_} | {b_} |")
+a_, b_ = real(COST["total"]); L.append(f"| **ch1–ch7 合計** | **${COST['total']:,.2f}（${COST['total_5m']:,.2f}）** | **{a_}** | **{b_}** |")
 a_, b_ = real(COST["rx5g_est"]); L.append(f"| RX-5G 前置設計（**估算**，依作者體感約等於一次 ch4） | ${COST['rx5g_est']:,.2f} | {a_} | {b_} |")
 a_, b_ = real(COST["grand"]); L.append(f"| **含 RX-5G 估算總計** | **${COST['grand']:,.2f}** | **{a_}** | **{b_}** |")
 L += ["", "> 「API 等值」是若改用 API 付費的金額；「推估實際花費」是用作者實測倍率反推的訂閱成本，兩者都是估計。RX-5G 前置設計沒有紀錄，為估算值。", "",
@@ -103,6 +113,12 @@ L += ["", "> 「API 等值」是若改用 API 付費的金額；「推估實際�
 for r in U6["rows"]:
     L.append(f"| {r['model']} | {'主對話' if r['who']=='main' else '子代理'} | {f(r['calls'])} | {f(r['out'])} | {f(r['cache_write'])} | {f(r['cache_read'])} | ${r['usd']:.2f} |")
 L += ["", f"ch6 合計 ${U6['total_usd']:.2f} API 等值。實測：做 ch6 期間，帳號的「每週用量（所有模型）」由 69% 升到 {WEEKLY_END}%。", "",
+"## ch7 的模型分工（含子代理）", "",
+"分工同 ch6：Opus 主筆；Fable 審核計畫書與初版佈局；Sonnet 寫 LO 輸出測試平台與出圖；Haiku 跑角落與佈局後驗證。", "",
+"| 模型 | 角色 | 呼叫 | 輸出 tokens | 寫入快取 | 讀取快取 | API 等值 |", "|---|---|--:|--:|--:|--:|--:|"]
+for r in U7["rows"]:
+    L.append(f"| {r['model']} | {'主對話' if r['who']=='main' else '子代理'} | {f(r['calls'])} | {f(r['out'])} | {f(r['cache_write'])} | {f(r['cache_read'])} | ${r['usd']:.2f} |")
+L += ["", f"ch7 合計 ${U7['total_usd']:.2f} API 等值（統計到網站更新前）。實測：做 ch7 期間，每週用量由 71% 升到 {WEEKLY_END7}%。", "",
 "## 5 小時視窗檢查", "",
 "用 [`tools/claude_windows.py`](../tools/claude_windows.py) 把每次呼叫依時間分進 5 小時視窗（UTC+8）：", "",
 "| 視窗 | 時間 | 呼叫 | API 等值 |", "|---|---|--:|--:|"]

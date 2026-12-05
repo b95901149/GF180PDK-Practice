@@ -1,0 +1,134 @@
+{
+ "r_run_v3": 4.7538,
+ "r_run_v31": 1.188,
+ "r_cl_v31": 0.3814545454545454,
+ "r_gnd_v31": 0.1,
+ "vdd18_pad": [
+  {
+   "vpad_pk": 15.09038,
+   "vbank_pk": 13.71338,
+   "vclamp_pk": 4.109615,
+   "iclamp_pk": 1.311094,
+   "corner": "typical",
+   "casc_w": 6.0,
+   "r1": 1.05,
+   "r2": 7.125
+  },
+  {
+   "vpad_pk": 13.39395,
+   "vbank_pk": 12.01425,
+   "vclamp_pk": 4.115813,
+   "iclamp_pk": 1.31367,
+   "corner": "typical",
+   "casc_w": 12.0,
+   "r1": 1.05,
+   "r2": 5.812500000000001
+  },
+  {
+   "vpad_pk": 17.02653,
+   "vbank_pk": 15.4687,
+   "vclamp_pk": 4.603993,
+   "iclamp_pk": 1.308732,
+   "corner": "ss",
+   "casc_w": 6.0,
+   "r1": 1.19,
+   "r2": 8.075
+  },
+  {
+   "vpad_pk": 15.11084,
+   "vbank_pk": 13.54948,
+   "vclamp_pk": 4.611579,
+   "iclamp_pk": 1.311659,
+   "corner": "ss",
+   "casc_w": 12.0,
+   "r1": 1.19,
+   "r2": 6.5875
+  }
+ ],
+ "cases": [
+  {
+   "vpad_pk": 9.664157,
+   "vtap_pk": 2.731479,
+   "vclamp_pk": 2.731402,
+   "vg1_pk": 6.616921,
+   "iclamp_pk": 0.7687936,
+   "vgnd_pk": 7.687936e-05,
+   "tag": "v3",
+   "corner": "typical",
+   "diode_um": 100.0,
+   "r_run": 4.7538,
+   "r_cl": 0.0,
+   "r_gnd": 0.0
+  },
+  {
+   "vpad_pk": 8.988432,
+   "vtap_pk": 3.80603,
+   "vclamp_pk": 3.415837,
+   "vg1_pk": 6.24743,
+   "iclamp_pk": 1.022789,
+   "vgnd_pk": 0.1022789,
+   "tag": "v31",
+   "corner": "typical",
+   "diode_um": 100.0,
+   "r_run": 1.188,
+   "r_cl": 0.3814545454545454,
+   "r_gnd": 0.1
+  },
+  {
+   "vpad_pk": 8.332427,
+   "vtap_pk": 4.04865,
+   "vclamp_pk": 3.625219,
+   "vg1_pk": 5.815553,
+   "iclamp_pk": 1.10991,
+   "vgnd_pk": 0.110991,
+   "tag": "v31",
+   "corner": "typical",
+   "diode_um": 200.0,
+   "r_run": 1.188,
+   "r_cl": 0.3814545454545454,
+   "r_gnd": 0.1
+  },
+  {
+   "vpad_pk": 9.95725,
+   "vtap_pk": 2.889935,
+   "vclamp_pk": 2.889865,
+   "vg1_pk": 6.794882,
+   "iclamp_pk": 0.6996072,
+   "vgnd_pk": 6.996072e-05,
+   "tag": "v3",
+   "corner": "ss",
+   "diode_um": 100.0,
+   "r_run": 4.7538,
+   "r_cl": 0.0,
+   "r_gnd": 0.0
+  },
+  {
+   "vpad_pk": 9.297576,
+   "vtap_pk": 4.020359,
+   "vclamp_pk": 3.614725,
+   "vg1_pk": 6.428565,
+   "iclamp_pk": 0.9383157,
+   "vgnd_pk": 0.1063112,
+   "tag": "v31",
+   "corner": "ss",
+   "diode_um": 100.0,
+   "r_run": 1.188,
+   "r_cl": 0.3814545454545454,
+   "r_gnd": 0.1
+  },
+  {
+   "vpad_pk": 8.570297,
+   "vtap_pk": 4.236378,
+   "vclamp_pk": 3.800965,
+   "vg1_pk": 5.936801,
+   "iclamp_pk": 1.007203,
+   "vgnd_pk": 0.114116,
+   "tag": "v31",
+   "corner": "ss",
+   "diode_um": 200.0,
+   "r_run": 1.188,
+   "r_cl": 0.3814545454545454,
+   "r_gnd": 0.1
+  }
+ ]
+}

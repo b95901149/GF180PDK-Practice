@@ -1,0 +1,129 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><title>第七章（延伸實戰，beta）：RX-5G v3.1——2.0 mm²、把箝位畫進佈局、量 LO 輸出</title><style>
+@page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+body { font-family: "Microsoft JhengHei", "Noto Sans CJK TC", sans-serif; font-size: 10.5pt; line-height: 1.6; color: #222; }
+h1 { font-size: 19pt; border-bottom: 3px solid #1f5f99; padding-bottom: 4px; color: #1f5f99; }
+h2 { font-size: 15pt; color: #1f5f99; border-bottom: 1px solid #ccd; padding-bottom: 2px; margin-top: 22px; page-break-after: avoid; }
+h3 { font-size: 12pt; color: #333; margin-top: 14px; page-break-after: avoid; }
+code { font-family: Consolas, "DejaVu Sans Mono", monospace; background: #f2f4f7; padding: 0 3px; border-radius: 3px; font-size: 9.5pt; }
+pre { background: #f5f7fa; border: 1px solid #dde3ea; border-left: 4px solid #1f5f99; padding: 8px 10px; font-size: 9pt; line-height: 1.4; white-space: pre-wrap; page-break-inside: avoid; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; margin: 8px 0; font-size: 9.5pt; page-break-inside: avoid; }
+th, td { border: 1px solid #c8d0da; padding: 3px 8px; vertical-align: top; }
+th { background: #e8eef5; }
+img { max-width: 100%; max-height: 105mm; display: block; margin: 8px auto 2px auto; border: 1px solid #ccc; box-shadow: 0 1px 4px rgba(0,0,0,.15); }
+.cap { text-align: center; font-size: 9pt; color: #555; margin-bottom: 10px; }
+.fig { page-break-inside: avoid; }
+blockquote { border-left: 4px solid #e0a800; background: #fff8e1; margin: 8px 0; padding: 6px 10px; }
+hr { border: none; border-top: 1px solid #ccd; margin: 18px 0; }
+</style></head><body><h1>第七章（延伸實戰，beta）：RX-5G v3.1——2.0 mm²、把箝位畫進佈局、量 LO 輸出</h1>
+<p>第六章結束時留下幾個題目（第六章第 8 節）。這一章挑其中三個做成 <b>v3.1</b>：</p>
+<ul><li>把晶粒縮到 2.0 mm² 以下。</li><li>把第六章只做了電路模擬的 VDD18 電源箝位真的畫進佈局。</li><li>量 Wilkinson 搬家後 lo1／lo2 的輸出。</li></ul>
+<p>和第六章一樣，每個題目都附區塊圖、電路圖和佈局對照。</p>
+<table><tr><th>#</th><th>題目</th><th>做法</th><th>結果</th></tr><tr><td>B</td><td>晶粒 ≤ 2.0 mm²</td><td>decap 不動，上排焊墊下移 135 µm，兩顆焊墊右移</td><td><b>2.19 → 1.993 mm²</b>，LVS match ✔</td></tr><tr><td>A</td><td>箝位的佈局</td><td>gLayout 產生 BigFET 與反相器，寫死座標擺在 RF 焊墊上方；Fable 審核後修三處電流瓶頸</td><td>LVS match（75 個元件）✔；RF 焊墊 HBM 峰值 <b>9.0 V</b>，超過假設的 6.5 V ✘</td></tr><tr><td>D</td><td>LO 輸出</td><td>佈局後的整晶片測試平台（真實 VCO 驅動），三個角落</td><td>typical −19.3 dBm、S22 −15.1 dB、H2 −28.8 dBc；兩路平衡 0 dB／0°（下限）</td></tr><tr><td>C、E</td><td>開槽、系統 NF</td><td>—</td><td>延到第八章</td></tr></table>
+<blockquote><p><b>本章的分工</b>（作者用 Claude Code 完成，作者本人只做審閱）：</p>
+<ul><li>Opus 5.5：計畫、佈局、報告與網頁。</li><li>Fable 5.2（medium）：審核計畫書與初版佈局各一次。</li><li>Sonnet：寫 LO 輸出測試平台和圖。</li><li>Haiku：批次跑角落與佈局後驗證。</li></ul>
+<p>兩次審核的修訂紀錄在 [PLAN_v7.md](PLAN_v7.md) 第 4 節。</p></blockquote>
+<p>這一章最重要的結果其實是<b>一個沒過關的數字</b>：箝位畫進佈局之後，RF 焊墊在 HBM 下仍有 9 V。第 3 節會說明原因：第六章的模擬假設了一條佈局上放不下的 20 µm 金屬帶。</p>
+<hr>
+<h2>0. 開始之前</h2>
+<h3>0.1 兩份工作副本</h3>
+<pre><code>cp -a /root/rx5g_ch6 /root/rx5g_ch7                         # 模擬用（v3 狀態，R_DEG 180）
+mkdir -p /root/rx5g_ch7L
+rsync -a --exclude run/ /root/rx5g_ch6L/ /root/rx5g_ch7L/   # 佈局用（不含 run/）</code></pre>
+<p>做法和第六章相同：佈局在 <code>rx5g_ch7L</code> 迭代，定版後才用 <code>tools/sync_v3.sh</code> 同步回模擬副本。這樣正在跑的模擬不會讀到改了一半的 <code>routes.json</code>。</p>
+<h3>0.2 本章的工具</h3>
+<table><tr><th>檔案</th><th>用途</th></tr><tr><td><code>tools/patch_b.py</code>、<code>b_build.sh</code></td><td>題目 B：焊墊下移與相關走線</td></tr><tr><td><code>tools/clamp_fets.py</code></td><td>題目 A：用 gLayout 產生 BigFET 與反相器的電晶體</td></tr><tr><td><code>tools/patch_a.py</code>、<code>a_build.sh</code>（重做用 <code>a_rebuild.sh</code>）</td><td>題目 A：箝位的佈局、<code>blocks.clamp</code>、Metal4 帶加寬</td></tr><tr><td><code>tools/lvs_netlist.py</code></td><td>LVS 原理圖網表，加入箝位與它的 dummy</td></tr><tr><td><code>tools/hbm_v31.py</code></td><td>題目 A：依佈局的走線電阻重跑 HBM</td></tr><tr><td><code>tools/lo_out.py</code></td><td>題目 D：佈局後的 LO 輸出測試平台（Sonnet 撰寫）</td></tr><tr><td><code>tools/post_v31_all.sh</code></td><td>佈局後驗證：LNA、線性度、VCO、15 角落（Haiku 執行）</td></tr><tr><td><code>tools/figs_ch7.py</code>、<code>figs_lay_ch7.sh</code>、<code>compose_ch7.py</code></td><td>圖與佈局對照</td></tr></table>
+<hr>
+<h2>1. 計畫與審核</h2>
+<p>計畫書草稿的順序原本是 A → B → C → D → E。Fable 審核的結論是「修改後可執行」，提出 8 項必要修改，其中幾項改變了整章的做法：</p>
+<table><tr><th>審核意見</th><th>原本的計畫</th><th>修改後</th></tr><tr><td>面積算錯</td><td>1460 × 1370 µm</td><td>1460 × 1370 = 2.0002 mm²，不符合 ≤ 2.0，改成 <b>1365 µm</b></td></tr><tr><td>decap 搬家太遠</td><td>把 LNA 上方的 vdd18 decap 搬到右上角</td><td>離 LNA 800 µm，約 20 Ω＋1 nH，在 3.5 GHz 等於沒有去耦。改成 <b>decap 不動、移焊墊</b></td></tr><tr><td>箝位電容不能當 decap</td><td>箝位的 2.5 pF 算進去耦電容</td><td>它串著 280 kΩ，在 RF 頻率沒有作用，刪掉這個說法</td></tr><tr><td>驗收看錯節點</td><td>看箝位節點 &lt; 6.5 V</td><td>第六章的選定案例中箝位節點是 3.92 V，但<b>焊墊是 7.86 V</b>，已經超標。改看焊墊和 LNA 閘極</td></tr><tr><td>金屬帶加不寬</td><td>二極體到 VDD18 的 Metal4 帶加寬到 ≥ 10 µm</td><td>二極體區夾在兩疊 Metal1→MetalTop 之間，最多約 6 µm。改成只在二極體上方加寬</td></tr><tr><td>預算</td><td>五個題目都做</td><td>本章最多用 8% 的週用量：順序改 <b>B → A → D</b>，C、E 延後</td></tr></table>
+<p>第 4 項和第 5 項合起來，就是本章 HBM 沒過關的原因（第 3 節）。</p>
+<hr>
+<h2>2. 題目 B：晶粒縮到 2.0 mm²</h2>
+<h3>2.1 卡住高度的是什麼</h3>
+<p>第六章已經把寬度縮到 1460 µm，寬度被 Wilkinson 兩臂和右緣焊墊卡住，只能縮高度。v3 上緣從下往上依序是：</p>
+<ul><li>LD 電感，頂端 y = 1210。</li><li>vdd18 decap，y 1236–1341。</li><li>焊墊列，y 1400–1480。</li></ul>
+<p>decap 上方到焊墊之間有約 60 µm 的空白，焊墊列本身也只有 5 顆。</p>
+<h3>2.2 做法：decap 不動，移焊墊</h3>
+<p>焊墊整排下移 135 µm（中心從 y 1440 到 1305），晶粒高度 1500 → 1365 µm。</p>
+<p>下移後，vdd18（x 300）和 gnd_t1（x 450）兩顆焊墊會壓到 vdd18 decap（x 129–561）。所以把它們右移到 x 620／740：落在 decap 右緣之外，vddv decap 頂端（y 1251）之上。</p>
+<p>連帶要改的走線：</p>
+<table><tr><th>走線</th><th>v3</th><th>v3.1</th></tr><tr><td>vdd18 焊墊 → decap 匯流排</td><td>x 300 垂直下來</td><td>焊墊左緣在 y 1290 往左接到 decap 匯流排（70 µm）</td></tr><tr><td>vddv 焊墊引線</td><td>y 1400 → 1200</td><td>y 1265 → 1200</td></tr><tr><td>vtune 的 Metal3 立管</td><td>上到 y 1380 再橫走</td><td>在 y 1258 的縫橫走（vddv decap 頂 1251 與焊墊底 1265 之間）</td></tr></table>
+<div class="fig"><img src="img/l_top_v3_v31.png"><div class="cap">上緣的對照：v3（左）與 v3.1（右）</div></div>
+<div class="fig"><img src="img/l_chip_v3_v31.png"><div class="cap">整晶片對照（Metal1 地平面隱藏）</div></div>
+<h3>2.3 結果</h3>
+<table><tr><th>項目</th><th>v3</th><th>v3.1</th></tr><tr><td>晶粒</td><td>1460 × 1500 µm = 2.19 mm²</td><td><b>1460 × 1365 µm = 1.993 mm²</b></td></tr><tr><td>LVS</td><td>match（65 個元件）</td><td>match（65 個元件；加入箝位後 75 個）</td></tr><tr><td>DRC</td><td>3 處 MSLOT.1</td><td>7 處 MSLOT.1（新增 4 處都是上排焊墊之間的 Metal1 地填充）</td></tr></table>
+<div class="fig"><img src="img/f_area.png"><div class="cap">晶粒面積的演進</div></div>
+<p>Fable 在佈局審核時評估過還能不能再縮：</p>
+<ul><li><b>上緣</b>：已被「vdd18 decap 頂 1341 與 LD 頂 1210」以及「焊墊底 1265 與 vddv decap 頂 1251」兩處卡住。要再降，兩組 decap 得一起搬，最多省約 40 µm（3%）。</li><li><b>右緣</b>：被焊墊和 LPF／Wilkinson 電感卡住。</li><li><b>下緣</b>：被焊墊和 vdd33 decap 卡住。</li></ul>
+<p>所以 1.993 mm² 是「只移焊墊」能做到的最小值。另外，上排焊墊的節距變成 120／260／150／150 µm，打線沒問題，但不適合固定節距的探針卡。</p>
+<hr>
+<h2>3. 題目 A：把箝位畫進佈局</h2>
+<h3>3.1 電路（承接第六章）</h3>
+<div class="fig"><img src="img/s_clamp.png"><div class="cap">RC 觸發的 NMOS 箝位（第六章）</div></div>
+<table><tr><th>元件</th><th>尺寸</th><th>佈局做法</th></tr><tr><td>BigFET（nfet_03v3）</td><td>W 2000 µm、L 0.28 µm</td><td>5 個 gLayout 區塊，每塊 20 指 × 20 µm</td></tr><tr><td>第三級反相器</td><td>N 200／P 400 µm</td><td>各一個 gLayout 電晶體（20 指）</td></tr><tr><td>第二級</td><td>N 33.6／P 67.2 µm</td><td>4 指／8 指</td></tr><tr><td>第一級</td><td>N 5.6／P 11.2 µm</td><td>1 指／2 指</td></tr><tr><td>R</td><td>280 kΩ</td><td>ppolyf_u_1k，1 µm 寬，折成 5 條 56 µm</td></tr><tr><td>C</td><td>2.5 pF</td><td>MIM 35.4 µm 見方</td></tr></table>
+<p>LVS 的原理圖網表多了一個 <code>clamp</code> 子電路（<code>blocks.clamp</code>）。gLayout 會在每個電晶體兩端加 dummy 指，所以原理圖也要列出它們：NMOS dummy 增加 248 µm（接 gnd），PMOS dummy 68 µm（接 vdd18）。</p>
+<h3>3.2 擺在哪裡</h3>
+<p>RF 焊墊上方、gnd_rf2 焊墊（y 810–890）和 LD 電感（x ≥ 137）之間，有一塊約 100 × 300 µm 的空位：</p>
+<ul><li>BigFET 的 5 個區塊直放在 x = 45，源極經 tie ring 接 Metal1 地平面，就近回到 gnd_rf2。</li><li>汲極用 Metal4 接到 x = 125 的 vdd18 立管。二極體的 ESD 電流就是從這根立管上來。</li><li>反相器排成兩列（NMOS 在 y 1078、PMOS 在 y 1105），RC 放在最上面。</li><li>每一級的輸入用一條 Metal3 直線連 N、P 閘極，輸出用另一條 Metal3 連兩個汲極；級與級之間改走 Metal4，避免和源極跳線短路。</li></ul>
+<div class="fig"><img src="img/l_clamp.png"><div class="cap">箝位的佈局（x 0–140 µm、y 880–1225 µm）</div></div>
+<h3>3.3 LVS 除錯：兩個名字的問題</h3>
+<p>第一次 LVS 有 18 個元件不符，但抽出的電晶體尺寸全部正確。問題出在<b>標籤</b>：</p>
+<ol><li>電阻兩端的標籤寫反，把 <code>vdd18</code> 標到 RC 節點上。</li><li>箝位內部的節點取名 <code>n1</code>，而 LNA 裡已經有一個 <code>n1</code>（CIN 和 LG 之間）。KLayout 會把同名標籤的網路合併，結果 LNA 的 CIN、CEX、M1 全部對不上。</li></ol>
+<p>把箝位內部的節點改成 <code>cl_a</code>、<code>cl_n1</code>、<code>cl_n2</code>、<code>cl_n3</code> 之後，<b>75 個元件全部相符</b>。教訓：用寫死座標加文字標籤的產生器，網路名稱是全晶片共用的命名空間。</p>
+<h3>3.4 Fable 審核初版佈局：三個電流瓶頸</h3>
+<table><tr><th>瓶頸</th><th>初版</th><th>修改後</th></tr><tr><td>源極回地</td><td>每塊只在軌的右端有 2 條 0.6 µm 跳線；電流要沿 0.5 µm 的 Metal2 源極軌橫走約 25 µm</td><td>4 條 1.5 µm 跳線沿軌均布；每塊 4 座 8 µm 的 Metal1 橋接到地平面</td></tr><tr><td>汲極取出</td><td>每塊只在 20% 處取一點，接一條 5 µm 的 Metal4 帶</td><td>4 個取出點和源極跳線交錯；每塊上方一片 22 µm 的 Metal4，再接一條 28 µm 寬的 vdd18 匯流排（都低於 30 µm 的開槽門檻）</td></tr><tr><td>二極體頂端的頸部</td><td>10 µm 帶從 y 803 才開始，中間 3.5 µm 只有 2.5 µm 寬</td><td>從 y 800.1 開始，頸部補一塊 6 µm 寬的 Metal4</td></tr></table>
+<p>同一輪 DRC 也抓到一個 <code>V2.3b</code>（PMOS n-well tie 的 Via2 落在 Metal2 外面），把取出點往內移 0.7 µm 後消失。</p>
+<p>最後的結果：</p>
+<ul><li>LVS match。</li><li>DRC 只剩 8 處 MSLOT.1，都是 Metal1 地填充或 v3 原有的，留給第八章的開槽。</li></ul>
+<h3>3.5 HBM：依佈局的走線電阻重跑</h3>
+<p><code>tools/hbm_v31.py</code> 用第六章的 HBM 波形（1.33 A、150 ns），把路徑上每一段的 Metal4 電阻依實際佈局代入。另外加上 LNA 閘極：CIN 3 pF 接到 g1，g1 到地約 0.57 pF。</p>
+<div class="fig"><img src="img/b_esd_v31.png"><div class="cap">兩條 ESD 放電路徑與佈局抽出的電阻（紅色為主要電阻）</div></div>
+<div class="fig"><img src="img/f_hbm.png"><div class="cap">HBM 峰值電壓：第六章的假設 vs v3.1 的實際佈局</div></div>
+<table><tr><th>案例（typical）</th><th>焊墊峰值</th><th>LNA 閘極 g1</th><th>立管</th><th>箝位電流</th></tr><tr><td>v3 假設：箝位直接在立管上，二極體旁 2.5 µm 帶 + 132 µm 的 2.5 µm 帶</td><td>9.66 V</td><td>6.62 V</td><td>2.73 V</td><td>0.77 A</td></tr><tr><td><b>v3.1 實際佈局</b>（10 µm 帶、22 µm 汲極帶、接地回路）</td><td><b>8.99 V</b></td><td><b>6.25 V</b></td><td>3.81 V</td><td>1.02 A</td></tr><tr><td>v3.1，二極體加長到 200 µm</td><td>8.33 V</td><td>5.82 V</td><td>4.05 V</td><td>1.11 A</td></tr><tr><td>（ss 角落）v3.1</td><td>9.30 V</td><td>6.43 V</td><td>4.02 V</td><td>0.94 A</td></tr></table>
+<p><b>結論：焊墊峰值仍然超過 6.5 V 的假設上限，題目 A 的 HBM 驗收沒有過。</b></p>
+<p>和第六章的 7.86 V 差在哪裡？第六章選定的案例假設二極體旁那段金屬帶是 <b>20 µm 寬</b>，而且箝位就接在二極體末端。實際佈局裡：</p>
+<ul><li>二極體旁那段帶夾在兩疊 Metal1→MetalTop 之間，只能是 2.5 µm。4 段合計約 3.6 Ω，1.3 A 流過就有約 4–5 V 壓降。這是現在最大的一段電阻。</li><li>二極體上方加寬到 10 µm 之後，那一段從 4.75 Ω 降到 1.19 Ω，焊墊只降了 0.7 V。</li></ul>
+<p>所以真正要改的是<b>二極體本身的佈局</b>：</p>
+<ul><li>把二極體改成多條並排、金屬從兩側取出的結構，讓電流不必沿著 100 µm 長的細帶走。</li><li>或改用二極體直接疊在 VDD18 匯流排下方的寫法。</li></ul>
+<p>這要重畫 RF 焊墊旁的二極體區，並重驗 S11，留到第八章。</p>
+<p>RF 的部分：加寬的 Metal4 帶在 y ≥ 800、x 109–119，rfin 的 MetalTop 在 y 745–755，兩者沒有重疊，加給 rfin 的電容可以忽略。佈局後的 LNA 六角落 S11 仍是最差 −10.7 dB（第 5 節）。</p>
+<h3>3.6 新發現：vdd18 焊墊對地放電</h3>
+<p>Fable 審核時指出另一個問題：題目 B 把 vdd18 焊墊移到 x = 620，離箝位（x 45–128）變遠了。放電路徑是：</p>
+<p>焊墊 → decap 匯流排 → (300, 1218) → (125, 1218) → 立管往下到箝位</p>
+<p>全程約 500 µm 的 6 µm Metal4，約 7 Ω。</p>
+<table><tr><th>案例（vdd18 焊墊 HBM）</th><th>焊墊峰值</th><th>decap 匯流排</th><th>箝位電流</th></tr><tr><td>typical，cascode 帶 6 µm（現況）</td><td><b>15.1 V</b></td><td>13.7 V</td><td>1.31 A</td></tr><tr><td>typical，cascode 帶加寬到 12 µm</td><td>13.4 V</td><td>12.0 V</td><td>1.31 A</td></tr><tr><td>ss，6 µm</td><td>17.0 V</td><td>15.5 V</td><td>1.31 A</td></tr></table>
+<p>箝位本身完全導通（1.31 A，節點 4.1 V），但<b>箝位和焊墊之間的 7 Ω</b> 讓 decap 匯流排衝到 13 V 以上，而 LNA 的 LD 和 cascode 就接在這裡。加寬一段帶沒有用。</p>
+<p>正確的做法是<b>每個電源焊墊旁都放一顆箝位</b>（或用一條低阻的 ESD 匯流排把它們連起來）。這是 v3.1 最重要的已知問題，也是第八章的第一個題目。</p>
+<h3>3.7 這一節沒有驗證的</h3>
+<ul><li>PDK 模型沒有 snapback 和熱效應；BigFET 沒有做矽化物阻擋（SAB）鎮流，靠 MOS 導通模式；箝位電壓必須低於 snapback。</li><li>gLayout 內部指狀 Metal1 與 via 的數量沒有逐一檢查；走線電阻是手算，不是寄生抽取。</li><li>只驗了 RF 焊墊與 vdd18 焊墊對地；vdd33、vddv、IF、vtune、ibias 焊墊都沒有保護，也沒有 CDM。</li><li>新增的金屬離 LD 約 25 µm，沒有做電磁模擬。</li></ul>
+<hr>
+<h2>4. 題目 D：LO 輸出（lo1／lo2）</h2>
+<h3>4.1 測試平台</h3>
+<p><code>tools/lo_out.py</code>（Sonnet 撰寫）直接用整晶片的佈局後網表：</p>
+<ul><li>鏈路：真實的 VCO → LO buffer → LPF → Wilkinson → lo1、lo2 各接 50 Ω，<code>routes.json</code> 的每一條走線都以 R-L 加兩端 C/2 帶入。</li><li>暫態：2 ps 步長，取最後 60 ns 加 Hann 窗做 FFT，量基波與 2 倍頻。</li><li>S22：另跑一次 AC，在焊墊注入 1 A 電流，扣掉 50 Ω 負載。這是 DC 工作點，VCO 沒有起振。</li></ul>
+<h3>4.2 結果</h3>
+<div class="fig"><img src="img/f_lo.png"><div class="cap">LO 輸出：功率、二次諧波、S22（三個角落）</div></div>
+<table><tr><th>角落</th><th>振盪頻率</th><th>lo1／lo2 功率</th><th>二次諧波</th><th>S22</th><th>振幅差／相位差</th></tr><tr><td>typical 27 °C（V_TUNE 0.68 V）</td><td>3.588 GHz</td><td>−19.25 dBm</td><td>−28.8 dBc</td><td>−15.1 dB</td><td>0.0 dB／0.0°</td></tr><tr><td>ss 85 °C</td><td>3.479 GHz</td><td>−21.26 dBm</td><td>−32.2 dBc</td><td>−16.0 dB</td><td>0.0 dB／0.0°</td></tr><tr><td>ff −40 °C</td><td>3.694 GHz</td><td>−17.87 dBm</td><td>−27.3 dBc</td><td>−14.2 dB</td><td>0.0 dB／0.0°</td></tr><tr><td>typical，V_TUNE 0.62 V</td><td>3.560 GHz</td><td>−19.31 dBm</td><td>−28.7 dBc</td><td>−15.1 dB</td><td>0.0 dB／0.0°</td></tr></table>
+<ul><li>S22 三個角落都 &lt; −10 dB ✔，二次諧波 −27 dBc 以下。</li><li><b>兩路完全相等不是量測結果</b>。<code>routes.json</code> 裡 lo1、lo2 的走線相同，Wilkinson 的網表也是對稱的，所以模擬只能得到 0。電感之間的互耦（LF、LWB、LWC 靠得很近）沒有模型，真實的不平衡只會更大。這裡的 0 dB／0° 只是<b>下限</b>，要電磁模擬才能回答。</li><li>計畫裡「和 v2 比較、微調 CW／CF2」依審核意見刪除。</li></ul>
+<hr>
+<h2>5. 佈局後驗證（v3.1）</h2>
+<p>佈局定版後同步回模擬副本，由 Haiku 跑 <code>tools/post_v31_all.sh</code>：</p>
+<table><tr><th>項目</th><th>v3</th><th>v3.1</th><th>差</th></tr><tr><td>LNA 最差 S11（六角落，3.3–3.8 GHz）</td><td>−10.7 dB</td><td>−10.7 dB</td><td>0</td></tr><tr><td>LNA NF（typical，3.5 GHz）</td><td>2.80 dB</td><td>2.80 dB</td><td>0</td></tr><tr><td>線性度：CG／IIP3（typical 27 °C）</td><td>23.16 dB／−9.42 dBm</td><td>23.16 dB／−9.42 dBm</td><td>0</td></tr><tr><td>IIP3（ss 85 °C／ff −40 °C）</td><td>−8.83／−10.97 dBm</td><td>−8.83／−10.97 dBm</td><td>0</td></tr><tr><td>VCO 調諧範圍 typical（V_TUNE 0 → 1.8 V）</td><td>3.47–3.93 GHz</td><td>3.472–3.930 GHz</td><td>0</td></tr><tr><td>VCO 調諧範圍 ss／ff</td><td>3.37–3.78／3.57–4.08 GHz</td><td>3.372–3.782／3.569–4.083 GHz</td><td>0</td></tr><tr><td>15 角落系統 CG（typical 27 °C）</td><td>25.12 dB</td><td>25.09 dB</td><td>−0.03 dB</td></tr><tr><td>15 角落系統 CG（最小／最大）</td><td>19.65／28.33 dB</td><td>19.79／28.34 dB</td><td>+0.14／+0.01 dB</td></tr><tr><td>LO 鎖定</td><td>15／15</td><td>15／15</td><td>✔</td></tr></table>
+<p>計畫的驗收門檻是 S11、NF、CG 的變化都 &lt; 0.3 dB，全部通過。題目 B 只動了直流網路：焊墊、vdd18／vddv 的引線、vtune 的走線。這些走線的寄生在 RF 頻率幾乎沒有影響，所以結果和預期一致。</p>
+<p>要注意的是，LNA 和線性度的測試平台本來就不含焊墊位置與箝位。真正受新走線影響的只有 15 角落的系統模擬（它讀 <code>routes.json</code>）和 VCO（vtune 改線），兩者的變化都在 0.15 dB 以內。</p>
+<p>各角落的 CG：</p>
+<table><tr><th>角落</th><th>−40 °C</th><th>27 °C</th><th>85 °C</th></tr><tr><td>typical</td><td>27.33</td><td>25.09</td><td>22.65</td></tr><tr><td>ff</td><td>28.34</td><td>26.24</td><td>23.61</td></tr><tr><td>ss</td><td>24.78</td><td>22.50</td><td>19.79</td></tr><tr><td>fs</td><td>27.63</td><td>25.83</td><td>23.72</td></tr><tr><td>sf</td><td>26.77</td><td>24.02</td><td>21.28</td></tr></table>
+<hr>
+<h2>6. v3.1 規格總表</h2>
+<table><tr><th>規格</th><th>目標</th><th>v3</th><th>v3.1</th><th></th></tr><tr><td>頻段 S11 &lt; −10 dB（3.3–3.8 GHz，六角落）</td><td>全部涵蓋</td><td>最差 −10.7 dB</td><td>最差 −10.7 dB</td><td>✔</td></tr><tr><td>系統 CG（typical 27 °C）</td><td>≥ 25 dB</td><td>25.12 dB</td><td>25.09 dB</td><td>✔</td></tr><tr><td>系統 CG（15 角落最差）</td><td>—</td><td>19.65 dB</td><td>19.79 dB</td><td>✔</td></tr><tr><td>IIP3（最差角落 ff −40 °C）</td><td>≥ −11 dBm</td><td>−10.97 dBm</td><td>−10.97 dBm</td><td>✔（餘裕 0.03 dB）</td></tr><tr><td>LO 鎖定（15 角落）</td><td>全部</td><td>全部</td><td>全部</td><td>✔</td></tr><tr><td>LO 輸出（typical）</td><td>—</td><td>未量</td><td>−19.3 dBm、S22 −15.1 dB、H2 −28.8 dBc</td><td>參考</td></tr><tr><td>ESD：RF 焊墊 HBM 峰值</td><td>&lt; 6.5 V（假設）</td><td>電路模擬 7.86 V（假設 20 µm 帶）</td><td><b>8.99 V</b>（實際佈局）</td><td>✘</td></tr><tr><td>ESD：vdd18 焊墊 HBM 峰值</td><td>&lt; 6.5 V（假設）</td><td>未驗</td><td><b>15.1 V</b></td><td>✘</td></tr><tr><td>箝位</td><td>畫進佈局</td><td>電路驗證</td><td>佈局＋LVS ✔</td><td>✔</td></tr><tr><td>晶粒面積</td><td>≤ 2.0 mm²</td><td>2.19 mm²</td><td><b>1.993 mm²</b></td><td>✔</td></tr><tr><td>LVS／DRC</td><td>clean</td><td>match／3 處 MSLOT</td><td>match（75 個元件）／8 處 MSLOT（全是地填充或 v3 原有的）</td><td>✔（MSLOT 留給第八章）</td></tr></table>
+<p>ESD 兩列沒過，所以 v3.1 <b>不能寫「ESD ✔」</b>：箝位已經在佈局裡，但放電路徑還不夠低阻。</p>
+<hr>
+<h2>7. 總結：這一章學到的事</h2>
+<table><tr><th>題目</th><th>學到的</th></tr><tr><td>B</td><td>縮面積前先看清楚「卡住的是哪兩件東西」；能移焊墊就別搬 decap，電源網路不動，驗收風險最低</td></tr><tr><td>A</td><td>模擬時假設的金屬寬度，要先問佈局放不放得下；<b>ESD 驗收要看焊墊，不是箝位節點</b></td></tr><tr><td>A</td><td>移動電源焊墊會改變 ESD 路徑；箝位要放在每個電源焊墊旁，不是放在「有空位的地方」</td></tr><tr><td>A</td><td>寫死座標的產生器裡，網路名稱是全晶片共用的；同名標籤會被 LVS 合併</td></tr><tr><td>D</td><td>對稱的網表只會給出 0 的不平衡；數字是 0 時，要先問模型裡有沒有會讓它不是 0 的東西</td></tr><tr><td>審核</td><td>計畫審核抓到面積差 200 µm²、decap 搬太遠、驗收節點看錯；佈局審核抓到三個電流瓶頸和 vdd18 焊墊的新路徑</td></tr></table>
+<hr>
+<h2>8. 還沒做的（第八章的題目）</h2>
+<ol><li><b>每個電源焊墊旁都要有箝位</b>：vdd18 焊墊旁加第二顆箝位，或建一條 ESD 匯流排。</li><li><b>重畫 RF 二極體</b>：多條並排、兩側取出，讓焊墊峰值降到 6.5 V 以下，並重驗 S11。</li><li><b>MSLOT 開槽與密度填充</b>（8 處 MSLOT.1 全部是 Metal1 地填充或 v3 原有的）。</li><li><b>R_DEG 180 Ω 的系統 NF</b>，把 LNA 雜訊完整放進暫態雜訊模擬（只跑 typical 一點）。</li><li><b>電感互耦的電磁模擬</b>：lo1／lo2 的真實不平衡、新增金屬對 LD 的影響。</li><li><b>I/Q 混頻器</b>：架構改版。</li></ol>
+<hr>
+<h2>附錄：本章的模擬紀錄</h2>
+<table><tr><th>紀錄</th><th>內容</th></tr><tr><td><code>data/area_v31.json</code>、<code>gds/rx5g_top_v31.gds</code></td><td>題目 B、A：區塊面積與最終佈局</td></tr><tr><td><code>lvs/report.txt</code>、<code>logs/chip_drc_v31_main.*</code>、<code>logs/chip_drc_v31a_main.*</code></td><td>LVS；DRC（只有題目 B／加入箝位後）</td></tr><tr><td><code>data/hbm_v31.json</code>、<code>logs/clamp_hbm31_*</code></td><td>題目 A：HBM</td></tr><tr><td><code>data/lo_out_*.json</code>、<code>logs/lo_out_*.log</code></td><td>題目 D：LO 輸出</td></tr><tr><td><code>data/esd_lna_cex0.27_v31.json</code>、<code>data/lin_tb.jsonl</code>、<code>data/vco_v31.json</code>、<code>data/corner_*.jsonl</code>、<code>logs/post_v31_*.log</code></td><td>佈局後驗證</td></tr></table></body></html>
