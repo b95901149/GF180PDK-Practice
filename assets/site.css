@@ -7,14 +7,15 @@
   --r:12px; --maxw:1120px;
   --sans:"Segoe UI","PingFang TC","Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei",system-ui,-apple-system,sans-serif;
   --mono:ui-monospace,"Cascadia Code","SF Mono",Consolas,"DejaVu Sans Mono",monospace;
-  color-scheme:light dark;
+  color-scheme:light;
 }
-@media (prefers-color-scheme:dark){:root{
+/* dark theme only on request (theme button, saved in localStorage) */
+:root[data-theme=dark]{color-scheme:dark;
   --bg:#0d1117; --surface:#151b23; --surface-2:#1b232d; --ink:#e6edf3; --mut:#9aa6b2; --line:#29323d;
   --ac:#5cc6e3; --ac-ink:#06232c; --ac-soft:#12303a; --cu:#e39a62; --poly:#e0705f; --m1:#6fa8e6; --m2:#ad92e6;
   --warn-bg:#251d0e; --warn-line:#6e521d; --warn-ink:#ffdca6;
   --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.25);
-}}
+}
 *{box-sizing:border-box}
 html{scroll-padding-top:72px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 var(--sans);-webkit-text-size-adjust:100%}
@@ -32,6 +33,8 @@ code{font-family:var(--mono);font-size:.9em;background:var(--surface-2);padding:
 .topbar .wrap{display:flex;align-items:center;gap:18px;height:60px}
 .brand{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font-weight:700;white-space:nowrap;letter-spacing:.01em}
 .brand svg{flex:none}
+.theme-btn{flex:none;display:grid;place-items:center;width:36px;height:36px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);cursor:pointer;font-size:17px;line-height:1}
+.theme-btn:hover{border-color:var(--ac);color:var(--ac)}
 .tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;margin-left:auto;mask-image:linear-gradient(90deg,#000 92%,transparent)}
 .tabs::-webkit-scrollbar{display:none}
 .tabs a{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:46px;padding:6px 14px;border-radius:10px;color:var(--mut);text-decoration:none;font-size:1.05rem;font-weight:500;line-height:1.2}
