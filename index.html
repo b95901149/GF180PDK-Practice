@@ -418,7 +418,7 @@ function chapterView(c){
   <div class="ch-top">
     <div class="player">${c.yt
       ? `<iframe src="https://www.youtube-nocookie.com/embed/${esc(c.yt)}" title="${T('影片：','Video: ')}${esc(title)}" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe>`
-      : `<div class="no">${c.appendix ? T('附錄沒有影片，請看本頁的教材連結','No video for appendices — use the guide links on this page') : T('影片即將上架','Video coming soon')}</div>`}</div>
+      : `<div class="no">${c.appendix && !c.video ? T('附錄沒有影片，請看本頁的教材連結','No video for appendices — use the guide links on this page') : T('影片即將上架','Video coming soon')}</div>`}</div>
     <aside class="side" aria-label="${T('本章資源','Chapter resources')}">
       <h2>${T('本章資源','Chapter resources')}</h2>
       ${EN && c.yt ? '<p class="muted">The video is narrated in Chinese, with Chinese subtitles.</p>' : ''}

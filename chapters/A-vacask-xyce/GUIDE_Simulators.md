@@ -2,7 +2,7 @@
 
 第 0 章用 ngspice 模擬 RX-5G 的 LNA，再和商用的 ADS 對照，證明開源工具的結果可信。這個附錄再加入兩個開源模擬器：
 
-- **VACASK**：斯洛維尼亞盧比安納大學開發的新模擬器，元件模型全部是 Verilog-A，內建諧波平衡（HB）和 PSS／PNOISE。
+- **VACASK**：斯洛維尼亞盧比安納大學開發的新模擬器，元件模型全部是 Verilog-A，內建諧波平衡（HB）、HBAC 與 PSS（含振盪器）；0.3.4 版還沒有週期雜訊分析（PNOISE）。
 - **Xyce**：美國 Sandia 國家實驗室開發的平行化 SPICE 模擬器。
 
 兩者都用第 0 章的同一顆電晶體和同一顆 LNA，和 ngspice、ADS 的數值逐項比對，最後再比較速度。
@@ -67,7 +67,7 @@
 | 授權 | AGPL-3.0 | GPL-3.0 |
 | 元件模型 | 全部是 Verilog-A，用 OpenVAF 編譯成 OSDI 動態庫 | 內建 C++ 模型，也可以接 Verilog-A |
 | 網表語法 | 類似 Spectre 的自有格式 | SPICE（接近 PSpice／HSPICE） |
-| RF 分析 | `acsp`（S 參數）、`noise`、**HB**、**PSS／PAC／PNOISE** | `.LIN`（S 參數）、`.NOISE`、**HB** |
+| RF 分析 | `acsp`（S 參數）、`noise`、**HB**、**HBAC**、**PSS**（含振盪器）；0.3.4 版沒有 PNOISE | `.LIN`（S 參數）、`.NOISE`、**HB** |
 | 參數掃描 | 任何分析都能多層巢狀掃描，不必重新讀網表 | `.STEP`、`.SAMPLING` |
 | 平行化 | OpenMP（元件計算） | MPI（大電路） |
 | 成熟度 | 新（0.3 版），文件還在補 | 成熟，文件完整 |
@@ -617,7 +617,7 @@ N=5 bash /mnt/d/cursor/openPDK/docs/vacask_tutorial/tools/bench.sh   # 約 4 分
 
 - **小訊號分析（< 0.2 秒）比的其實是啟動時間。** ngspice 啟動最快；VACASK 要載入 BSIM4 等 OSDI 動態庫，多約 0.05 秒；Xyce 啟動要初始化 Trilinos，約 0.5 秒。這些時間對人來說都感覺不到。
 - **計算量大的暫態，VACASK 比 ngspice 快約 1.7 倍、比 Xyce 快約 2.6 倍**，而且模擬越長，啟動時間的比重越小，倍數越接近真正的計算速度。200 ns 的暫態，VACASK 省下 5.5 秒（對 ngspice）和 12 秒（對 Xyce）。
-- **以第 0 章這種規模（約 15 顆元件的 LNA），速度不是換模擬器的理由。** 全部工作都在 20 秒內完成。VACASK 的速度優勢要在長時間暫態、大量掃描或更大的電路才看得出來；它真正的特色是 HB、PSS／PNOISE 這些 ngspice 沒有的 RF 分析。
+- **以第 0 章這種規模（約 15 顆元件的 LNA），速度不是換模擬器的理由。** 全部工作都在 20 秒內完成。VACASK 的速度優勢要在長時間暫態、大量掃描或更大的電路才看得出來；它真正的特色是 HB、HBAC、PSS 這些 ngspice 沒有的 RF 穩態分析（0.3.4 版還沒有週期雜訊）。
 - Xyce 的優勢是 MPI 平行化，適合上萬顆元件的電路；這裡用序列版跑小電路，看不出它的強項。
 
 ---

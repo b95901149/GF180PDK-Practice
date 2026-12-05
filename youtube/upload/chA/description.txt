@@ -1,0 +1,13 @@
+在 WSL 安裝 VACASK、從原始碼編譯 Xyce，轉換 GF180 模型，把第 0 章的電晶體與 LNA 和 ngspice、ADS 逐項比對，並比較速度；找出 BSIM4 4.5／4.8 版本差異造成的 0.08 % 電流與 0.33 dB NF 差，修好 PDK Xyce 模型卡的兩個問題；200 ns 暫態 VACASK 比 ngspice 快 1.7 倍。
+
+📄 PDF 報告下載：https://b95901149.github.io/GF180PDK-Practice/chapters/A-vacask-xyce/GUIDE_Simulators.pdf
+📄 English PDF: https://b95901149.github.io/GF180PDK-Practice/chapters/A-vacask-xyce/GUIDE_Simulators.en.pdf
+教材本文：https://github.com/b95901149/GF180PDK-Practice/tree/main/chapters/A-vacask-xyce
+
+📚 完整圖文教材（Markdown/PDF/HTML）與原始碼：https://github.com/b95901149/GF180PDK-Practice
+🌐 課程網頁：https://b95901149.github.io/GF180PDK-Practice/
+
+⚠️ 關於這支影片：本系列由作者在 Claude Code（Claude Opus 5.5，Medium 推理強度）協助下完成；作者本身沒有太多電路與佈局設計經驗，角色是審核 AI 產出的內容。目標是熟悉整套開源工具鏈（GF180MCU PDK、Xschem、ngspice、KLayout、Magic/Netgen），不是做出高性能的晶片，數據請當作學習範例。
+🔊 旁白為 AI 合成語音（Microsoft Edge neural TTS，zh-TW），字幕為內嵌字幕，另附 .srt。
+
+#GF180MCU #開源EDA #Xschem #ngspice #KLayout #RFIC #AI輔助設計

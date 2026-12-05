@@ -10,7 +10,7 @@ FEED = PAGES + "feed.xml"   # RSS built from UPDATES below; every UPDATES line b
 #      subscribe-page link here and re-run. Empty = the site points readers to Blogtrottr instead.
 FOLLOW_IT_URL = ""
 # ---- fill these after each upload: the 11-character ID in https://youtu.be/<ID> ----
-YT_IDS = {"07": "yA4LhjQ0ZEA", "06": "KklO-6KZdfg", "00": "Z3XDuYYxHmo", "01": "1cRDTIwkcOw", "02": "N-MNAevWBaY", "03": "4gvlmiyZvYQ", "04": "UiMsoICPFAQ", "05": "5IbNAnoHK3Y"}
+YT_IDS = {"A": "9OikLILZyog", "07": "yA4LhjQ0ZEA", "06": "KklO-6KZdfg", "00": "Z3XDuYYxHmo", "01": "1cRDTIwkcOw", "02": "N-MNAevWBaY", "03": "4gvlmiyZvYQ", "04": "UiMsoICPFAQ", "05": "5IbNAnoHK3Y"}
 
 CH = [
  dict(n="00", label="ngspice×ADS 報告", dir="00-ngspice-ads-report", guide="GUIDE_ngspice_LNA", video="ngspice_LNA_tutorial",
@@ -62,9 +62,9 @@ CH = [
   short_en="Moving the top pad row down shrinks the die to 1.993 mm²; the VDD18 power clamp is drawn with gLayout and passes LVS; HBM rerun with the real route resistance honestly reports the failing 9 V and 15 V (plan and layout reviewed by Fable).",
   tags=["ESD clamp","layout","HBM","area"]),
 ]
-# Appendices: tools that are not (yet) mainstream. No video, not in the usage tables or the YouTube kit.
+# Appendices: tools that are not (yet) mainstream. Not in the usage tables; an appendix with video= gets a YouTube kit like a chapter.
 APPX = [
- dict(n="A", label="附錄 A：VACASK×Xyce", dir="A-vacask-xyce", guide="GUIDE_Simulators", video=None,
+ dict(n="A", label="附錄 A：VACASK×Xyce", dir="A-vacask-xyce", guide="GUIDE_Simulators", video="VACASK_Xyce_tutorial",
   title="附錄 A：VACASK 與 Xyce——用第 0 章的數據驗證另外兩個開源模擬器",
   short="在 WSL 安裝 VACASK、從原始碼編譯 Xyce，轉換 GF180 模型，把第 0 章的電晶體與 LNA 和 ngspice、ADS 逐項比對，並比較速度；找出 BSIM4 4.5／4.8 版本差異造成的 0.08 % 電流與 0.33 dB NF 差，修好 PDK Xyce 模型卡的兩個問題；200 ns 暫態 VACASK 比 ngspice 快 1.7 倍。",
   label_en="Appx A: VACASK×Xyce", title_en="Appendix A: VACASK and Xyce — checking two more open-source simulators against chapter 0",
@@ -75,6 +75,8 @@ APPX = [a for a in APPX if (R/"chapters"/a["dir"]).exists()]   # show an appendi
 
 # ---- update log (newest first; Taiwan time UTC+8). Add one line per site update: (time, 中文, English).
 UPDATES = [
+ ("2026-12-05 20:30", "附錄 A 影片上架 YouTube（VACASK 與 Xyce，中文配音與字幕）；附錄 A 頁面內嵌影片；修正附錄 A：VACASK 0.3.4 有 HB、HBAC、PSS，但還沒有週期雜訊（PNOISE）",
+                      "Appendix A video is on YouTube (VACASK and Xyce, Chinese narration and subtitles) and embedded on its page; appendix A corrected: VACASK 0.3.4 has HB, HBAC and PSS but no periodic noise (PNOISE) yet"),
  ("2026-12-05 20:10", "修正訂閱視窗：改放在標題列正下方、不再被遮擋；「複製 RSS 網址」按鈕修好，複製後會跳出提示",
                       "Subscribe pop-up fixed: it now opens just below the top bar and is never covered; the Copy RSS address button works and shows a confirmation"),
  ("2026-12-05 19:40", "標題列新增「訂閱」按鈕：滑鼠移過去就跳出訂閱視窗（Email／RSS）；拿掉多餘的「首頁」分頁，點左上角網站圖示即回首頁；手機上章節列改成獨立一列",
@@ -146,7 +148,7 @@ COST["rx5g_est"] = CH[4]["usage"]["cost"]          # user's estimate: earlier RX
 COST["grand"] = round(COST["total"] + COST["rx5g_est"], 2)
 COST["grand_5m"] = round(COST["total_5m"] + CH[4]["usage"]["cost_5m"], 2)
 # English guide files (GUIDE_x.en.md/.html/.pdf) are picked up when they exist in chapters/<dir>/
-for c in CH:
+for c in CH + APPX:
     for k in ("html", "pdf", "md"):
         p = f"chapters/{c['dir']}/{c['guide']}.en.{k}"
         if (R/p).exists(): c[f"{k}_en"] = p
@@ -181,8 +183,9 @@ items = "".join(f"""  <item>
 site = dict(repo=REPO_URL, pages=PAGES, feed=FEED, follow_it=FOLLOW_IT_URL, planned=PLANNED, updates=UPDATES_JS, last_update=UPDATES[0][0], chapters=[
   dict(c, yt=YT_IDS[c["n"]], html=f"chapters/{c['dir']}/{c['guide']}.html", pdf=f"chapters/{c['dir']}/{c['guide']}.pdf",
        md=f"chapters/{c['dir']}/{c['guide']}.md", video_file=f"youtube/videos/ch{c['n']}_{c['video']}.mp4", folder=f"{REPO_URL}/tree/main/chapters/{c['dir']}") for c in CH]
-  + [dict(c, yt=None, usage=None, appendix=True, html=f"chapters/{c['dir']}/{c['guide']}.html", pdf=f"chapters/{c['dir']}/{c['guide']}.pdf",
+  + [dict(c, yt=YT_IDS.get(c["n"]), usage=None, appendix=True, html=f"chapters/{c['dir']}/{c['guide']}.html", pdf=f"chapters/{c['dir']}/{c['guide']}.pdf",
           md=f"chapters/{c['dir']}/{c['guide']}.md", folder=f"{REPO_URL}/tree/main/chapters/{c['dir']}",
+          **({"video_file": f"youtube/videos/ch{c['n']}_{c['video']}.mp4"} if c.get("video") else {}),
           **{f"{k}_en": f"chapters/{c['dir']}/{c['guide']}.en.{k}" for k in ("html", "pdf", "md") if (R/f"chapters/{c['dir']}/{c['guide']}.en.{k}").exists()})
      for c in APPX],
   usage=dict(cost=COST, total_opus={k: sum(r[k] for r in opus.values()) + CH6[k] + CH7[k] for k in ("calls","in","out","cache_write","cache_read")},
@@ -241,7 +244,7 @@ f"- **讀取快取 tokens**：每次呼叫都會重讀整段對話前文（快�
 
 # ---- YouTube upload kit
 common = f"""\n\n📚 完整圖文教材（Markdown/PDF/HTML）與原始碼：{REPO_URL}\n🌐 課程網頁：{PAGES}\n\n⚠️ 關於這支影片：本系列由作者在 Claude Code（Claude Opus 5.5，Medium 推理強度）協助下完成；作者本身沒有太多電路與佈局設計經驗，角色是審核 AI 產出的內容。目標是熟悉整套開源工具鏈（GF180MCU PDK、Xschem、ngspice、KLayout、Magic/Netgen），不是做出高性能的晶片，數據請當作學習範例。\n🔊 旁白為 AI 合成語音（Microsoft Edge neural TTS，zh-TW），字幕為內嵌字幕，另附 .srt。\n\n#GF180MCU #開源EDA #Xschem #ngspice #KLayout #RFIC #AI輔助設計"""
-for c in CH:
+for c in CH + [a for a in APPX if a.get("video")]:
     d = R/"youtube"/"upload"/f"ch{c['n']}"; d.mkdir(parents=True, exist_ok=True)
     title = f"[GF180PDK 實作練習] {c['title']}"
     (d/"title.txt").write_text(title[:100], encoding="utf-8")
@@ -251,7 +254,7 @@ print("ok")
 
 # embed the generated YouTube texts so youtube/uploader.html works from file:// too
 for sc in site["chapters"]:
-    if sc.get("appendix"): continue          # appendices have no video
+    if sc.get("appendix") and not sc.get("video"): continue          # appendix without a video
     d = R/"youtube"/"upload"/f"ch{sc['n']}"
     sc["yt_title"] = (d/"title.txt").read_text(encoding="utf-8")
     sc["yt_desc"] = (d/"description.txt").read_text(encoding="utf-8")
@@ -263,6 +266,6 @@ import csv
 with open(R/"youtube"/"upload_table.csv","w",encoding="utf-8-sig",newline="") as fh:
     w=csv.writer(fh); w.writerow(["章","影片檔(youtube/videos/)","大小MB","YouTube標題","字幕檔","縮圖","YouTube影片ID(上傳後填)"])
     for sc in site["chapters"]:
-        if sc.get("appendix"): continue
+        if sc.get("appendix") and not sc.get("video"): continue
         vf=R/sc["video_file"]; mb=round(vf.stat().st_size/1e6,1) if vf.exists() else ""
         w.writerow([sc["n"],vf.name,mb,sc["yt_title"],f"youtube/upload/ch{sc['n']}/subtitles.srt",f"youtube/upload/ch{sc['n']}/thumbnail.png",sc["yt"]])

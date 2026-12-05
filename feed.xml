@@ -6,7 +6,14 @@
   <atom:link href="https://b95901149.github.io/GF180PDK-Practice/feed.xml" rel="self" type="application/rss+xml"/>
   <description>New chapters and site changes of GF180PDK Practice, an RF chip flow with open-source tools. GF180PDK 實作練習的新章節與網站更新。</description>
   <language>en</language>
-  <lastBuildDate>Sat, 05 Dec 2026 20:10:00 +0800</lastBuildDate>
+  <lastBuildDate>Sat, 05 Dec 2026 20:30:00 +0800</lastBuildDate>
+  <item>
+   <title>Appendix A video is on YouTube (VACASK and Xyce, Chinese narration and subtitles) and embedded on its page; appendix A corrected: VACASK 0.3.4 has HB, HBAC and PSS but no periodic noise (PNOISE) yet</title>
+   <link>https://b95901149.github.io/GF180PDK-Practice/#updates</link>
+   <guid isPermaLink="false">gf180pdk-practice-2026-12-05T20:30</guid>
+   <pubDate>Sat, 05 Dec 2026 20:30:00 +0800</pubDate>
+   <description>Appendix A video is on YouTube (VACASK and Xyce, Chinese narration and subtitles) and embedded on its page; appendix A corrected: VACASK 0.3.4 has HB, HBAC and PSS but no periodic noise (PNOISE) yet / 附錄 A 影片上架 YouTube（VACASK 與 Xyce，中文配音與字幕）；附錄 A 頁面內嵌影片；修正附錄 A：VACASK 0.3.4 有 HB、HBAC、PSS，但還沒有週期雜訊（PNOISE）</description>
+  </item>
   <item>
    <title>Subscribe pop-up fixed: it now opens just below the top bar and is never covered; the Copy RSS address button works and shows a confirmation</title>
    <link>https://b95901149.github.io/GF180PDK-Practice/#updates</link>

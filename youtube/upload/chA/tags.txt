@@ -1,0 +1,1 @@
+VACASK, Xyce, ngspice, BSIM4, GF180MCU, open source EDA, Claude Code, analog IC, tutorial

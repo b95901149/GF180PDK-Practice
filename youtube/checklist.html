@@ -16,6 +16,7 @@ textarea{width:100%;height:70px;font-family:Consolas,monospace}.box{background:#
 <p>1) 貼回 <span class="mono">tools/build_site_data.py</span> 的那一行（或把這行貼給 Claude）：</p><textarea id="ids" readonly></textarea>
 <p>2) 對照表：<button id="csv">下載 CSV</button><button id="cp">複製 Markdown 表格</button><button id="clr">清除本頁紀錄</button></p><textarea id="md" readonly></textarea>
 <script src="../site-data.js"></script><script>
+const VC=SITE.chapters.filter(c=>c.yt_title);   // chapters and appendices that have a video
 const KEY='gf180pdk-yt-checklist',st=JSON.parse(localStorage.getItem(KEY)||'{}');
 const STEPS=['影片已上傳','標題已貼','說明已貼','標籤已貼','縮圖已設','字幕 srt 已傳','允許嵌入已開','已加進播放清單'];
 const slug=c=>c.dir;                       // recommended folder name = chapter folder name
@@ -23,7 +24,7 @@ const idOf=u=>{u=(u||'').trim();const m=u.match(/(?:youtu\.be\/|v=|embed\/|short
 const esc=s=>s.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
 const t=document.getElementById('t');
 const F=(label,val,area)=>`<div class="f"><div class="fl"><b>${label}</b><button data-copy>複製</button></div>${area?`<textarea readonly>${esc(val)}</textarea>`:`<input type="text" readonly value="${esc(val)}">`}</div>`;
-t.innerHTML=SITE.chapters.map(c=>`<section class="card" data-n="${c.n}"><h2>ch${c.n}　${esc(c.title.replace(/^ch\d：/,''))}</h2>
+t.innerHTML=VC.map(c=>`<section class="card" data-n="${c.n}"><h2>ch${c.n}　${esc(c.title.replace(/^ch\d：/,''))}</h2>
 <div class="cols"><div>
 ${F("① 影片檔（在 youtube/videos/ 內）",c.video_file.split("/").pop())}
 ${F('② 標題',c.yt_title)}
@@ -37,7 +38,7 @@ ${F('⑧ 建議資料夾名稱',c.dir)}
 <div class="f"><div class="fl"><b>⑨ 上傳後貼上 YouTube 連結</b></div><input type="text" class="url" placeholder="https://youtu.be/…"><div class="idv"></div></div></div></div></section>`).join('');
 t.addEventListener('click',e=>{if(!e.target.hasAttribute('data-copy'))return;const el=e.target.closest('.f').querySelector('input,textarea');navigator.clipboard.writeText(el.value);e.target.textContent='已複製 ✔';setTimeout(()=>e.target.textContent='複製',1200)});
 function save(){localStorage.setItem(KEY,JSON.stringify(st))}
-function render(){let done=0,tot=SITE.chapters.length*(STEPS.length+1),ids={};
+function render(){let done=0,tot=VC.length*(STEPS.length+1),ids={};
  t.querySelectorAll('[data-n]').forEach(tr=>{const n=tr.dataset.n;st[n]=st[n]||{s:[],u:''};
   tr.querySelectorAll('[data-s]').forEach(cb=>{cb.checked=!!st[n].s[cb.dataset.s];done+=cb.checked?1:0});
   const inp=tr.querySelector('input.url');if(document.activeElement!==inp)inp.value=st[n].u;
@@ -45,14 +46,14 @@ function render(){let done=0,tot=SITE.chapters.length*(STEPS.length+1),ids={};
   tr.querySelector('.idv').innerHTML=st[n].u?(id?`<span class="ok">✔ ID：${id}</span>`:'<span class="bad">抓不到 11 碼影片 ID</span>'):''});
  document.getElementById('pb').style.width=(100*done/tot)+'%';document.getElementById('prog').textContent=`完成 ${done} / ${tot}`;
  document.getElementById('ids').value='YT_IDS = '+JSON.stringify(ids);
- document.getElementById('md').value='| 章 | 標題 | YouTube |\n|---|---|---|\n'+SITE.chapters.map(c=>`| ch${c.n} | ${c.yt_title} | ${ids[c.n]?'https://youtu.be/'+ids[c.n]:'（待補）'} |`).join('\n');
+ document.getElementById('md').value='| 章 | 標題 | YouTube |\n|---|---|---|\n'+VC.map(c=>`| ch${c.n} | ${c.yt_title} | ${ids[c.n]?'https://youtu.be/'+ids[c.n]:'（待補）'} |`).join('\n');
  window._ids=ids;save()}
 t.addEventListener('change',e=>{const tr=e.target.closest('[data-n]');if(!tr)return;const n=tr.dataset.n;
  if(e.target.dataset.s!==undefined)st[n].s[e.target.dataset.s]=e.target.checked;render()});
 t.addEventListener('input',e=>{if(e.target.classList.contains('url')){st[e.target.closest('[data-n]').dataset.n].u=e.target.value;render()}});
 document.getElementById('cp').onclick=()=>navigator.clipboard.writeText(document.getElementById('md').value);
 document.getElementById('clr').onclick=()=>{if(confirm('清除全部勾選與連結？')){localStorage.removeItem(KEY);location.reload()}};
-document.getElementById('csv').onclick=()=>{const r=[['章','建議資料夾','影片檔','標題','YouTube 連結']].concat(SITE.chapters.map(c=>[c.n,slug(c),c.video_file.split('/').pop(),c.yt_title,window._ids[c.n]?'https://youtu.be/'+window._ids[c.n]:'']));
+document.getElementById('csv').onclick=()=>{const r=[['章','建議資料夾','影片檔','標題','YouTube 連結']].concat(VC.map(c=>[c.n,slug(c),c.video_file.split('/').pop(),c.yt_title,window._ids[c.n]?'https://youtu.be/'+window._ids[c.n]:'']));
  const b=new Blob(['﻿'+r.map(x=>x.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n')],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='youtube_links.csv';a.click()};
 render();
 </script></body></html>

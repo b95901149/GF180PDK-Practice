@@ -14,9 +14,10 @@ button{padding:4px 12px;margin:2px 6px 8px 0;cursor:pointer}code{background:#f0f
 <li>能見度先設「不公開」，確認內嵌播放正常後再改「公開」。<b>不要關閉「允許嵌入」</b>，否則網頁內嵌會失敗。</li></ol>
 <h2>對照表</h2><table id="tb" border="1" cellpadding="5" style="border-collapse:collapse;width:100%;font-size:.9rem"></table><p>同內容的 Excel 版：<code>youtube/upload_table.csv</code>。影片都集中在 <code>youtube/videos/</code>。</p><div id="o"></div><h2>YT_IDS 輸出</h2><textarea id="ids" style="height:60px" readonly></textarea>
 <script src="../site-data.js"></script><script>
-document.getElementById('tb').innerHTML='<tr><th>章</th><th>影片檔</th><th>標題</th><th>字幕</th><th>縮圖</th></tr>'+SITE.chapters.map(c=>`<tr><td>ch${c.n}</td><td>${c.video_file.split('/').pop()}</td><td>${c.yt_title}</td><td>upload/ch${c.n}/subtitles.srt</td><td>upload/ch${c.n}/thumbnail.png</td></tr>`).join('');
+const VC=SITE.chapters.filter(c=>c.yt_title);   // chapters and appendices that have a video
+document.getElementById('tb').innerHTML='<tr><th>章</th><th>影片檔</th><th>標題</th><th>字幕</th><th>縮圖</th></tr>'+VC.map(c=>`<tr><td>ch${c.n}</td><td>${c.video_file.split('/').pop()}</td><td>${c.yt_title}</td><td>upload/ch${c.n}/subtitles.srt</td><td>upload/ch${c.n}/thumbnail.png</td></tr>`).join('');
 const o=document.getElementById('o'),ids={};
-SITE.chapters.forEach(c=>{ids[c.n]=c.yt||'';
+VC.forEach(c=>{ids[c.n]=c.yt||'';
  const d=document.createElement('div');d.className='ch';
  d.innerHTML=`<h2>ch${c.n}　<small>${c.dir}</small></h2>
  標題 <button data-t="t">複製</button><input type="text" readonly value="${c.yt_title.replace(/"/g,'&quot;')}">

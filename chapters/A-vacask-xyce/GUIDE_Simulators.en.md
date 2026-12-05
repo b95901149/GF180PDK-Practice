@@ -4,7 +4,7 @@
 
 Chapter 0 simulates the RX-5G LNA with ngspice and compares it with the commercial ADS, to show that the open-source results can be trusted. This appendix adds two more open-source simulators:
 
-- **VACASK**: a new simulator from the University of Ljubljana, Slovenia. All device models are Verilog-A. It has built-in harmonic balance (HB) and PSS/PNOISE.
+- **VACASK**: a new simulator from the University of Ljubljana, Slovenia. All device models are Verilog-A. It has built-in harmonic balance (HB), HBAC and PSS (including oscillators); version 0.3.4 has no periodic noise analysis (PNOISE) yet.
 - **Xyce**: a parallel SPICE simulator from Sandia National Laboratories, USA.
 
 Both run the same transistor and the same LNA as chapter 0. Their numbers are compared one by one with ngspice and ADS. At the end, the speed is compared.
@@ -69,7 +69,7 @@ Why not install on Windows: VACASK also has a Windows version, but its Verilog-A
 | License | AGPL-3.0 | GPL-3.0 |
 | Device models | All Verilog-A, compiled by OpenVAF into OSDI shared libraries | Built-in C++ models; Verilog-A can also be attached |
 | Netlist syntax | Own format, similar to Spectre | SPICE (close to PSpice/HSPICE) |
-| RF analyses | `acsp` (S-parameters), `noise`, **HB**, **PSS/PAC/PNOISE** | `.LIN` (S-parameters), `.NOISE`, **HB** |
+| RF analyses | `acsp` (S-parameters), `noise`, **HB**, **HBAC**, **PSS** (including oscillators); no PNOISE in 0.3.4 | `.LIN` (S-parameters), `.NOISE`, **HB** |
 | Parameter sweeps | Any analysis can be swept with multiple nested levels, without re-reading the netlist | `.STEP`, `.SAMPLING` |
 | Parallelism | OpenMP (device evaluation) | MPI (large circuits) |
 | Maturity | New (version 0.3); documentation still being written | Mature; complete documentation |
@@ -620,7 +620,7 @@ In addition, when VACASK sees a new netlist, the first run uses OpenVAF to compi
 
 - **For small-signal analyses (< 0.2 s), what is compared is the start-up time.** ngspice starts fastest. VACASK must load the OSDI shared libraries such as BSIM4, which adds about 0.05 s. Xyce must initialize Trilinos at start-up, about 0.5 s. A person cannot feel any of these times.
 - **For the heavy transients, VACASK is about 1.7 times faster than ngspice and about 2.6 times faster than Xyce.** The longer the simulation, the smaller the share of start-up time, and the closer the factor gets to the real computing speed. For the 200 ns transient, VACASK saves 5.5 s (against ngspice) and 12 s (against Xyce).
-- **At the scale of chapter 0 (an LNA of about 15 devices), speed is not a reason to change simulator.** All jobs finish within 20 seconds. The speed advantage of VACASK shows only in long transients, large sweeps or larger circuits. Its real strength is the RF analyses that ngspice does not have, HB and PSS/PNOISE.
+- **At the scale of chapter 0 (an LNA of about 15 devices), speed is not a reason to change simulator.** All jobs finish within 20 seconds. The speed advantage of VACASK shows only in long transients, large sweeps or larger circuits. Its real strength is the RF steady-state analyses that ngspice does not have: HB, HBAC and PSS (0.3.4 has no periodic noise yet).
 - The strength of Xyce is MPI parallelism, which suits circuits with tens of thousands of devices. Here the serial version runs a small circuit, so its strength does not show.
 
 ---

@@ -12,6 +12,11 @@ window.SITE = {
  ],
  "updates": [
   {
+   "date": "2026-12-05 20:30",
+   "zh": "附錄 A 影片上架 YouTube（VACASK 與 Xyce，中文配音與字幕）；附錄 A 頁面內嵌影片；修正附錄 A：VACASK 0.3.4 有 HB、HBAC、PSS，但還沒有週期雜訊（PNOISE）",
+   "en": "Appendix A video is on YouTube (VACASK and Xyce, Chinese narration and subtitles) and embedded on its page; appendix A corrected: VACASK 0.3.4 has HB, HBAC and PSS but no periodic noise (PNOISE) yet"
+  },
+  {
    "date": "2026-12-05 20:10",
    "zh": "修正訂閱視窗：改放在標題列正下方、不再被遮擋；「複製 RSS 網址」按鈕修好，複製後會跳出提示",
    "en": "Subscribe pop-up fixed: it now opens just below the top bar and is never covered; the Copy RSS address button works and shows a confirmation"
@@ -87,7 +92,7 @@ window.SITE = {
    "en": "First release: guides for ch0–ch5, the course site and the YouTube upload kit"
   }
  ],
- "last_update": "2026-12-05 20:10",
+ "last_update": "2026-12-05 20:30",
  "chapters": [
   {
    "n": "00",
@@ -507,7 +512,7 @@ window.SITE = {
    "label": "附錄 A：VACASK×Xyce",
    "dir": "A-vacask-xyce",
    "guide": "GUIDE_Simulators",
-   "video": null,
+   "video": "VACASK_Xyce_tutorial",
    "title": "附錄 A：VACASK 與 Xyce——用第 0 章的數據驗證另外兩個開源模擬器",
    "short": "在 WSL 安裝 VACASK、從原始碼編譯 Xyce，轉換 GF180 模型，把第 0 章的電晶體與 LNA 和 ngspice、ADS 逐項比對，並比較速度；找出 BSIM4 4.5／4.8 版本差異造成的 0.08 % 電流與 0.33 dB NF 差，修好 PDK Xyce 模型卡的兩個問題；200 ns 暫態 VACASK 比 ngspice 快 1.7 倍。",
    "label_en": "Appx A: VACASK×Xyce",
@@ -519,16 +524,20 @@ window.SITE = {
     "ngspice",
     "BSIM4"
    ],
-   "yt": null,
+   "html_en": "chapters/A-vacask-xyce/GUIDE_Simulators.en.html",
+   "pdf_en": "chapters/A-vacask-xyce/GUIDE_Simulators.en.pdf",
+   "md_en": "chapters/A-vacask-xyce/GUIDE_Simulators.en.md",
+   "yt": "9OikLILZyog",
    "usage": null,
    "appendix": true,
    "html": "chapters/A-vacask-xyce/GUIDE_Simulators.html",
    "pdf": "chapters/A-vacask-xyce/GUIDE_Simulators.pdf",
    "md": "chapters/A-vacask-xyce/GUIDE_Simulators.md",
    "folder": "https://github.com/b95901149/GF180PDK-Practice/tree/main/chapters/A-vacask-xyce",
-   "html_en": "chapters/A-vacask-xyce/GUIDE_Simulators.en.html",
-   "pdf_en": "chapters/A-vacask-xyce/GUIDE_Simulators.en.pdf",
-   "md_en": "chapters/A-vacask-xyce/GUIDE_Simulators.en.md"
+   "video_file": "youtube/videos/chA_VACASK_Xyce_tutorial.mp4",
+   "yt_title": "[GF180PDK 實作練習] 附錄 A：VACASK 與 Xyce——用第 0 章的數據驗證另外兩個開源模擬器",
+   "yt_desc": "在 WSL 安裝 VACASK、從原始碼編譯 Xyce，轉換 GF180 模型，把第 0 章的電晶體與 LNA 和 ngspice、ADS 逐項比對，並比較速度；找出 BSIM4 4.5／4.8 版本差異造成的 0.08 % 電流與 0.33 dB NF 差，修好 PDK Xyce 模型卡的兩個問題；200 ns 暫態 VACASK 比 ngspice 快 1.7 倍。\n\n📄 PDF 報告下載：https://b95901149.github.io/GF180PDK-Practice/chapters/A-vacask-xyce/GUIDE_Simulators.pdf\n📄 English PDF: https://b95901149.github.io/GF180PDK-Practice/chapters/A-vacask-xyce/GUIDE_Simulators.en.pdf\n教材本文：https://github.com/b95901149/GF180PDK-Practice/tree/main/chapters/A-vacask-xyce\n\n📚 完整圖文教材（Markdown/PDF/HTML）與原始碼：https://github.com/b95901149/GF180PDK-Practice\n🌐 課程網頁：https://b95901149.github.io/GF180PDK-Practice/\n\n⚠️ 關於這支影片：本系列由作者在 Claude Code（Claude Opus 5.5，Medium 推理強度）協助下完成；作者本身沒有太多電路與佈局設計經驗，角色是審核 AI 產出的內容。目標是熟悉整套開源工具鏈（GF180MCU PDK、Xschem、ngspice、KLayout、Magic/Netgen），不是做出高性能的晶片，數據請當作學習範例。\n🔊 旁白為 AI 合成語音（Microsoft Edge neural TTS，zh-TW），字幕為內嵌字幕，另附 .srt。\n\n#GF180MCU #開源EDA #Xschem #ngspice #KLayout #RFIC #AI輔助設計",
+   "yt_tags": "VACASK, Xyce, ngspice, BSIM4, GF180MCU, open source EDA, Claude Code, analog IC, tutorial"
   }
  ],
  "usage": {
