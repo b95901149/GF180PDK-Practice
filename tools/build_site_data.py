@@ -42,6 +42,8 @@ def f(x): return f"{x:,}"
 # Claude Opus 5.5 list prices, USD per million tokens (platform.claude.com/docs/en/about-claude/pricing, checked 2026-12-05)
 PRICE = dict(inp=4.0, out=20.0, cache_write_1h=8.0, cache_write_5m=5.0, cache_read=0.20)
 PLAN_USD = 100.0
+VALUE_LO, VALUE_HI = 35, 40   # author-measured: subscription delivers ~35-40x its fee in API-equivalent value
+WINDOWS = [dict(start="12-04 20:14", end="12-05 01:14", calls=425, usd=59.30), dict(start="12-05 01:16", end="12-05 03:48", calls=329, usd=27.01), dict(start="12-05 10:52", end="12-05 10:57", calls=17, usd=1.05)]  # tools/claude_windows.py
 def cost(r, w="cache_write_1h"):
     return (r["in"]*PRICE["inp"] + r["out"]*PRICE["out"] + r["cache_write"]*PRICE[w] + r["cache_read"]*PRICE["cache_read"]) / 1e6
 for c in CH:
@@ -51,7 +53,7 @@ PLANNED = [dict(n="06", title="ch6：（規劃中）"), dict(n="07", title="ch7�
 for c in CH:
     if c["usage"]: c["usage"]["cost"] = round(cost(c["usage"]), 2); c["usage"]["cost_5m"] = round(cost(c["usage"], "cache_write_5m"), 2)
 _t = {k: sum(r[k] for r in opus.values()) for k in ("calls","in","out","cache_write","cache_read")}
-COST = dict(price=PRICE, plan=PLAN_USD, total=round(cost(_t), 2), total_5m=round(cost(_t, "cache_write_5m"), 2))
+COST = dict(price=PRICE, plan=PLAN_USD, lo=VALUE_LO, hi=VALUE_HI, windows=WINDOWS, total=round(cost(_t), 2), total_5m=round(cost(_t, "cache_write_5m"), 2))
 COST["rx5g_est"] = CH[4]["usage"]["cost"]          # user's estimate: earlier RX-5G design ~ one ch4 session
 COST["grand"] = round(COST["total"] + COST["rx5g_est"], 2)
 COST["grand_5m"] = round(COST["total_5m"] + CH[4]["usage"]["cost_5m"], 2)
@@ -72,15 +74,23 @@ for c in CH[1:]:
     r = c["usage"]; L.append(f"| {c['n']} | {f(r['calls'])} | {f(r['out'])} | {f(r['cache_write'])} | {f(r['cache_read'])} | {f(r['in'])} |")
 t = site["usage"]["total_opus"]
 L.append(f"| **合計** | **{f(t['calls'])}** | **{f(t['out'])}** | **{f(t['cache_write'])}** | **{f(t['cache_read'])}** | **{f(t['in'])}** |")
-L += ["", "## 換算成 Claude API 等值金額", "",
-f"以 Claude Opus 5.5 API 牌價（每百萬 tokens：輸入 ${PRICE['inp']:g}、輸出 ${PRICE['out']:g}、快取寫入 1 小時 ${PRICE['cache_write_1h']:g}／5 分鐘 ${PRICE['cache_write_5m']:g}、快取讀取 ${PRICE['cache_read']:g}；來源 [Pricing](https://platform.claude.com/docs/en/about-claude/pricing)）估算。Claude Code 預設使用 1 小時快取，故主表以 1 小時寫入價計算，括號內為 5 分鐘價。", "",
-"| 章 | API 等值（USD） | 占 $100 月費 |", "|---|--:|--:|"]
+L += ["", "## 換算成 Claude API 等值金額與推估實際花費", "",
+f"以 Claude Opus 5.5 API 牌價（每百萬 tokens：輸入 ${PRICE['inp']:g}、輸出 ${PRICE['out']:g}、快取寫入 1 小時 ${PRICE['cache_write_1h']:g}／5 分鐘 ${PRICE['cache_write_5m']:g}、快取讀取 ${PRICE['cache_read']:g}；來源 [Pricing](https://platform.claude.com/docs/en/about-claude/pricing)）算出「API 等值」。Claude Code 預設用 1 小時快取，故以 1 小時寫入價計算，括號內為 5 分鐘價。", "",
+f"作者實測：Claude 訂閱方案提供的價值約為月費的 {VALUE_LO}–{VALUE_HI} 倍，所以**推估實際花費 ≈ API 等值 ÷ {VALUE_HI} 到 ÷ {VALUE_LO}**；占 $100 月費的比例由此算出。", "",
+"| 章 | API 等值（USD） | 推估實際花費（USD） | 占 $100 月費 |", "|---|--:|--:|--:|"]
+def real(v): return f"${v/VALUE_HI:,.2f}–${v/VALUE_LO:,.2f}", f"{v/VALUE_HI/PLAN_USD:.1%}–{v/VALUE_LO/PLAN_USD:.1%}"
 for c in CH[1:]:
-    r = c["usage"]; L.append(f"| {c['n']} | ${r['cost']:,.2f}（${r['cost_5m']:,.2f}） | {r['cost']/PLAN_USD:.0%} |")
-L += [f"| **ch1–ch5 合計** | **${COST['total']:,.2f}（${COST['total_5m']:,.2f}）** | **{COST['total']/PLAN_USD:.0%}** |",
-f"| RX-5G 前置設計（**估算**，依作者體感約等於一次 ch4） | ${COST['rx5g_est']:,.2f} | {COST['rx5g_est']/PLAN_USD:.0%} |",
-f"| **含 RX-5G 估算總計** | **${COST['grand']:,.2f}（${COST['grand_5m']:,.2f}）** | **{COST['grand']/PLAN_USD:.0%}** |", "",
-"> 這是「若改用 API 付費」的等值金額，不是實際花費。作者實際是 $100／月的訂閱方案，占比表示這個專案相當於把一個月的訂閱額度用掉多少（月費並未按 token 計價，且該額度還被其他用途共用）。RX-5G 前置設計沒有紀錄，金額是估算值。", "", "## 其他階段", "", "| 階段 | 狀態 |", "|---|---|",
+    r = c["usage"]; a_, b_ = real(r["cost"]); L.append(f"| {c['n']} | ${r['cost']:,.2f}（${r['cost_5m']:,.2f}） | {a_} | {b_} |")
+a_, b_ = real(COST["total"]); L.append(f"| **ch1–ch5 合計** | **${COST['total']:,.2f}（${COST['total_5m']:,.2f}）** | **{a_}** | **{b_}** |")
+a_, b_ = real(COST["rx5g_est"]); L.append(f"| RX-5G 前置設計（**估算**，依作者體感約等於一次 ch4） | ${COST['rx5g_est']:,.2f} | {a_} | {b_} |")
+a_, b_ = real(COST["grand"]); L.append(f"| **含 RX-5G 估算總計** | **${COST['grand']:,.2f}** | **{a_}** | **{b_}** |")
+L += ["", "> 「API 等值」是若改用 API 付費的金額；「推估實際花費」是用作者實測倍率反推的訂閱成本，兩者都是估計。RX-5G 前置設計沒有紀錄，為估算值。", "",
+"## 5 小時視窗檢查", "",
+"用 [`tools/claude_windows.py`](../tools/claude_windows.py) 把每次呼叫依時間分進 5 小時視窗（UTC+8）：", "",
+"| 視窗 | 時間 | 呼叫 | API 等值 |", "|---|---|--:|--:|"]
+for i, w in enumerate(WINDOWS, 1): L.append(f"| {i} | {w['start']} → {w['end']} | {w['calls']} | ${w['usd']:.2f} |")
+L += ["", f"ch1–ch5 實際只占 3 個視窗（第 3 個只是 5 分鐘的收尾），最重的一個視窗約 ${WINDOWS[0]['usd']:.0f} 的 API 等值。若月費 $100 對應約 ${PLAN_USD*VALUE_LO:,.0f}–${PLAN_USD*VALUE_HI:,.0f} 的月價值（每週約 ${PLAN_USD*VALUE_LO/4.33:,.0f}–${PLAN_USD*VALUE_HI/4.33:,.0f}），單一視窗約占每週價值的 {WINDOWS[0]['usd']/(PLAN_USD*VALUE_HI/4.33):.0%}–{WINDOWS[0]['usd']/(PLAN_USD*VALUE_LO/4.33):.0%}，在合理範圍內。**實際有沒有撞到 5 小時上限，要看作者當時的體感**，紀錄裡沒有限流事件。", ""]
+L += ["", "## 其他階段", "", "| 階段 | 狀態 |", "|---|---|",
 "| ch0（ngspice 教學 + ADS 一致性比對）與更早的 RX-5G 專案（設計、佈局、報告） | **無法統計**：這些是在另一台電腦、更早的對話完成的，這台機器沒有那份對話紀錄。要補的話，在原機器執行 `tools/claude_usage.py` 後把結果貼進此表。 |"]
 for r in sonnet:
     L.append(f"| 本 repo 的整理與發佈（Claude Sonnet 5.5，截至統計時） | {f(r['calls'])} 次呼叫、輸出 {f(r['out'])}、寫入快取 {f(r['cache_write'])}、讀取快取 {f(r['cache_read'])} tokens |")

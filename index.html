@@ -108,8 +108,9 @@
 
     <section id="usage" aria-labelledby="usage-h">
       <div class="sec-head"><span class="idx">04</span><h2 id="usage-h">Claude 資源耗用</h2>
-        <p>ch1–ch5 教材由連續的 Claude Opus 5.5 對話產出。下表是從對話紀錄統計的 token 數，並依 Claude API 牌價換算成「等值金額」，再對照作者每月 $100 的訂閱方案。ch0 與更早的 RX-5G 設計在另一台電腦完成，沒有紀錄；RX-5G 一列是依作者體感（約等於一次 ch4）的估算。</p></div>
+        <p>ch1–ch5 教材由連續的 Claude Opus 5.5 對話產出。下表是從對話紀錄統計的 token 數，並依 Claude API 牌價換算成「等值金額」，再依作者實測的訂閱價值倍率（約 35–40 倍）反推實際花費，對照每月 $100 的訂閱方案。ch0 與更早的 RX-5G 設計在另一台電腦完成，沒有紀錄；RX-5G 一列是依作者體感（約等於一次 ch4）的估算。</p></div>
       <div class="table-wrap"><table id="ut"></table></div>
+      <p id="winnote"></p>
       <p><a href="docs/USAGE.md">完整說明與統計方法 →</a></p>
     </section>
 
@@ -236,15 +237,19 @@ $('gal').innerHTML = G.map(([f, n, cap]) => `
   const rows = CH.filter(c => c.usage), K = (S.usage && S.usage.cost) || null;
   const max = Math.max(1, ...rows.map(c => c.usage.cache_read || 0));
   const usd = v => '$' + v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
-  const pct = v => K ? Math.round(100 * v / K.plan) + '%' : '';
+  const real = v => K ? '$' + (v/K.hi).toFixed(2) + '–$' + (v/K.lo).toFixed(2) : '';
+  const pct = v => { if (!K) return ''; const a = (v/K.hi/K.plan*100).toFixed(1), b = (v/K.lo/K.plan*100).toFixed(1); return (a === b ? a : a + '–' + b) + '%'; };
   const cell = u => `<td>${fmt(u.calls)}</td><td>${fmt(u.out)}</td><td>${fmt(u.cache_write)}</td><td>${fmt(u.cache_read)}</td>`;
   $('ut').innerHTML =
-    '<thead><tr><th scope="col">章</th><th scope="col">呼叫次數</th><th scope="col">輸出 tokens</th><th scope="col">寫入快取</th><th scope="col">讀取快取</th><th scope="col">API 等值</th><th scope="col">占月費 $100</th></tr></thead>' +
-    '<tbody>' + rows.map(c => `<tr><td><a href="#ch${c.n}">ch${+c.n} ${esc(c.label||'')}</a></td>${cell(c.usage)}<td>${usd(c.usage.cost)}</td><td>${pct(c.usage.cost)}</td></tr>`).join('') +
-    (K ? `<tr><td>RX-5G 前置設計（估算）</td><td colspan="4">依作者體感約等於一次 ch4，無紀錄</td><td>${usd(K.rx5g_est)}</td><td>${pct(K.rx5g_est)}</td></tr>` : '') + '</tbody>' +
-    (tot && K ? `<tfoot><tr><td>ch1–ch5 合計</td>${cell(tot)}<td>${usd(K.total)}</td><td>${pct(K.total)}</td></tr><tr><td>含 RX-5G 估算總計</td><td colspan="4"></td><td>${usd(K.grand)}</td><td>${pct(K.grand)}</td></tr></tfoot>` : '') +
-    '<caption>單位：tokens；API 等值依 Opus 5.5 牌價（輸入 $4／輸出 $20／快取寫入 $8（1 小時）／快取讀取 $0.20，每百萬 tokens）。這不是實際花費，作者使用 $100／月訂閱方案。</caption>';
+    '<thead><tr><th scope="col">章</th><th scope="col">呼叫次數</th><th scope="col">輸出 tokens</th><th scope="col">寫入快取</th><th scope="col">讀取快取</th><th scope="col">API 等值</th><th scope="col">推估實際花費</th><th scope="col">占月費 $100</th></tr></thead>' +
+    '<tbody>' + rows.map(c => `<tr><td><a href="#ch${c.n}">ch${+c.n} ${esc(c.label||'')}</a></td>${cell(c.usage)}<td>${usd(c.usage.cost)}</td><td>${real(c.usage.cost)}</td><td>${pct(c.usage.cost)}</td></tr>`).join('') +
+    (K ? `<tr><td>RX-5G 前置設計（估算）</td><td colspan="4">依作者體感約等於一次 ch4，無紀錄</td><td>${usd(K.rx5g_est)}</td><td>${real(K.rx5g_est)}</td><td>${pct(K.rx5g_est)}</td></tr>` : '') + '</tbody>' +
+    (tot && K ? `<tfoot><tr><td>ch1–ch5 合計</td>${cell(tot)}<td>${usd(K.total)}</td><td>${real(K.total)}</td><td>${pct(K.total)}</td></tr><tr><td>含 RX-5G 估算總計</td><td colspan="4"></td><td>${usd(K.grand)}</td><td>${real(K.grand)}</td><td>${pct(K.grand)}</td></tr></tfoot>` : '') +
+    '<caption>單位：tokens；API 等值依 Opus 5.5 牌價（輸入 $4／輸出 $20／快取寫入 $8（1 小時）／快取讀取 $0.20，每百萬 tokens）。「推估實際花費」＝API 等值 ÷ 35–40（作者實測訂閱價值約為月費的 35–40 倍），作者使用 $100／月訂閱方案。</caption>';
 })();
+
+(function(){const K=S.usage&&S.usage.cost;if(!K||!K.windows)return;const w=K.windows,mx=Math.max(...w.map(x=>x.usd));
+ $('winnote').innerHTML='<b>5 小時視窗檢查：</b>ch1–ch5 共落在 '+w.length+' 個 5 小時視窗（第 3 個只是收尾），最重的一個約 $'+mx.toFixed(0)+' API 等值，約占訂閱每週價值（$'+Math.round(K.plan*K.lo/4.33)+'–$'+Math.round(K.plan*K.hi/4.33)+'）的 '+(mx/(K.plan*K.hi/4.33)*100).toFixed(0)+'–'+(mx/(K.plan*K.lo/4.33)*100).toFixed(0)+'%，用量合理。紀錄中沒有限流事件，是否曾撞牆以作者體感為準。'})();
 
 /* ---------- article iframe: same-origin auto height ---------- */
 function fitFrame(fr){
