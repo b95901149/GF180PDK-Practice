@@ -15,7 +15,14 @@
 | `tools/em/spiral_openems.py`、`gds_lg_openems.py` | LG 的 openEMS 模型（依幾何／從 GDS 匯入）／openEMS models of LG (from geometry / from GDS) |
 | `tools/em/fit_pi.py`、`plot_em.py` | L、Q 萃取、π 模型擬合、圖／L and Q extraction, π-model fit, figures |
 | `tools/b6_em_lna.py` | LNA 換上 openEMS 電感後重跑／LNA rerun with the openEMS inductor |
+| `tools/make_video.py` | 配音教學影片（中文旁白、字幕，edge-tts）→ `video/VACASK_RF_tutorial.mp4`、`.srt`／Narrated tutorial video (Chinese narration and subtitles, edge-tts) |
 | `sim/`、`data/`、`img/` | 網表、數據（JSON、Touchstone）、圖／Netlists, data (JSON, Touchstone), figures |
+
+## 影片／Video
+
+| 中文 | English |
+|---|---|
+| `video/VACASK_RF_tutorial.mp4`：約 8 分鐘的中文配音影片，內嵌字幕，另附 `.srt`。旁白為 AI 合成語音（Microsoft Edge neural TTS，zh-TW）。重做：`python3 tools/make_video.py`（WSL，需要 ffmpeg 與 edge-tts，旁白文字會送到 Microsoft 的線上 TTS 服務）。 | `video/VACASK_RF_tutorial.mp4`: a narrated video of about 8 minutes in Chinese with burned-in subtitles, plus an `.srt`. The narration is AI speech (Microsoft Edge neural TTS, zh-TW). Rebuild: `python3 tools/make_video.py` (WSL, needs ffmpeg and edge-tts; the narration text is sent to Microsoft's online TTS service). |
 
 ## 重現／Reproduce (WSL)
 

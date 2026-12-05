@@ -12,6 +12,11 @@ window.SITE = {
  ],
  "updates": [
   {
+   "date": "2026-12-06 02:30",
+   "zh": "附錄 B 影片完成（約 8 分鐘，中文配音與字幕）：上傳頁面與檢查清單加入附錄 B",
+   "en": "Appendix B video done (about 8 minutes, Chinese narration and subtitles); the upload page and checklist now include appendix B"
+  },
+  {
    "date": "2026-12-06 01:30",
    "zh": "新增附錄 B：VACASK 的諧波平衡（P1dB、IIP3）與 openEMS（GPU）的螺旋電感驗證，含從晶片 GDS 匯入的電磁模擬",
    "en": "New appendix B: VACASK harmonic balance (P1dB, IIP3) and an openEMS (GPU) spiral-inductor check, including an EM run imported from the chip GDS"
@@ -97,7 +102,7 @@ window.SITE = {
    "en": "First release: guides for ch0–ch5, the course site and the YouTube upload kit"
   }
  ],
- "last_update": "2026-12-06 01:30",
+ "last_update": "2026-12-06 02:30",
  "chapters": [
   {
    "n": "00",
@@ -549,7 +554,7 @@ window.SITE = {
    "label": "附錄 B：VACASK HB×openEMS",
    "dir": "B-vacask-rf",
    "guide": "GUIDE_VACASK_RF",
-   "video": null,
+   "video": "VACASK_RF_tutorial",
    "title": "附錄 B：VACASK 的諧波平衡與 openEMS 電感驗證",
    "short": "用 VACASK 的諧波平衡（HB）算第 0 章 LNA 的 P1dB、諧波與 IIP3，和暫態 + FFT 比對到 0.004 dB，同精度快兩百倍以上；用 GPU 版 openEMS 依 PDK 疊層模擬 LG 螺旋電感（另從晶片 GDS 匯入一次），Q 只有解析模型的六成；換回 LNA 後 NF 多 0.9 dB。",
    "label_en": "Appx B: VACASK HB×openEMS",
@@ -570,7 +575,11 @@ window.SITE = {
    "html": "chapters/B-vacask-rf/GUIDE_VACASK_RF.html",
    "pdf": "chapters/B-vacask-rf/GUIDE_VACASK_RF.pdf",
    "md": "chapters/B-vacask-rf/GUIDE_VACASK_RF.md",
-   "folder": "https://github.com/b95901149/GF180PDK-Practice/tree/main/chapters/B-vacask-rf"
+   "folder": "https://github.com/b95901149/GF180PDK-Practice/tree/main/chapters/B-vacask-rf",
+   "video_file": "youtube/videos/chB_VACASK_RF_tutorial.mp4",
+   "yt_title": "[GF180PDK 實作練習] 附錄 B：VACASK 的諧波平衡與 openEMS 電感驗證",
+   "yt_desc": "用 VACASK 的諧波平衡（HB）算第 0 章 LNA 的 P1dB、諧波與 IIP3，和暫態 + FFT 比對到 0.004 dB，同精度快兩百倍以上；用 GPU 版 openEMS 依 PDK 疊層模擬 LG 螺旋電感（另從晶片 GDS 匯入一次），Q 只有解析模型的六成；換回 LNA 後 NF 多 0.9 dB。\n\n📄 PDF 報告下載：https://b95901149.github.io/GF180PDK-Practice/chapters/B-vacask-rf/GUIDE_VACASK_RF.pdf\n📄 English PDF: https://b95901149.github.io/GF180PDK-Practice/chapters/B-vacask-rf/GUIDE_VACASK_RF.en.pdf\n教材本文：https://github.com/b95901149/GF180PDK-Practice/tree/main/chapters/B-vacask-rf\n\n📚 完整圖文教材（Markdown/PDF/HTML）與原始碼：https://github.com/b95901149/GF180PDK-Practice\n🌐 課程網頁：https://b95901149.github.io/GF180PDK-Practice/\n\n⚠️ 關於這支影片：本系列由作者在 Claude Code（Claude Opus 5.5，Medium 推理強度）協助下完成；作者本身沒有太多電路與佈局設計經驗，角色是審核 AI 產出的內容。目標是熟悉整套開源工具鏈（GF180MCU PDK、Xschem、ngspice、KLayout、Magic/Netgen），不是做出高性能的晶片，數據請當作學習範例。\n🔊 旁白為 AI 合成語音（Microsoft Edge neural TTS，zh-TW），字幕為內嵌字幕，另附 .srt。\n\n#GF180MCU #開源EDA #Xschem #ngspice #KLayout #RFIC #AI輔助設計",
+   "yt_tags": "VACASK, HB, openEMS, inductor, GF180MCU, open source EDA, Claude Code, analog IC, tutorial"
   }
  ],
  "usage": {

@@ -70,7 +70,7 @@ APPX = [
   label_en="Appx A: VACASK×Xyce", title_en="Appendix A: VACASK and Xyce — checking two more open-source simulators against chapter 0",
   short_en="Install VACASK in WSL, build Xyce from source, convert the GF180 models, compare chapter 0's transistor and LNA with ngspice and ADS item by item, and benchmark speed; the 0.08 % current and 0.33 dB NF gaps trace back to BSIM4 4.5 vs 4.8, two problems in the PDK's Xyce cards are fixed, and VACASK runs a 200 ns transient 1.7x faster than ngspice.",
   tags=["VACASK","Xyce","ngspice","BSIM4"]),
- dict(n="B", label="附錄 B：VACASK HB×openEMS", dir="B-vacask-rf", guide="GUIDE_VACASK_RF", video=None,
+ dict(n="B", label="附錄 B：VACASK HB×openEMS", dir="B-vacask-rf", guide="GUIDE_VACASK_RF", video="VACASK_RF_tutorial",
   title="附錄 B：VACASK 的諧波平衡與 openEMS 電感驗證",
   short="用 VACASK 的諧波平衡（HB）算第 0 章 LNA 的 P1dB、諧波與 IIP3，和暫態 + FFT 比對到 0.004 dB，同精度快兩百倍以上；用 GPU 版 openEMS 依 PDK 疊層模擬 LG 螺旋電感（另從晶片 GDS 匯入一次），Q 只有解析模型的六成；換回 LNA 後 NF 多 0.9 dB。",
   label_en="Appx B: VACASK HB×openEMS", title_en="Appendix B: VACASK harmonic balance and an openEMS inductor check",
@@ -81,6 +81,8 @@ APPX = [a for a in APPX if (R/"chapters"/a["dir"]).exists()]   # show an appendi
 
 # ---- update log (newest first; Taiwan time UTC+8). Add one line per site update: (time, 中文, English).
 UPDATES = [
+ ("2026-12-06 02:30", "附錄 B 影片完成（約 8 分鐘，中文配音與字幕）：上傳頁面與檢查清單加入附錄 B",
+                      "Appendix B video done (about 8 minutes, Chinese narration and subtitles); the upload page and checklist now include appendix B"),
  ("2026-12-06 01:30", "新增附錄 B：VACASK 的諧波平衡（P1dB、IIP3）與 openEMS（GPU）的螺旋電感驗證，含從晶片 GDS 匯入的電磁模擬",
                       "New appendix B: VACASK harmonic balance (P1dB, IIP3) and an openEMS (GPU) spiral-inductor check, including an EM run imported from the chip GDS"),
  ("2026-12-05 20:30", "附錄 A 影片上架 YouTube（VACASK 與 Xyce，中文配音與字幕）；附錄 A 頁面內嵌影片；修正附錄 A：VACASK 0.3.4 有 HB、HBAC、PSS，但還沒有週期雜訊（PNOISE）",
