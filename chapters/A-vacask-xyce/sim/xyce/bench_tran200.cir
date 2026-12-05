@@ -1,0 +1,145 @@
+* benchmark tran200: chapter 0 LNA
+.INCLUDE /mnt/d/cursor/openPDK/docs/vacask_tutorial/sim/xyce/pdk_nf/design.xyce
+.LIB /mnt/d/cursor/openPDK/docs/vacask_tutorial/sim/xyce/pdk_nf/sm141064.xyce typical
+.LIB /mnt/d/cursor/openPDK/docs/vacask_tutorial/sim/xyce/pdk_nf/sm141064.xyce mimcap_typical
+.LIB /mnt/d/cursor/openPDK/docs/vacask_tutorial/sim/xyce/pdk_nf/sm141064.xyce res_typical
+
+.subckt ind_lg p1 p2 sub
+* n=3.5 w=10u s=2u dout=223.5u din=143.5u
+* L=4.133n Rac(f0)=9.53 Q(f0)=7.76 SRF=8.6G
+Ls p1 m 4.13262e-09
+Rs m p2 9.5307
+Cs p1 p2 7.7472e-15
+Cox1 p1 x1 8.7484e-14
+Cox2 p2 x2 8.7484e-14
+Rsi1 x1 sub 7.7851e+02
+Csi1 x1 sub 5.1380e-13
+Rsi2 x2 sub 7.7851e+02
+Csi2 x2 sub 5.1380e-13
+.ends ind_lg
+
+.subckt ind_ls p1 p2 sub
+* n=1.5 w=10u s=2u dout=132.5u din=100.5u
+* L=0.559n Rac(f0)=2.59 Q(f0)=4.71 SRF=43.7G
+Ls p1 m 5.59481e-10
+Rs m p2 2.5932
+Cs p1 p2 3.3202e-15
+Cox1 p1 x1 2.3804e-14
+Cox2 p2 x2 2.3804e-14
+Rsi1 x1 sub 2.8612e+03
+Csi1 x1 sub 1.3980e-13
+Rsi2 x2 sub 2.8612e+03
+Csi2 x2 sub 1.3980e-13
+.ends ind_ls
+
+.subckt ind_ld p1 p2 sub
+* n=3.5 w=10u s=2u dout=207.0u din=127.0u
+* L=3.627n Rac(f0)=8.67 Q(f0)=7.81 SRF=9.6G
+Ls p1 m 3.62673e-09
+Rs m p2 8.6737
+Cs p1 p2 7.7472e-15
+Cox1 p1 x1 7.9618e-14
+Cox2 p2 x2 7.9618e-14
+Rsi1 x1 sub 8.5543e+02
+Csi1 x1 sub 4.6760e-13
+Rsi2 x2 sub 8.5543e+02
+Csi2 x2 sub 4.6760e-13
+.ends ind_ld
+
+.subckt ind_lt p1 p2 sub
+* n=2.5 w=10u s=2u dout=140.0u din=84.0u
+* L=1.220n Rac(f0)=4.16 Q(f0)=6.29 SRF=23.3G
+Ls p1 m 1.21978e-09
+Rs m p2 4.1551
+Cs p1 p2 5.5337e-15
+Cox1 p1 x1 3.8140e-14
+Cox2 p2 x2 3.8140e-14
+Rsi1 x1 sub 1.7857e+03
+Csi1 x1 sub 2.2400e-13
+Rsi2 x2 sub 1.7857e+03
+Csi2 x2 sub 2.2400e-13
+.ends ind_lt
+
+.subckt ind_lf p1 p2 sub
+* n=3.5 w=10u s=2u dout=170.0u din=90.0u
+* L=2.537n Rac(f0)=6.75 Q(f0)=7.57 SRF=12.8G
+Ls p1 m 2.53651e-09
+Rs m p2 6.7520
+Cs p1 p2 7.7472e-15
+Cox1 p1 x1 6.1978e-14
+Cox2 p2 x2 6.1978e-14
+Rsi1 x1 sub 1.0989e+03
+Csi1 x1 sub 3.6400e-13
+Rsi2 x2 sub 1.0989e+03
+Csi2 x2 sub 3.6400e-13
+.ends ind_lf
+
+.subckt ind_lw p1 p2 sub
+* n=3.5 w=10u s=2u dout=180.0u din=100.0u
+* L=2.824n Rac(f0)=7.27 Q(f0)=7.69 SRF=11.8G
+Ls p1 m 2.82409e-09
+Rs m p2 7.2714
+Cs p1 p2 7.7472e-15
+Cox1 p1 x1 6.6746e-14
+Cox2 p2 x2 6.6746e-14
+Rsi1 x1 sub 1.0204e+03
+Csi1 x1 sub 3.9200e-13
+Rsi2 x2 sub 1.0204e+03
+Csi2 x2 sub 3.9200e-13
+.ends ind_lw
+
+
+
+.subckt lna rfin out vdd vb gnd
+Xcin rfin n1 cap_mim_2f0_m2m3_noshield PARAMS: c_width=38.730u c_length=38.730u
+Ccinbp n1 gnd 2.5500e-14
+Xlg n1 g1l gnd ind_lg
+Xrbg vb g1l gnd ppolyf_u_1k PARAMS: r_length=9.830u r_width=1.000u
+Xcex g1l s1 cap_mim_2f0_m2m3_noshield PARAMS: c_width=8.062u c_length=8.062u
+Ccexbp s1 gnd 1.1050e-15
+Rm1g g1l m1_gi 4.345
+Xm1 d1 m1_gi s1 gnd nfet_03v3 PARAMS: w=100u l=0.28u nf=10 m=2 ad=31.000p as=37.200p pd=106.200u ps=127.440u
+Xls s1 gnd gnd ind_ls
+Xcdl vdd gnd cap_mim_2f0_m2m3_noshield PARAMS: c_width=59.161u c_length=59.161u
+Ccdlbp gnd gnd 5.9500e-14
+Rm2g vdd m2_gi 8.690
+Xm2 d2 m2_gi d1 gnd nfet_03v3 PARAMS: w=100u l=0.28u nf=10 m=1 ad=31.000p as=37.200p pd=106.200u ps=127.440u
+Xld vdd d2 gnd ind_ld
+Xcd d2 gnd cap_mim_2f0_m2m3_noshield PARAMS: c_width=10.247u c_length=10.247u
+Ccdbp gnd gnd 1.7850e-15
+Xcc d2 out cap_mim_2f0_m2m3_noshield PARAMS: c_width=18.708u c_length=18.708u
+Cccbp out gnd 5.9500e-15
+.ends lna
+.subckt bias ibias vb vbt vcmlo vcmrf vdd33 gnd
+Xrdiv1 vdd33 vcmlo gnd ppolyf_u_1k PARAMS: r_length=27.830u r_width=1.000u
+Xrdiv2 vcmlo vcmrf gnd ppolyf_u_1k PARAMS: r_length=19.430u r_width=1.000u
+Xrdiv3 vcmrf gnd gnd ppolyf_u_1k PARAMS: r_length=44.630u r_width=1.000u
+Xccml vcmlo gnd cap_mim_2f0_m2m3_noshield PARAMS: c_width=100.000u c_length=100.000u
+Cccmlbp gnd gnd 1.7000e-13
+Xccmr vcmrf gnd cap_mim_2f0_m2m3_noshield PARAMS: c_width=100.000u c_length=100.000u
+Cccmrbp gnd gnd 1.7000e-13
+Xmr1 ibias ibias gnd gnd nfet_03v3 PARAMS: w=5u l=0.28u nf=1 m=1 ad=3.100p as=3.100p pd=11.240u ps=11.240u
+Xrvb ibias vb gnd ppolyf_u_1k PARAMS: r_length=2.000u r_width=1.000u
+Xcvb vb gnd cap_mim_2f0_m2m3_noshield PARAMS: c_width=100.000u c_length=100.000u
+Ccvbbp gnd gnd 1.7000e-13
+Xmc pg ibias gnd gnd nfet_03v3 PARAMS: w=5u l=0.28u nf=1 m=1 ad=3.100p as=3.100p pd=11.240u ps=11.240u
+Xmp1 pg pg vdd33 vdd33 pfet_03v3 PARAMS: w=10u l=1.0u nf=1 m=1 ad=6.200p as=6.200p pd=21.240u ps=21.240u
+Xmp2 vbt pg vdd33 vdd33 pfet_03v3 PARAMS: w=10u l=1.0u nf=1 m=1 ad=6.200p as=6.200p pd=21.240u ps=21.240u
+Xmr2 vbt vbt gnd gnd nfet_03v3 PARAMS: w=4u l=1.0u nf=1 m=1 ad=2.480p as=2.480p pd=9.240u ps=9.240u
+Xcvbt vbt gnd cap_mim_2f0_m2m3_noshield PARAMS: c_width=100.000u c_length=100.000u
+Ccvbtbp gnd gnd 1.7000e-13
+.ends bias
+Vdd vdd 0 1.8
+Vdd33 vdd33 0 3.3
+Ib vdd33 ibias 0.0001
+Xbias ibias vb vbt vcmlo vcmrf vdd33 0 bias
+
+
+Xlna rfin out vdd vb 0 lna
+
+Vs src 0 SIN(0 0.01 3.5e9)
+Rs src rfin 50
+RL out 0 50
+.TRAN 1p 200n 0 1p
+.PRINT TRAN V(out)
+.END

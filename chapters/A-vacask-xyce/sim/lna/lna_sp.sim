@@ -1,0 +1,16 @@
+Chapter 0 LNA: S-parameters (same sweep as ngspice T4: 2.5-4.5 GHz, 201 points)
+
+include "lna_common.inc"
+
+// 50-ohm ports = vsource + series resistor
+vp1 (a1 0) v dc=0
+rp1 (a1 rfin) defmod_r r=50
+vp2 (a2 0) v dc=0
+rp2 (a2 out) defmod_r r=50
+
+control
+  options temp=27
+  save default p("xlna:xm1:m0","id") p("xlna:xm2:m0","id")
+  analysis op1 op
+  analysis sp1 acsp ports=["vp1","rp1","vp2","rp2"] from=2.5e9 to=4.5e9 mode="lin" points=200
+endc

@@ -1,0 +1,13 @@
+* M2 (nf cards): gm
+.INCLUDE /mnt/d/cursor/openPDK/docs/vacask_tutorial/sim/xyce/pdk_nf/design.xyce
+.LIB /mnt/d/cursor/openPDK/docs/vacask_tutorial/sim/xyce/pdk_nf/sm141064.xyce typical
+.LIB /mnt/d/cursor/openPDK/docs/vacask_tutorial/sim/xyce/pdk_nf/sm141064.xyce mimcap_typical
+.LIB /mnt/d/cursor/openPDK/docs/vacask_tutorial/sim/xyce/pdk_nf/sm141064.xyce res_typical
+
+Vg vg 0 1.8
+Vd vd 0 1.769098
+Vs vs 0 0.6666975
+Xm vd vg vs 0 nfet_03v3 PARAMS: w=100u l=0.28u nf=10 ad=31p as=37.2p pd=106.2u ps=127.44u m=1
+.DC VG LIST 1.7995000 1.8000000 1.8005000
+.PRINT DC V(vg) V(vd) I(Vd)
+.END

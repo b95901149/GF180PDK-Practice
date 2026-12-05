@@ -1,0 +1,298 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><title>附錄 A：VACASK 與 Xyce——用第 0 章的數據驗證另外兩個開源模擬器</title><style>
+@page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+body { font-family: "Microsoft JhengHei", "Noto Sans CJK TC", sans-serif; font-size: 10.5pt; line-height: 1.6; color: #222; }
+h1 { font-size: 19pt; border-bottom: 3px solid #1f5f99; padding-bottom: 4px; color: #1f5f99; }
+h2 { font-size: 15pt; color: #1f5f99; border-bottom: 1px solid #ccd; padding-bottom: 2px; margin-top: 22px; page-break-after: avoid; }
+h3 { font-size: 12pt; color: #333; margin-top: 14px; page-break-after: avoid; }
+code { font-family: Consolas, "DejaVu Sans Mono", monospace; background: #f2f4f7; padding: 0 3px; border-radius: 3px; font-size: 9.5pt; }
+pre { background: #f5f7fa; border: 1px solid #dde3ea; border-left: 4px solid #1f5f99; padding: 8px 10px; font-size: 9pt; line-height: 1.4; white-space: pre-wrap; page-break-inside: avoid; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; margin: 8px 0; font-size: 9.5pt; page-break-inside: avoid; }
+th, td { border: 1px solid #c8d0da; padding: 3px 8px; vertical-align: top; }
+th { background: #e8eef5; }
+img { max-width: 100%; max-height: 105mm; display: block; margin: 8px auto 2px auto; border: 1px solid #ccc; box-shadow: 0 1px 4px rgba(0,0,0,.15); }
+.cap { text-align: center; font-size: 9pt; color: #555; margin-bottom: 10px; }
+.fig { page-break-inside: avoid; }
+blockquote { border-left: 4px solid #e0a800; background: #fff8e1; margin: 8px 0; padding: 6px 10px; }
+hr { border: none; border-top: 1px solid #ccd; margin: 18px 0; }
+</style></head><body><h1>附錄 A：VACASK 與 Xyce——用第 0 章的數據驗證另外兩個開源模擬器</h1>
+<p>第 0 章用 ngspice 模擬 RX-5G 的 LNA，再和商用的 ADS 對照，證明開源工具的結果可信。這個附錄再加入兩個開源模擬器：</p>
+<ul><li><b>VACASK</b>：斯洛維尼亞盧比安納大學開發的新模擬器，元件模型全部是 Verilog-A，內建諧波平衡（HB）和 PSS／PNOISE。</li><li><b>Xyce</b>：美國 Sandia 國家實驗室開發的平行化 SPICE 模擬器。</li></ul>
+<p>兩者都用第 0 章的同一顆電晶體和同一顆 LNA，和 ngspice、ADS 的數值逐項比對，最後再比較速度。</p>
+<p>這一章的重點是<b>怎麼把模擬環境建對</b>。電晶體和 LNA 的設計參數在第 0 章已經說明過，這裡不重複。</p>
+<table><tr><th>比對項目</th><th>ngspice（PDK 原樣）</th><th>ADS</th><th>VACASK</th><th>Xyce</th></tr><tr><td>M1 汲極電流</td><td>3.562777 mA</td><td>3.562779 mA</td><td>3.565500 mA（+0.076 %）</td><td>3.565501 mA（+0.076 %）</td></tr><tr><td>LNA S21（3.5 GHz）</td><td>6.5134 dB</td><td>6.5134 dB</td><td>6.5150 dB</td><td>6.5032 dB</td></tr><tr><td>LNA NF（3.5 GHz）</td><td>2.345 dB</td><td>2.391 dB</td><td>2.713 dB</td><td>2.715 dB</td></tr><tr><td>和「BSIM4 4.8 版 ngspice」比</td><td>—</td><td>—</td><td>Id 差 &lt; 10⁻⁵ %、S 參數差 &lt; 10⁻⁶ dB</td><td>Id 差 4×10⁻⁵ %、S 參數全頻段差 ≤ 0.022 dB</td></tr></table>
+<p>表中 VACASK 偏差的來源，<b>不是 VACASK 算錯</b>：</p>
+<ul><li>GF180 的模型卡寫的是 <code>version = 4.5</code>。ngspice 和 ADS 會照這個版本，執行 BSIM4 4.5 的程式碼。</li><li>VACASK 只有 BSIM4 4.8。</li><li>把 ngspice 也強制改成 4.8 之後，兩者一致到小數點後六位。</li></ul>
+<p>這是本附錄最重要的一課：<b>比對模擬器之前，先確認兩邊用的是同一個版本的元件模型。</b></p>
+<blockquote><p><b>本章的分工</b>（作者用 Claude Code 完成，作者本人只做審閱）：Opus 5.5 負責安裝、除錯、比對與撰寫。</p></blockquote>
+<hr>
+<h2>0. 開始之前</h2>
+<h3>0.1 環境</h3>
+<p>全部在 WSL 的 Ubuntu 裡完成，和第 1～7 章相同。本附錄實測的環境：</p>
+<table><tr><th>項目</th><th>版本</th></tr><tr><td>Ubuntu（WSL2）</td><td>26.04 LTS，12 核</td></tr><tr><td>ngspice</td><td>45.2（apt）</td></tr><tr><td>VACASK</td><td>0.3.4（官方 Linux 預編譯版）</td></tr><tr><td>Xyce</td><td>7.10（從 Sandia 原始碼編譯，序列版）</td></tr><tr><td>ADS</td><td>2025（第 0 章存下的結果，本機沒有重跑）</td></tr></table>
+<p>為什麼不裝在 Windows：VACASK 也有 Windows 版，但它的 Verilog-A 編譯器在 Windows 上需要 Visual Studio 的連結器，而且會碰到 VC++ runtime 版本問題（第 11 節有紀錄）。在 Ubuntu 上這些問題都不存在。</p>
+<h3>0.2 本附錄的檔案</h3>
+<table><tr><th>路徑</th><th>內容</th></tr><tr><td><code>tools/setup_vacask_wsl.sh</code></td><td>安裝 VACASK、轉換 GF180 模型、建立環境檔</td></tr><tr><td><code>tools/build_xyce_wsl.sh</code></td><td>從原始碼編譯 Trilinos 與 Xyce</td></tr><tr><td><code>tools/make_sims.py</code></td><td>從第 0 章的資料產生 VACASK 與 ngspice 網表</td></tr><tr><td><code>tools/make_xyce.py</code></td><td>產生 Xyce 網表，並修補 PDK 的 Xyce 模型卡（<code>nf</code>、<code>fox_sub</code>）</td></tr><tr><td><code>tools/run_all.sh</code></td><td>跑全部模擬並比對</td></tr><tr><td><code>tools/compare.py</code></td><td>讀四個模擬器的輸出，產生 <code>data/results.json</code> 與圖</td></tr><tr><td><code>tools/make_bench.py</code>、<code>tools/bench.sh</code>、<code>tools/bench_plot.py</code></td><td>速度比較</td></tr><tr><td><code>sim/device/</code>、<code>sim/lna/</code>、<code>sim/ngspice/</code>、<code>sim/xyce/</code></td><td>網表與模擬結果</td></tr></table>
+<hr>
+<h2>1. 兩個模擬器各有什麼特色</h2>
+<table><tr><th></th><th>VACASK</th><th>Xyce</th></tr><tr><td>開發者</td><td>盧比安納大學 EDA Lab（Árpád Bűrmen）</td><td>Sandia 國家實驗室</td></tr><tr><td>授權</td><td>AGPL-3.0</td><td>GPL-3.0</td></tr><tr><td>元件模型</td><td>全部是 Verilog-A，用 OpenVAF 編譯成 OSDI 動態庫</td><td>內建 C++ 模型，也可以接 Verilog-A</td></tr><tr><td>網表語法</td><td>類似 Spectre 的自有格式</td><td>SPICE（接近 PSpice／HSPICE）</td></tr><tr><td>RF 分析</td><td><code>acsp</code>（S 參數）、<code>noise</code>、<b>HB</b>、<b>PSS／PAC／PNOISE</b></td><td><code>.LIN</code>（S 參數）、<code>.NOISE</code>、<b>HB</b></td></tr><tr><td>參數掃描</td><td>任何分析都能多層巢狀掃描，不必重新讀網表</td><td><code>.STEP</code>、<code>.SAMPLING</code></td></tr><tr><td>平行化</td><td>OpenMP（元件計算）</td><td>MPI（大電路）</td></tr><tr><td>成熟度</td><td>新（0.3 版），文件還在補</td><td>成熟，文件完整</td></tr></table>
+<p>和第 0 章一樣，本附錄只用小訊號分析（工作點、S 參數、雜訊）比對精度，因為這三種分析每個模擬器都有，可以逐項對照。</p>
+<hr>
+<h2>2. 安裝 VACASK（WSL）</h2>
+<h3>2.1 一行完成</h3>
+<pre><code>bash /mnt/d/cursor/openPDK/docs/vacask_tutorial/tools/setup_vacask_wsl.sh
+source ~/.vacask_env</code></pre>
+<p>腳本做了五件事，下面逐一說明。如果你想自己一步一步做，照 2.2～2.5 節打指令即可。</p>
+<h3>2.2 系統函式庫</h3>
+<p>VACASK 的 Linux 版是在 Debian 上編譯的，執行時需要 KLU（稀疏矩陣解算器）和 OpenBLAS：</p>
+<pre><code>apt-get install -y libklu2 libopenblas0 python3-numpy python3-matplotlib</code></pre>
+<p>沒裝的話，執行 <code>vacask</code> 會出現：</p>
+<pre><code>vacask: error while loading shared libraries: libklu.so.2: cannot open shared object file</code></pre>
+<p>用 <code>ldd</code> 可以一次看出還缺哪些函式庫：</p>
+<pre><code>ldd /opt/vacask/vacask_0.3.4_linux-x86_64/bin/vacask | grep &quot;not found&quot;</code></pre>
+<h3>2.3 下載與解壓</h3>
+<p>官方發佈頁是 <a href="https://codeberg.org/arpadbuermen/VACASK/releases">https://codeberg.org/arpadbuermen/VACASK/releases</a>。本附錄用 0.3.4 版：</p>
+<pre><code>cd /root/dl
+curl -LO https://codeberg.org/arpadbuermen/VACASK/releases/download/_0.3.4/vacask_0.3.4_linux-x86_64.tar.gz
+sha256sum vacask_0.3.4_linux-x86_64.tar.gz      # 780949fc...c44027
+mkdir -p /opt/vacask &amp;&amp; tar -xzf vacask_0.3.4_linux-x86_64.tar.gz -C /opt/vacask</code></pre>
+<p>解壓後的結構：</p>
+<table><tr><th>路徑</th><th>內容</th></tr><tr><td><code>bin/vacask</code></td><td>模擬器</td></tr><tr><td><code>bin/openvaf-r</code></td><td>Verilog-A 編譯器（OpenVAF-Reloaded）</td></tr><tr><td><code>lib/vacask/mod/</code></td><td>預先編好的元件（<code>resistor.osdi</code>、<code>spice/bsim4v8.osdi</code> 等）</td></tr><tr><td><code>lib/vacask/python/</code></td><td>Python 工具：<code>rawfile.py</code>（讀結果）、<code>ng2vc.py</code>（ngspice 網表轉換）、<code>gf180tovc.py</code>（PDK 轉換）</td></tr><tr><td><code>share/doc/</code></td><td>說明文件與範例（<code>demo/gf180mcu</code>、<code>demo/sp</code> 等）</td></tr></table>
+<p>在 Linux 上，OpenVAF 直接使用系統的 <code>ld</code> 連結，不需要另外安裝編譯器。</p>
+<h3>2.4 環境檔</h3>
+<p>腳本會建立兩個檔案：</p>
+<p><code>~/.vacask_env</code>：每次開新的終端機，先 <code>source</code> 它。</p>
+<pre><code>export PATH=/opt/vacask/vacask_0.3.4_linux-x86_64/bin:$PATH
+export PDK_ROOT=/root/vacask_pdk
+export PDK=gf180mcuD
+export PYTHONPATH=/opt/vacask/vacask_0.3.4_linux-x86_64/lib/vacask/python:$PYTHONPATH</code></pre>
+<p><code>~/.vacaskrc.toml</code>：告訴 VACASK 到哪裡找轉換後的 PDK 模型。</p>
+<pre><code>[Paths]
+include_path_prefix = [ &quot;$(PDK_ROOT)/$(PDK)/libs.tech/vacask/models&quot; ]</code></pre>
+<p>VACASK 會依序讀取家目錄和目前資料夾的 <code>.vacaskrc.toml</code>。放在家目錄，任何資料夾的網表都能直接 <code>include "mos_tt.lib"</code>。</p>
+<h3>2.5 確認</h3>
+<pre><code>vacask -dp</code></pre>
+<p>應該看到模擬器、OpenVAF 和 Python 路徑，例如：</p>
+<pre><code>Simulator binary:   /opt/vacask/vacask_0.3.4_linux-x86_64/bin/vacask
+OpenVAF-Reloaded compiler: /opt/vacask/vacask_0.3.4_linux-x86_64/bin/openvaf-r
+Python path addition: /opt/vacask/vacask_0.3.4_linux-x86_64/lib/vacask/python</code></pre>
+<hr>
+<h2>3. 把 GF180 的 ngspice 模型轉給 VACASK</h2>
+<p>VACASK 不能直接讀 ngspice 的模型卡，要先用它附的 <code>gf180tovc</code> 轉換。為了和第 0 章完全一致，轉換的來源用第 0 章同一份模型卡（<code>pdk/Chipathon2025/models_updated_2025.07.19/ngspice/</code>）。</p>
+<h3>3.1 轉換</h3>
+<p>轉換器預期的資料夾結構是 <code>$PDK_ROOT/$PDK/libs.tech/ngspice/</code>，所以先把模型卡複製過去：</p>
+<pre><code>mkdir -p $PDK_ROOT/$PDK/libs.tech/ngspice
+cp /mnt/d/cursor/openPDK/pdk/Chipathon2025/models_updated_2025.07.19/ngspice/*.ngspice $PDK_ROOT/$PDK/libs.tech/ngspice/
+cd $PDK_ROOT/$PDK/libs.tech/ngspice
+python3 -m gf180tovc</code></pre>
+<p>大約 10 秒。結果在 <code>$PDK_ROOT/$PDK/libs.tech/vacask/models/</code>，一個製程角一個檔：</p>
+<table><tr><th>檔案</th><th>內容</th></tr><tr><td><code>gf180_vacask_common.lib</code></td><td>載入 OSDI 元件（BSIM4、電阻、電容、二極體）與預設 model</td></tr><tr><td><code>design.lib</code></td><td>全域參數（統計開關、MIM 角落等）</td></tr><tr><td><code>mos_tt.lib</code>、<code>mos_ff.lib</code> …</td><td>MOSFET，含 16 個尺寸 bin</td></tr><tr><td><code>mimcap_tt.lib</code>、<code>res_tt.lib</code> …</td><td>MIM 電容、電阻</td></tr></table>
+<p>轉換器把 ngspice 的 <code>level = 54</code>（BSIM4）一律對應到 VACASK 的 <code>sp_bsim4v8</code>，也就是 <b>BSIM4 4.8</b>。第 6 節會說明這件事的影響。</p>
+<h3>3.2 兩個必須手動修的地方</h3>
+<p>轉換後直接用 PDK 的電阻（例如 <code>ppolyf_u_1k</code>），會出現：</p>
+<pre><code>Parameter &#x27;r_length&#x27; not found.
+  xrbg (vb g1l gnd) ppolyf_u_1k  r_length=9.830u r_width=1.000u</code></pre>
+<p><b>原因一：預設值引用了不存在的變數。</b></p>
+<p>ngspice 的子電路寫成 <code>.subckt ppolyf_u_1k 1 2 3 r_length=l r_width=w</code>。實例有給 <code>r_length</code> 時，ngspice 不會去算預設值 <code>l</code>。VACASK 則會計算每一個預設值；<code>l</code> 不存在，這個參數就沒有被建立，結果實例給的 <code>r_length</code> 反而變成「找不到」。</p>
+<p>修法：把這類預設值改成具體數字。</p>
+<pre><code>sed -i -E &#x27;s/^parameters ([rc]_(length|width))=[lw]$/parameters \1=1e-6/&#x27; $PDK_ROOT/$PDK/libs.tech/vacask/models/*.lib</code></pre>
+<p><b>原因二：溫度變數的名稱不同。</b></p>
+<p>修完第一個問題後，接著會看到：</p>
+<pre><code>Variable or constant &#x27;temper&#x27; not defined.</code></pre>
+<p>ngspice 的電路溫度變數叫 <code>temper</code>，VACASK 叫 <code>$temp</code>，轉換器沒有替換。</p>
+<pre><code>sed -i -E &#x27;s/\btemper\b/$temp/g&#x27; $PDK_ROOT/$PDK/libs.tech/vacask/models/*.lib</code></pre>
+<p><code>setup_vacask_wsl.sh</code> 已經包含這兩行修補。MOSFET 不受影響，只有電阻和 MIM 電容需要。</p>
+<hr>
+<h2>4. 第一份 VACASK 網表：單顆電晶體</h2>
+<p>第 0 章的測試 T10 是把 LNA 裡的 M1 單獨拿出來，用理想 bias tee（1 H／1 F）偏壓在 LNA 的工作點，量 3-port S 參數。<code>tools/make_sims.py</code> 產生的 VACASK 版本（<code>sim/device/dev_M1.sim</code>）如下：</p>
+<pre><code>GF180 nfet_03v3 M1: op, gm/gds by finite differences, 3-port S (chapter 0 T10)
+
+include &quot;gf180_vacask_common.lib&quot;
+include &quot;design.lib&quot;
+include &quot;mos_tt.lib&quot;
+
+load &quot;inductor.osdi&quot;
+load &quot;capacitor.osdi&quot;
+model v vsource
+model l inductor
+model c capacitor
+model r sp_resistor
+
+vg (vg 0) v dc=0.9013332
+vd (vd 0) v dc=0.6666975
+vs (vs 0) v dc=0.00923899
+lg (vg g) l l=1
+...
+vp1 (a1 0) v dc=0
+rp1 (a1 pg) r r=50
+...
+xm (d g s 0) nfet_03v3 w=100u l=0.28u nf=10 ad=31p as=37.2p pd=106.2u ps=127.44u m=2
+
+control
+  options temp=27
+  save default p(&quot;xm:m0&quot;,&quot;id&quot;)
+  analysis op1 op
+  sweep vgs instance=&quot;vg&quot; parameter=&quot;dc&quot; values=[0.9008332, 0.9013332, 0.9018332]
+    analysis gmop op
+  sweep vds instance=&quot;vd&quot; parameter=&quot;dc&quot; values=[0.6661975, 0.6666975, 0.6671975]
+    analysis gdsop op
+  analysis sp1 acsp ports=[&quot;vp1&quot;,&quot;rp1&quot;,&quot;vp2&quot;,&quot;rp2&quot;,&quot;vp3&quot;,&quot;rp3&quot;] from=1e8 to=1e10 step=1e7
+endc</code></pre>
+<p>和 ngspice 不一樣的地方：</p>
+<table><tr><th>項目</th><th>ngspice</th><th>VACASK</th></tr><tr><td>元件寫法</td><td><code>Xm d g s 0 nfet_03v3 w=...</code></td><td><code>xm (d g s 0) nfet_03v3 w=...</code>（節點加括號）</td></tr><tr><td>元件類型</td><td>第一個字母決定（R、C、L、M、X）</td><td><code>model</code> 敘述決定；第一個字母沒有意義</td></tr><tr><td>模型載入</td><td><code>.lib file section</code></td><td><code>load "xxx.osdi"</code>、<code>include "xxx.lib"</code></td></tr><tr><td>控制區</td><td><code>.control … .endc</code></td><td><code>control … endc</code></td></tr><tr><td>S 參數的埠</td><td><code>V1 pg 0 dc 0 ac 1 portnum 1 z0 50</code></td><td>電壓源 + 串聯電阻，在 <code>acsp</code> 的 <code>ports</code> 列出</td></tr><tr><td>掃描</td><td><code>.dc</code> 或 <code>alter</code> 迴圈</td><td><code>sweep</code> 包住任何一個 <code>analysis</code></td></tr><tr><td>輸出</td><td><code>wrdata</code> 文字檔</td><td>每個 analysis 一個 SPICE raw 檔（<code>op1.raw</code>、<code>sp1.raw</code>）</td></tr></table>
+<p>執行與讀取結果：</p>
+<pre><code>cd /mnt/d/cursor/openPDK/docs/vacask_tutorial/sim/device
+vacask dev_M1.sim
+python3 -c &quot;from rawfile import rawread; p=rawread(&#x27;sp1.raw&#x27;).get(); print(p[&#x27;s(2,1)&#x27;][340])&quot;</code></pre>
+<p>第一次執行時，VACASK 會用 OpenVAF 把 PDK 裡的行為式電阻編譯成 <code>dev_M1.sim__behavioral.osdi</code>，約 0.6 秒；之後重跑會直接使用快取。</p>
+<blockquote><p><b>坑：opvar 的 <code>gm</code> 不能直接比。</b> VACASK 的 BSIM4 輸出變數 <code>id</code> 是<b>每一個 m 單位</b>的電流（M1 的 m=2，所以要乘 2）；<code>gm</code> 的定義也和 ngspice 不同，M1 讀到 4.69 mS，實際應該是 21.5 mS。本附錄的 gm、gds 一律用 ±0.5 mV 的中央差分計算（上面網表的兩個 <code>sweep</code>），不使用 opvar。</p></blockquote>
+<hr>
+<h2>5. 單顆電晶體的比對（第 0 章 T10）</h2>
+<p>「ng 4.5」是 PDK 原樣的 ngspice，「ng 4.8」是把模型卡改成 BSIM4 4.8 的 ngspice（第 6 節）。gm、gds 都是 ±0.5 mV 中央差分。</p>
+<p><b>M1</b>（m=2）</p>
+<table><tr><th>模擬器</th><th>Id（mA）</th><th>gm（mS）</th><th>gds（mS）</th><th>Id 差 vs ng 4.5</th><th>Id 差 vs ng 4.8</th><th>S3P 差 vs ng 4.5（dB／°）</th></tr><tr><td>ngspice（4.5）</td><td>3.562777</td><td>21.5112</td><td>0.93757</td><td>—</td><td>−0.0764 %</td><td>—</td></tr><tr><td>ADS</td><td>3.562779</td><td>21.5113</td><td>0.93757</td><td>+0.0001 %</td><td>−0.0763 %</td><td>0.00005／0.0003</td></tr><tr><td>ngspice（4.8）</td><td>3.565499</td><td>21.5219</td><td>0.93829</td><td>+0.0764 %</td><td>—</td><td>0.017／0.10</td></tr><tr><td>VACASK</td><td>3.565500</td><td>21.5152</td><td>0.93835</td><td>+0.0764 %</td><td><b>+2×10⁻⁶ %</b></td><td>0.017／0.14</td></tr><tr><td>Xyce</td><td>3.565501</td><td>21.5219</td><td>0.93835</td><td>+0.0765 %</td><td><b>+4×10⁻⁵ %</b></td><td>0.018／0.30</td></tr></table>
+<p><b>M2</b>（m=1）</p>
+<table><tr><th>模擬器</th><th>Id（mA）</th><th>gm（mS）</th><th>gds（mS）</th><th>Id 差 vs ng 4.5</th><th>Id 差 vs ng 4.8</th><th>S3P 差 vs ng 4.5（dB／°）</th></tr><tr><td>ngspice（4.5）</td><td>3.562776</td><td>14.0168</td><td>0.65251</td><td>—</td><td>−0.0596 %</td><td>—</td></tr><tr><td>ADS</td><td>3.562780</td><td>14.0168</td><td>0.65251</td><td>+0.0001 %</td><td>−0.0595 %</td><td>0.00005／0.0009</td></tr><tr><td>ngspice（4.8）</td><td>3.564902</td><td>14.0212</td><td>0.65290</td><td>+0.0597 %</td><td>—</td><td>0.014／0.02</td></tr><tr><td>VACASK</td><td>3.564902</td><td>14.0190</td><td>0.65291</td><td>+0.0597 %</td><td><b>&lt; 10⁻⁶ %</b></td><td>0.021／0.07</td></tr><tr><td>Xyce</td><td>3.564904</td><td>14.0212</td><td>0.65291</td><td>+0.0597 %</td><td><b>+4×10⁻⁵ %</b></td><td>0.025／0.28</td></tr></table>
+<div class="fig"><img src="img/a3_device_s21_delta.png"><div class="cap">M1 的 S21 差異</div></div>
+<p>VACASK 的 Id 和 ngspice（4.8）一致到 10⁻⁶ %，但 gm 差了 0.03 %。原因是<b>收斂容差</b>：差分的三個點只差 ±0.5 mV，0.03 % 的 gm 差只相當於約 7 nA（2 ppm）的電流差，落在 VACASK 預設的 Newton 收斂容差裡。在網表加上 <code>options reltol=1e-9 abstol=1e-15 vntol=1e-12</code> 重跑，VACASK 的 gm 變成 21.52184 mS、gds 0.938287 mS，和 ngspice（4.8）一致到六位數。用差分算小訊號參數時，記得收緊容差。</p>
+<p>S3P 欄位是 0.1～10 GHz、九個 S 參數中最大的 |Δ dB|。</p>
+<p>VACASK 和 ngspice 差了 0.076 %，ADS 卻只差 0.0001 %。下一節說明原因。</p>
+<hr>
+<h2>6. 關鍵發現：BSIM4 的版本</h2>
+<p>GF180 的模型卡在每一個 bin 都寫著 <code>version = 4.5</code>：</p>
+<pre><code>grep -o -iE &quot;version *= *[0-9.]+&quot; sm141064.ngspice | sort | uniq -c
+#    194 version = 4.5
+#      4 version = 4.6</code></pre>
+<p>這三個模擬器處理這個參數的方式不同：</p>
+<table><tr><th>模擬器</th><th><code>version = 4.5</code> 的效果</th></tr><tr><td>ngspice</td><td>依版本選程式碼：4.5 → BSIM4v5，4.8 → BSIM4（目前版）</td></tr><tr><td>ADS</td><td>也依 <code>version</code> 選擇，所以和 ngspice 一致</td></tr><tr><td>VACASK</td><td>只有 Verilog-A 的 BSIM4 4.8，轉換器把所有版本都對應到它</td></tr></table>
+<p>驗證方法：複製一份模型卡，把 <code>version = 4.5</code> 改成 <code>4.8</code>，讓 ngspice 重跑（<code>make_sims.py</code> 產生的 <code>sim/ngspice/v48/</code>）。結果：</p>
+<table><tr><th></th><th>M1 Id</th><th>和 VACASK 差</th></tr><tr><td>ngspice，PDK 原樣（4.5）</td><td>3.562777 mA</td><td>−0.076 %</td></tr><tr><td>ngspice，改成 4.8</td><td>3.565499 mA</td><td><b>&lt; 10⁻⁵ %</b></td></tr><tr><td>VACASK（4.8）</td><td>3.565500 mA</td><td>—</td></tr></table>
+<p>改成 4.8 後，VACASK 和 ngspice 的差距從 0.076 % 降到 10⁻⁵ % 以下。所以 VACASK 的計算本身是對的，差異完全來自模型版本。</p>
+<blockquote><p><b>坑：ngspice-45 的 BSIM4 4.8 不接受 <code>mulu0</code>。</b> PDK 的 <code>nfet_03v3</code> 子電路傳了 <code>mulu0='1-mis_k*sw_stat_mismatch'</code> 給電晶體。ngspice-41 可以接受，ngspice-45.2 的 4.8 版會報 <code>unknown parameter (mulu0)</code>。關掉 mismatch 時這個值就是 1，所以 4.8 版的模型卡複本直接把它拿掉。</p></blockquote>
+<hr>
+<h2>7. 整顆 LNA</h2>
+<h3>7.1 用 ng2vc 轉換網表</h3>
+<p>LNA 的電路（螺旋電感模型、LNA、偏壓電路）來自第 0 章的 <code>t4_lna.cir</code>。<code>make_sims.py</code> 只取出電路部分，存成 <code>sim/lna/lna_body.cir</code>，不含模型和信號源，再用 VACASK 附的轉換器轉換：</p>
+<pre><code>cd sim/lna
+python3 -m ng2vc -dr 0 lna_body.cir lna_body.inc</code></pre>
+<p><code>-dr 0</code> 表示不要展開 <code>.include</code>，因為 PDK 模型已經在第 3 節轉換好了。</p>
+<blockquote><p><b>坑：ng2vc 0.3.4 會把沒有 model 的 C、L 轉錯。</b> ngspice 的 <code>Ccinbp n1 gnd 2.55e-14</code> 被轉成 <code>ccinbp (n1 gnd) defmod_c 2.5500e-14=1</code>，VACASK 讀不懂。用一行 sed 改成 <code>c=</code>、<code>l=</code>：</p>
+<pre><code>sed -i -E &#x27;s/(defmod_c) +([0-9.eE+-]+)=1/\1 c=\2/; s/(defmod_l) +([0-9.eE+-]+)=1/\1 l=\2/&#x27; lna_body.inc</code></pre></blockquote>
+<p>轉換器不會產生 <code>defmod_r</code>、<code>defmod_c</code>、<code>defmod_l</code> 的定義，要在測試平台裡補上。<code>sim/lna/lna_common.inc</code>：</p>
+<pre><code>include &quot;gf180_vacask_common.lib&quot;
+include &quot;design.lib&quot;
+include &quot;mos_tt.lib&quot;
+include &quot;mimcap_tt.lib&quot;
+include &quot;res_tt.lib&quot;
+
+load &quot;spice/inductor.osdi&quot;
+model defmod_r sp_resistor
+model defmod_c sp_capacitor
+model defmod_l sp_inductor
+model v vsource
+model i isource
+
+include &quot;lna_body.inc&quot;
+
+vdd (vdd 0) v dc=1.8
+vdd33 (vdd33 0) v dc=3.3
+ib (vdd33 ibias) i dc=0.0001
+xbias (ibias vb vbt vcmlo vcmrf vdd33 0) bias
+xlna (rfin out vdd vb 0) lna</code></pre>
+<p>S 參數（<code>lna_sp.sim</code>）和雜訊（<code>lna_noise.sim</code>）各只多幾行：</p>
+<pre><code>// lna_sp.sim
+vp1 (a1 0) v dc=0
+rp1 (a1 rfin) defmod_r r=50
+vp2 (a2 0) v dc=0
+rp2 (a2 out) defmod_r r=50
+  analysis sp1 acsp ports=[&quot;vp1&quot;,&quot;rp1&quot;,&quot;vp2&quot;,&quot;rp2&quot;] from=2.5e9 to=4.5e9 mode=&quot;lin&quot; points=200
+
+// lna_noise.sim：負載用 noisy=0 排除，和第 0 章相同
+vs (src 0) v dc=0 mag=1
+rs (src rfin) defmod_r r=50
+rl (out 0) defmod_r r=50 noisy=0
+  analysis noise1 noise out=&quot;out&quot; in=&quot;vs&quot; from=2.5e9 to=4.5e9 mode=&quot;lin&quot; points=200</code></pre>
+<p>VACASK 的 <code>noise</code> 分析會輸出 <code>onoise</code>（輸出雜訊 PSD）和 <code>gain</code>（從輸入源到輸出的功率增益）。輸入等效雜訊是 <code>onoise / gain</code>，NF 的算法和第 0 章 <code>ng_noise.py</code> 相同：</p>
+<pre><code>F = 1 + (vin² − 4kT·Rs) / (4kT0·Rs),   T = 300.15 K, T0 = 290 K   (vin² = onoise / gain)</code></pre>
+<h3>7.2 S 參數</h3>
+<div class="fig"><img src="img/a1_lna_sparam.png"><div class="cap">LNA S 參數</div></div>
+<p>3.5 GHz 的值（dB），以及 2.5～4.5 GHz 全頻段和 ngspice（4.8）的最大差距：</p>
+<table><tr><th>模擬器</th><th>S11</th><th>S21</th><th>S12</th><th>S22</th><th>全頻段最大差 vs ng 4.8</th></tr><tr><td>ngspice（4.5）</td><td>−14.5057</td><td>6.5134</td><td>−44.9490</td><td>−2.1811</td><td>0.0028 dB</td></tr><tr><td>ADS</td><td>−14.5057</td><td>6.5134</td><td>−44.9489</td><td>−2.1811</td><td>0.0026 dB</td></tr><tr><td>ngspice（4.8）</td><td>−14.5061</td><td>6.5150</td><td>−44.9471</td><td>−2.1811</td><td>—</td></tr><tr><td>VACASK</td><td>−14.5061</td><td>6.5150</td><td>−44.9471</td><td>−2.1811</td><td><b>2×10⁻⁷ dB</b></td></tr><tr><td>Xyce</td><td>−14.5065</td><td>6.5032</td><td>−44.9590</td><td>−2.1771</td><td>0.022 dB</td></tr></table>
+<p>VACASK 和 ngspice（4.8）的 S 參數一致到 10⁻⁷ dB，等於數值上完全相同。</p>
+<p>LNA 裡的電流是由偏壓電流鏡決定的，所以模型版本對工作點的影響，比單顆電晶體（固定電壓偏壓）小很多：M1 電流只差 0.004 %，S 參數全頻段差距不超過 0.003 dB。</p>
+<h3>7.3 雜訊指數</h3>
+<div class="fig"><img src="img/a2_lna_nf.png"><div class="cap">LNA NF</div></div>
+<table><tr><th>模擬器</th><th>NF（3.5 GHz）</th><th>全頻段最大差 vs ng 4.5</th><th>全頻段最大差 vs ng 4.8</th></tr><tr><td>ngspice（4.5）</td><td>2.345 dB</td><td>—</td><td>0.55 dB</td></tr><tr><td>ADS</td><td>2.391 dB</td><td>0.063 dB</td><td>0.49 dB</td></tr><tr><td>ngspice（4.8）</td><td>2.671 dB</td><td>0.55 dB</td><td>—</td></tr><tr><td>VACASK</td><td>2.713 dB</td><td>0.61 dB</td><td>0.055 dB</td></tr><tr><td>Xyce</td><td>2.715 dB</td><td>0.61 dB</td><td>0.059 dB</td></tr></table>
+<p>ADS 和 ngspice 的 0.05 dB 差距在第 0 章的比對（T12）就存在，當時的判定基準是 ≤ 0.063 dB，這裡不再追究。VACASK 和 Xyce 的 NF 彼此只差 0.002 dB，但都比 ngspice（4.8）高約 0.04 dB，原因見下面的雜訊分解。</p>
+<p>VACASK 的 NF 比 ngspice 高 0.37 dB。為了找出原因，<code>lna_nzc.sim</code> 在 3.5 GHz 輸出每一個元件對輸出雜訊的貢獻（<code>save full</code>），ngspice 則用 <code>.noise ... 1</code>（<code>pts_per_summary</code>）輸出同樣的資料：</p>
+<div class="fig"><img src="img/a4_noise_breakdown.png"><div class="cap">雜訊分解</div></div>
+<p>逐項對照的結果：</p>
+<ul><li><b>源阻 Rs、電感串聯電阻、閘極電阻</b>：三者完全相同。這表示電路、增益、溫度都一致。</li><li><b>M1、M2 的通道熱雜訊</b>：VACASK 比 ngspice（4.5）高 38～54 %，但和 ngspice（4.8）<b>完全相同</b>。PDK 的 <code>tnoimod = 0</code>，這個熱雜訊模型在 BSIM4 4.5 和 4.8 的算法不同。</li><li><b>ppolyf 電阻本體（RBG）</b>：VACASK 多了 1.6×10⁻²⁰ V²/Hz。ngspice 的 ppolyf 本體是 B-source 行為式電阻，<b>不產生雜訊</b>；VACASK 把它轉成會產生熱雜訊的 Verilog-A 電阻。物理上 VACASK 的做法比較合理。</li></ul>
+<p>所以 NF 的 0.37 dB 裡：</p>
+<table><tr><th>來源</th><th>NF 差</th></tr><tr><td>BSIM4 4.5 → 4.8 的通道熱雜訊</td><td>+0.33 dB</td></tr><tr><td>ppolyf 本體雜訊</td><td>+0.04 dB</td></tr></table>
+<blockquote><p>這個結果也提醒：第 0 章用 ngspice 算出的 NF 2.35 dB，<b>是 BSIM4 4.5 熱雜訊模型下的值</b>。哪一個版本比較接近矽晶片，要靠量測才能判斷，模擬器之間的比對回答不了這個問題。</p></blockquote>
+<hr>
+<h2>8. Xyce</h2>
+<h3>8.1 從原始碼編譯</h3>
+<p>Sandia 沒有提供 Ubuntu 的預編譯版，要自己編譯。Xyce 依賴 Trilinos（Sandia 的數值函式庫），兩個都從 GitHub 下載原始碼：</p>
+<pre><code>bash /mnt/d/cursor/openPDK/docs/vacask_tutorial/tools/build_xyce_wsl.sh
+/opt/xyce/bin/Xyce -v        # Xyce Release 7.10.0-opensource</code></pre>
+<p>腳本的步驟：</p>
+<ol><li><code>apt-get install</code> 編譯工具與 SuiteSparse、FFTW、BLAS／LAPACK。</li><li>下載 Xyce 7.10.0 與 Trilinos 14.4.0。</li><li>用 Xyce 附的設定檔 <code>cmake/trilinos/trilinos-base.cmake</code> 編譯 Trilinos，裝到 <code>/opt/xyce/trilinos</code>。</li><li>編譯 Xyce，裝到 <code>/opt/xyce</code>。</li></ol>
+<p>本附錄編的是<b>序列版</b>（不用 MPI），12 核約一小時，大部分時間花在 Trilinos。</p>
+<blockquote><p><b>坑：GCC 15 編不過 Trilinos 14.4。</b> Ubuntu 26.04 的 GCC 15 把 <code>-Wtemplate-body</code> 當成錯誤，Trilinos 裡的 kokkos-kernels 有一個沒用到的樣板會觸發它。在 Trilinos 的 cmake 加上 <code>-D CMAKE_CXX_FLAGS="-Wno-template-body"</code> 即可（腳本已包含）。</p></blockquote>
+<h3>8.2 模型卡：用 PDK 官方的 Xyce 版</h3>
+<p>Xyce 的語法接近 PSpice，不能直接讀 ngspice 的模型卡。open_pdks 的 GF180 有附 Xyce 版模型卡（<code>libs.tech/xyce/</code>），用 ciel（open_pdks 的版本管理工具）取得：</p>
+<pre><code>pip install ciel
+ciel enable --pdk-family gf180mcu 7b70722e33c03fcb5dabcf4d479fb0822d9251c9
+ls ~/.ciel/gf180mcuD/libs.tech/xyce/      # design.xyce、sm141064.xyce …</code></pre>
+<p>這個版本的 ngspice 模型卡和第 0 章用的 Chipathon 模型卡逐行相同（只差換行字元），所以 Xyce 和其他模擬器用的是同一套參數。</p>
+<h3>8.3 官方 Xyce 模型卡的兩個問題</h3>
+<p><b>問題一：<code>nf</code> 沒有傳給電晶體。</b> <code>nfet_03v3</code> 子電路宣告了 <code>NF=1</code> 參數，但內部的 <code>M0</code> 只傳了 <code>M={m}</code>，沒有傳 <code>NF={nf}</code>：</p>
+<pre><code>.SUBCKT nfet_03v3 d g s b
++ PARAMS: W=1e-5 L=2.8e-7 AS=0 AD=0 ... NF=1
+M0 d g s b nfet_03v3
++ AD={ad} AS={as} L={l} NRD={nrd} NRS={nrs} PD={pd} PS={ps} W={w} M={m}</code></pre>
+<p>M1、M2 都是 nf=10，少了 NF，BSIM4 會把它當成一根 100 µm 寬的手指，閘極電阻與擴散區的寄生都算錯。用原樣模型卡跑 T10，M1 的 S 參數和 ngspice 差 0.12 dB，M2 差 0.14 dB。<code>make_xyce.py</code> 把模型卡複製到 <code>sim/xyce/pdk_nf/</code>，在 6 個 MOSFET 的 <code>M={m}</code> 後面補上 <code> NF={nf}</code>。</p>
+<p><b>問題二：多晶矽電阻沒有基板電容。</b> ngspice 版的 <code>ppolyf_u_1k</code> 兩端各接一個 <code>fox_sub</code> 電容到基板，模型是 <code>.model fox_sub c cox=8.85e-05</code>。Xyce 版只寫了 <code>.MODEL fox_sub C LEVEL=1</code>，沒有給面積電容，所以電容是 0。單獨模擬 RBG（9.83 µm）就看得出來：3.5 GHz 時 ngspice 的 S21 有 −j8.9×10⁻⁶ 的虛部，Xyce 是純實數。</p>
+<p>RBG 接在 LNA 輸入匹配的諧振節點上（第 0 章和 ADS 比對時的殘差分析 T5-b 發現，它 0.43 fF 的氧化層電容就會讓 S11 差 0.05 dB），所以這個差異會出現在 S11。<code>make_xyce.py</code> 同樣把它補成 <code>.MODEL fox_sub C LEVEL=1 CJ=8.85e-5</code>，LNA 的 S11 全頻段最大差從 0.065 dB 降到 0.013 dB。</p>
+<blockquote><p>這兩個都是模型卡的轉換問題，不是 Xyce 本身的問題。用 PDK 附的「其他模擬器版本」模型卡之前，先挑一兩個元件和 ngspice 單獨比對。</p></blockquote>
+<h3>8.4 網表寫法</h3>
+<p><code>make_xyce.py</code> 從第 0 章的 LNA 網表產生 Xyce 版。和 ngspice 不同的地方：</p>
+<table><tr><th>項目</th><th>ngspice</th><th>Xyce</th></tr><tr><td>子電路參數</td><td><code>Xm d g s 0 nfet_03v3 w=100u ...</code></td><td><code>Xm d g s 0 nfet_03v3 PARAMS: w=100u ...</code></td></tr><tr><td>S 參數的埠</td><td><code>V1 rfin 0 dc 0 ac 1 portnum 1 z0 50</code></td><td><code>P1 rfin 0 port=1 z0=50</code></td></tr><tr><td>S 參數分析</td><td><code>sp lin 201 2.5e9 4.5e9 0</code></td><td><code>.AC LIN 201 2.5e9 4.5e9</code> + <code>.LIN sparcalc=1 format=touchstone2</code></td></tr><tr><td>S 參數輸出</td><td>記憶體向量</td><td><code>&lt;網表名&gt;.s2p</code>（Touchstone 2.0）</td></tr><tr><td>雜訊</td><td><code>.noise v(out) vs lin 201 ...</code></td><td><code>.NOISE V(out) Vs LIN 201 ...</code> + <code>.PRINT NOISE INOISE ONOISE</code></td></tr><tr><td>無雜訊負載</td><td><code>RL out 0 50 noisy=0</code></td><td><code>GRL out 0 out 0 0.02</code>（壓控電流源，不產生雜訊）</td></tr><tr><td>掃描</td><td><code>alter</code> 迴圈</td><td><code>.STEP Vdd 1.5 2.1 0.01</code></td></tr></table>
+<p>讀 Xyce 輸出要注意兩件事：</p>
+<ul><li>Touchstone 2.0 檔有 <code>[Version]</code>、<code>[Number of Ports]</code> 等關鍵字行，要先跳過；<code>[Two-Port Data Order] 12_21</code> 表示資料是 S11、S12、S21、S22 的順序（列優先），和 Touchstone 1.0 的 2-port 慣例（S11、S21、S12、S22）不同。</li><li><code>.NOISE.prn</code> 的 <code>INOISE</code> 已經是 V²/Hz（功率譜密度），不要再平方。</li></ul>
+<h3>8.5 結果</h3>
+<p>Xyce 的 BSIM4（<code>level=14</code>）也是 4.8 版，所以要和 ngspice（4.8）比：</p>
+<table><tr><th>項目</th><th>Xyce vs ngspice（4.8）</th></tr><tr><td>M1、M2 的 Id</td><td>4×10⁻⁵ %</td></tr><tr><td>M1、M2 的 gm</td><td>&lt; 10⁻⁴ %</td></tr><tr><td>M1 的 gds</td><td>0.007 %；加 <code>.OPTIONS NONLIN DELTAXTOL=1e-12 RHSTOL=1e-15</code> 後 0.0003 %（和第 5 節 VACASK 的情況相同）</td></tr><tr><td>單顆電晶體 S3P（0.1～10 GHz）</td><td>0.015 dB／0.30°</td></tr><tr><td>LNA S 參數（2.5～4.5 GHz）</td><td>≤ 0.022 dB</td></tr><tr><td>LNA NF</td><td>0.059 dB（和 VACASK 只差 0.002 dB）</td></tr></table>
+<p>直流完全一致；高頻還有一點差距，在單顆電晶體的圖上可以看到，Xyce 的 S21 差距隨頻率增加，10 GHz 時約 0.01 dB。直流一致、只有高頻有差，表示差異在電容（電荷）的部分，但本附錄沒有再追下去。在 LNA 的頻段（3.5 GHz）它小於 0.002 dB，不影響任何結論。</p>
+<hr>
+<h2>9. 速度比較</h2>
+<h3>9.1 測法</h3>
+<p><code>tools/make_bench.py</code> 和 <code>make_xyce.py bench</code> 用第 0 章的 LNA 產生五個工作，三個模擬器各一份：</p>
+<table><tr><th>工作</th><th>內容</th></tr><tr><td>S 參數</td><td>2.5～4.5 GHz，201 點</td></tr><tr><td>雜訊</td><td>2.5～4.5 GHz，201 點</td></tr><tr><td>VDD 掃描</td><td>VDD 1.5～2.1 V，每 10 mV 一點（61 點），每點做 201 點 S 參數</td></tr><tr><td>暫態 20 ns</td><td>3.5 GHz、10 mV 正弦輸入，最大步長 1 ps（約 2 萬步）</td></tr><tr><td>暫態 200 ns</td><td>同上，跑 10 倍長（約 20 萬步）</td></tr></table>
+<p>公平性的設定：</p>
+<ul><li><b>一律單核心。</b> ngspice 在 <code>~/.spiceinit</code> 設 <code>set num_threads=1</code>；VACASK 的 OpenBLAS 自動使用 1 核；Xyce 是序列版。</li><li><b>檔案放在 Linux 檔案系統。</b> 從 <code>/mnt/d</code> 讀 4 萬行的模型卡，要經過 WSL 的 9p 檔案系統，很慢。VACASK 轉換後的模型在 <code>/root</code>，ngspice 和 Xyce 的卻在 <code>/mnt/d</code>，這樣比不公平。<code>bench.sh</code> 先把網表和模型卡複製到 <code>/root/bench_work</code> 再計時。</li><li><b>每個工作跑 5 次取中位數</b>，計的是整個程式的執行時間（含讀網表、模型）。</li><li><b>暫態的結果先確認一致。</b> 三者都輸出約 2 萬個時間點，18～20 ns 的輸出振幅差在 0.012 dB 以內，所以速度差不是因為某一方少算了時間點。</li></ul>
+<p>環境：Intel Xeon W-2135（3.7 GHz），WSL2 Ubuntu 26.04。</p>
+<pre><code>N=5 bash /mnt/d/cursor/openPDK/docs/vacask_tutorial/tools/bench.sh   # 約 4 分鐘</code></pre>
+<h3>9.2 結果</h3>
+<div class="fig"><img src="img/a5_benchmark.png"><div class="cap">速度比較</div></div>
+<table><tr><th>工作</th><th>ngspice 45</th><th>VACASK 0.3.4</th><th>Xyce 7.10</th><th>VACASK 對 ngspice</th><th>VACASK 對 Xyce</th></tr><tr><td>S 參數</td><td>0.054 s</td><td>0.101 s</td><td>0.556 s</td><td>0.54×（較慢）</td><td>5.5×</td></tr><tr><td>雜訊</td><td>0.052 s</td><td>0.141 s</td><td>0.537 s</td><td>0.37×（較慢）</td><td>3.8×</td></tr><tr><td>VDD 掃描</td><td>0.183 s</td><td>0.185 s</td><td>1.74 s</td><td>1.0×</td><td>9.4×</td></tr><tr><td>暫態 20 ns</td><td>1.35 s</td><td>0.87 s</td><td>2.94 s</td><td><b>1.55×</b></td><td>3.4×</td></tr><tr><td>暫態 200 ns</td><td>12.9 s</td><td>7.45 s</td><td>19.4 s</td><td><b>1.74×</b></td><td>2.6×</td></tr></table>
+<p>另外，VACASK 遇到新的網表時，第一次要用 OpenVAF 把 PDK 裡的行為式電阻編譯成 <code>&lt;網表名&gt;__behavioral.osdi</code>，約多 0.6 秒；同一個網表之後就直接用快取。</p>
+<h3>9.3 怎麼解讀</h3>
+<ul><li><b>小訊號分析（&lt; 0.2 秒）比的其實是啟動時間。</b> ngspice 啟動最快；VACASK 要載入 BSIM4 等 OSDI 動態庫，多約 0.05 秒；Xyce 啟動要初始化 Trilinos，約 0.5 秒。這些時間對人來說都感覺不到。</li><li><b>計算量大的暫態，VACASK 比 ngspice 快約 1.7 倍、比 Xyce 快約 2.6 倍</b>，而且模擬越長，啟動時間的比重越小，倍數越接近真正的計算速度。200 ns 的暫態，VACASK 省下 5.5 秒（對 ngspice）和 12 秒（對 Xyce）。</li><li><b>以第 0 章這種規模（約 15 顆元件的 LNA），速度不是換模擬器的理由。</b> 全部工作都在 20 秒內完成。VACASK 的速度優勢要在長時間暫態、大量掃描或更大的電路才看得出來；它真正的特色是 HB、PSS／PNOISE 這些 ngspice 沒有的 RF 分析。</li><li>Xyce 的優勢是 MPI 平行化，適合上萬顆元件的電路；這裡用序列版跑小電路，看不出它的強項。</li></ul>
+<hr>
+<h2>10. 常見坑整理</h2>
+<table><tr><th>現象</th><th>原因</th><th>解法</th></tr><tr><td><code>libklu.so.2: cannot open shared object file</code></td><td>缺 KLU、OpenBLAS</td><td><code>apt-get install libklu2 libopenblas0</code></td></tr><tr><td><code>File not found. include "gf180_vacask_common.lib"</code></td><td>VACASK 找不到 PDK 模型路徑</td><td>建立 <code>~/.vacaskrc.toml</code>，並 <code>source ~/.vacask_env</code></td></tr><tr><td><code>Parameter 'r_length' not found</code></td><td>預設值 <code>r_length=l</code> 引用不存在的 <code>l</code></td><td>第 3.2 節 sed 修補</td></tr><tr><td><code>Variable or constant 'temper' not defined</code></td><td>ngspice 的 <code>temper</code> 在 VACASK 是 <code>$temp</code></td><td>第 3.2 節 sed 修補</td></tr><tr><td>ng2vc 產生 <code>defmod_c 2.55e-14=1</code></td><td>ng2vc 0.3.4 轉換錯誤</td><td>第 7.1 節 sed 修補</td></tr><tr><td><code>p(xm:m0,ids)</code> 語法錯誤</td><td>階層名稱要加引號，BSIM4 的電流叫 <code>id</code></td><td><code>p("xm:m0","id")</code></td></tr><tr><td><code>gm</code> opvar 和 ngspice 差一倍以上</td><td>opvar 定義不同、且是每一個 m 單位的值</td><td>用中央差分計算</td></tr><tr><td>VACASK 與 ngspice 的電流差 0.08 %</td><td>BSIM4 4.8 vs 4.5</td><td>第 6 節</td></tr><tr><td>ngspice 4.8 報 <code>unknown parameter (mulu0)</code></td><td>ngspice-45 的 BSIM4 4.8 沒有 <code>mulu0</code></td><td>4.8 版模型卡拿掉 <code>mulu0</code></td></tr><tr><td>差分算出的 gm、gds 差 0.01～0.03 %，Id 卻一致</td><td>預設的 Newton 收斂容差</td><td>VACASK：<code>options reltol=1e-9 abstol=1e-15 vntol=1e-12</code>；Xyce：<code>.OPTIONS NONLIN DELTAXTOL=1e-12 RHSTOL=1e-15</code></td></tr><tr><td><code>wsl.exe -- bash -lc "...$R..."</code> 變數是空的</td><td>從 Git Bash 呼叫 wsl 時，<code>$</code> 會被提前展開</td><td>把指令寫成腳本檔再執行</td></tr><tr><td>Trilinos 編譯出現 <code>-Werror=template-body</code></td><td>GCC 15 的新檢查</td><td><code>-D CMAKE_CXX_FLAGS="-Wno-template-body"</code></td></tr><tr><td>Xyce 的電晶體 S 參數差 0.1 dB 以上</td><td>PDK 的 Xyce 模型卡沒有把 <code>nf</code> 傳給 BSIM4</td><td>第 8.3 節，補 <code>NF={nf}</code></td></tr><tr><td>Xyce 的 LNA S11 差 0.06 dB</td><td>Xyce 模型卡的 <code>fox_sub</code> 沒有電容值</td><td>第 8.3 節，補 <code>CJ=8.85e-5</code></td></tr><tr><td>讀 Xyce <code>.s2p</code> 失敗或 S12／S21 對調</td><td>Touchstone 2.0 的關鍵字行與 <code>12_21</code> 資料順序</td><td>第 8.4 節</td></tr><tr><td>benchmark 裡 ngspice、Xyce 特別慢</td><td>從 <code>/mnt/d</code> 讀模型卡經過 9p</td><td>複製到 Linux 檔案系統再跑（<code>bench.sh</code> 已處理）</td></tr></table>
+<hr>
+<h2>11. 補充：在 Windows 上直接跑 VACASK</h2>
+<p>不建議，但如果一定要在 Windows 上用，會依序遇到三個問題（本附錄的實測紀錄）：</p>
+<ol><li><b>OpenVAF 一執行就當掉</b>（<code>openvaf-r.exe --help</code> 結束碼 −1073741819）。事件檢視器顯示錯誤模組是 <code>MSVCP140.dll</code> 14.29 版：程式用 VS2022 17.10 以後編譯，系統的 VC++ runtime 太舊。解法：安裝最新的 VC++ Redistributable，或把新版的 <code>msvcp140*.dll</code>、<code>vcruntime140*.dll</code> 複製到 <code>vacask\bin</code>。</li><li><b>連結失敗</b>：OpenVAF 在 Windows 上要用 MSVC 的 <code>link.exe</code>（會用 <code>vswhere</code> 尋找 Visual Studio）。沒有 Visual Studio 時，可以用 LLVM 的 <code>lld-link.exe</code> 改名成 <code>link.exe</code> 放進 PATH。</li><li><b>缺 <code>msvcrt.lib</code></b>：lld 找不到 C runtime 的 import library。OSDI 動態庫只需要 <code>_DllMainCRTStartup</code> 和 <code>_fltused</code> 兩個符號，<code>tools/make_crt_stub.py</code> 會產生一個只含這兩個符號的物件檔，再用 <code>link.exe /lib /out:msvcrt.lib crt_stub.obj</code> 包成 <code>msvcrt.lib</code>，並設定 <code>LIB</code> 環境變數指向它。</li></ol>
+<p>三步都做完後，Windows 版的結果和 Linux 版相同。正規做法是安裝 Visual Studio Build Tools（C++ 桌面開發），但它要好幾 GB。</p>
+<hr>
+<h2>12. 重跑全部</h2>
+<pre><code>T=/mnt/d/cursor/openPDK/docs/vacask_tutorial/tools
+bash $T/setup_vacask_wsl.sh        # VACASK + GF180 模型（約 1 分鐘）
+bash $T/build_xyce_wsl.sh          # Xyce（序列版，12 核約 1 小時）
+bash $T/run_all.sh                 # 全部模擬 + data/results.json + img/a1–a4
+N=5 bash $T/bench.sh               # 速度比較 → data/bench.json、img/a5</code></pre></body></html>

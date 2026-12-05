@@ -1,0 +1,22 @@
+* M1 (nf cards): sp
+.INCLUDE /mnt/d/cursor/openPDK/docs/vacask_tutorial/sim/xyce/pdk_nf/design.xyce
+.LIB /mnt/d/cursor/openPDK/docs/vacask_tutorial/sim/xyce/pdk_nf/sm141064.xyce typical
+.LIB /mnt/d/cursor/openPDK/docs/vacask_tutorial/sim/xyce/pdk_nf/sm141064.xyce mimcap_typical
+.LIB /mnt/d/cursor/openPDK/docs/vacask_tutorial/sim/xyce/pdk_nf/sm141064.xyce res_typical
+
+Vg vg 0 0.9013332
+Vd vd 0 0.6666975
+Vs vs 0 0.00923899
+Lg vg g 1
+Ld vd d 1
+Ls vs s 1
+Cg pg g 1
+Cd pd d 1
+Cs ps s 1
+P1 pg 0 port=1 z0=50
+P2 pd 0 port=2 z0=50
+P3 ps 0 port=3 z0=50
+Xm d g s 0 nfet_03v3 PARAMS: w=100u l=0.28u nf=10 ad=31p as=37.2p pd=106.2u ps=127.44u m=2
+.AC LIN 991 1e8 1e10
+.LIN sparcalc=1 format=touchstone2
+.END

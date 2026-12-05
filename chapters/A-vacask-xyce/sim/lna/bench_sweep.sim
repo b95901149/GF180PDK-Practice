@@ -1,0 +1,13 @@
+Benchmark sweep: chapter 0 LNA
+
+include "lna_common.inc"
+
+vp1 (a1 0) v dc=0
+rp1 (a1 rfin) defmod_r r=50
+vp2 (a2 0) v dc=0
+rp2 (a2 out) defmod_r r=50
+control
+  options temp=27
+  sweep vddsw instance="vdd" parameter="dc" from=1.5 to=2.1 step=0.01
+    analysis b acsp ports=["vp1","rp1","vp2","rp2"] from=2.5e9 to=4.5e9 mode="lin" points=200
+endc

@@ -1,0 +1,47 @@
+netlists written under /mnt/d/cursor/openPDK/docs/vacask_tutorial/sim
+== convert the LNA netlist with ng2vc (+ fix for bare C/L values)
+== VACASK
+  vacask dev_M1.sim
+  vacask dev_M2.sim
+  vacask lna_sp.sim
+  vacask lna_noise.sim
+  vacask lna_nzc.sim
+== ngspice ngspice-45.2
+  ngspice dev_M1_v45
+  ngspice dev_M1_v48
+  ngspice dev_M2_v45
+  ngspice dev_M2_v48
+  ngspice lna_sp_v45
+  ngspice lna_sp_v48
+  ngspice lna_noise_v45
+  ngspice lna_noise_v48
+  ngspice lna_nzc_v45
+  ngspice lna_nzc_v48
+== Xyce Xyce Release 7.10.0-opensource
+  NF added to 6 MOSFET instances in sm141064.xyce
+  fox_sub CJ added to 9 poly-resistor models in sm141064.xyce
+Xyce netlists written under /mnt/d/cursor/openPDK/docs/vacask_tutorial/sim/xyce
+  Xyce dev_M1
+  Xyce dev_M1_gm
+  Xyce dev_M1_gds
+  Xyce dev_M1_ciel
+  Xyce dev_M2
+  Xyce dev_M2_gm
+  Xyce dev_M2_gds
+  Xyce dev_M2_ciel
+  Xyce lna_sp
+  Xyce lna_noise
+== compare
+M1 VACASK    Id 3.565500 mA  gm 21.5152 mS  dId(v45) +0.0764%  dId(v48) +0.00000%  S3P(v45) (0.017104654991616286, 0.14406346853216045)
+M1 ngspice   Id 3.562777 mA  gm 21.5112 mS  dId(v45) +0.0000%  dId(v48) -0.07637%  S3P(v45) None
+M1 ngspice48 Id 3.565499 mA  gm 21.5219 mS  dId(v45) +0.0764%  dId(v48) +0.00000%  S3P(v45) (0.017103359167176535, 0.10140603039216535)
+M1 ADS       Id 3.562779 mA  gm 21.5113 mS  dId(v45) +0.0001%  dId(v48) -0.07629%  S3P(v45) (4.511122690686875e-05, 0.0002503170818041863)
+M1 Xyce      Id 3.565501 mA  gm 21.5219 mS  dId(v45) +0.0765%  dId(v48) +0.00004%  S3P(v45) (0.01808186971658543, 0.2994474568161077)
+Traceback (most recent call last):
+  File "/mnt/d/cursor/openPDK/docs/vacask_tutorial/tools/compare.py", line 376, in <module>
+    main()
+    ~~~~^^
+  File "/mnt/d/cursor/openPDK/docs/vacask_tutorial/tools/compare.py", line 367, in main
+    print(f"{m} {k:9s} Id {v['id_mA']:.6f} mA  gm {v['gm_mS']:.4f} mS  "
+                           ~^^^^^^^^^
+KeyError: 'id_mA'

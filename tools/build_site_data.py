@@ -62,15 +62,17 @@ CH = [
 APPX = [
  dict(n="A", label="附錄 A：VACASK×Xyce", dir="A-vacask-xyce", guide="GUIDE_Simulators", video=None,
   title="附錄 A：VACASK 與 Xyce——用第 0 章的數據驗證另外兩個開源模擬器",
-  short="在 WSL 安裝 VACASK、從原始碼編譯 Xyce，轉換 GF180 模型，把第 0 章的電晶體與 LNA 和 ngspice、ADS 逐項比對，並比較速度；找出 BSIM4 4.5／4.8 版本差異造成的 0.08 % 電流與 0.33 dB NF 差。",
+  short="在 WSL 安裝 VACASK、從原始碼編譯 Xyce，轉換 GF180 模型，把第 0 章的電晶體與 LNA 和 ngspice、ADS 逐項比對，並比較速度；找出 BSIM4 4.5／4.8 版本差異造成的 0.08 % 電流與 0.33 dB NF 差，修好 PDK Xyce 模型卡的兩個問題；200 ns 暫態 VACASK 比 ngspice 快 1.7 倍。",
   label_en="Appx A: VACASK×Xyce", title_en="Appendix A: VACASK and Xyce — checking two more open-source simulators against chapter 0",
-  short_en="Install VACASK in WSL, build Xyce from source, convert the GF180 models, compare chapter 0's transistor and LNA with ngspice and ADS item by item, and benchmark speed; the 0.08 % current and 0.33 dB NF gaps trace back to BSIM4 4.5 vs 4.8.",
+  short_en="Install VACASK in WSL, build Xyce from source, convert the GF180 models, compare chapter 0's transistor and LNA with ngspice and ADS item by item, and benchmark speed; the 0.08 % current and 0.33 dB NF gaps trace back to BSIM4 4.5 vs 4.8, two problems in the PDK's Xyce cards are fixed, and VACASK runs a 200 ns transient 1.7x faster than ngspice.",
   tags=["VACASK","Xyce","ngspice","BSIM4"]),
 ]
 APPX = [a for a in APPX if (R/"chapters"/a["dir"]).exists()]   # show an appendix only once its folder is in chapters/
 
 # ---- update log (newest first; Taiwan time UTC+8). Add one line per site update: (time, 中文, English).
 UPDATES = [
+ ("2026-12-05 18:10", "新增附錄 A：VACASK 與 Xyce——在 WSL 建好環境，和 ngspice、ADS 逐項比對第 0 章的電晶體與 LNA，並比較速度",
+                      "Added appendix A: VACASK and Xyce — set up in WSL, compared item by item with ngspice and ADS on chapter 0's transistor and LNA, plus a speed benchmark"),
  ("2026-12-05 17:30", "網站預設改為英文（右上角可切換中文）；新增「最後更新」標籤、浮動更新視窗與完整更新紀錄",
                       "English is now the default (switch to Chinese at the top right); added a last-updated badge, a pop-up update panel and this full update log"),
  ("2026-12-05 16:54", "ch6、ch7 影片上架 YouTube；兩章拿掉 beta 標示",
@@ -211,6 +213,7 @@ print("ok")
 
 # embed the generated YouTube texts so youtube/uploader.html works from file:// too
 for sc in site["chapters"]:
+    if sc.get("appendix"): continue          # appendices have no video
     d = R/"youtube"/"upload"/f"ch{sc['n']}"
     sc["yt_title"] = (d/"title.txt").read_text(encoding="utf-8")
     sc["yt_desc"] = (d/"description.txt").read_text(encoding="utf-8")
@@ -222,5 +225,6 @@ import csv
 with open(R/"youtube"/"upload_table.csv","w",encoding="utf-8-sig",newline="") as fh:
     w=csv.writer(fh); w.writerow(["章","影片檔(youtube/videos/)","大小MB","YouTube標題","字幕檔","縮圖","YouTube影片ID(上傳後填)"])
     for sc in site["chapters"]:
+        if sc.get("appendix"): continue
         vf=R/sc["video_file"]; mb=round(vf.stat().st_size/1e6,1) if vf.exists() else ""
         w.writerow([sc["n"],vf.name,mb,sc["yt_title"],f"youtube/upload/ch{sc['n']}/subtitles.srt",f"youtube/upload/ch{sc['n']}/thumbnail.png",sc["yt"]])

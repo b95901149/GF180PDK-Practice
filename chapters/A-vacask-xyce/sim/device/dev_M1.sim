@@ -1,0 +1,43 @@
+GF180 nfet_03v3 M1: op, gm/gds by finite differences, 3-port S (chapter 0 T10)
+
+include "gf180_vacask_common.lib"
+include "design.lib"
+include "mos_tt.lib"
+
+load "inductor.osdi"
+load "capacitor.osdi"
+model v vsource
+model l inductor
+model c capacitor
+model r sp_resistor
+
+// bias through ideal bias tees (1 H / 1 F), bulk = ground
+vg (vg 0) v dc=0.9013332
+vd (vd 0) v dc=0.6666975
+vs (vs 0) v dc=0.00923899
+lg (vg g) l l=1
+ld (vd d) l l=1
+ls (vs s) l l=1
+cg (pg g) c c=1
+cd (pd d) c c=1
+cs (ps s) c c=1
+// 50-ohm ports: vsource + series resistor
+vp1 (a1 0) v dc=0
+rp1 (a1 pg) r r=50
+vp2 (a2 0) v dc=0
+rp2 (a2 pd) r r=50
+vp3 (a3 0) v dc=0
+rp3 (a3 ps) r r=50
+
+xm (d g s 0) nfet_03v3 w=100u l=0.28u nf=10 ad=31p as=37.2p pd=106.2u ps=127.44u m=2
+
+control
+  options temp=27
+  save default p("xm:m0","id")
+  analysis op1 op
+  sweep vgs instance="vg" parameter="dc" values=[0.9008332, 0.9013332, 0.9018332]
+    analysis gmop op
+  sweep vds instance="vd" parameter="dc" values=[0.6661975, 0.6666975, 0.6671975]
+    analysis gdsop op
+  analysis sp1 acsp ports=["vp1","rp1","vp2","rp2","vp3","rp3"] from=1e8 to=1e10 step=1e7
+endc

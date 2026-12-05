@@ -1,0 +1,12 @@
+Benchmark tran: chapter 0 LNA
+
+include "lna_common.inc"
+
+vs (src 0) v type="sine" sinedc=0 ampl=0.01 freq=3.5e9
+rs (src rfin) defmod_r r=50
+rl (out 0) defmod_r r=50
+control
+  options temp=27
+  save v(out) v(rfin)
+  analysis b tran step=1e-12 stop=20e-9 maxstep=1e-12
+endc

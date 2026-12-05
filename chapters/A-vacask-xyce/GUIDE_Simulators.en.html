@@ -1,0 +1,300 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Appendix A: VACASK and Xyce — checking two more open-source simulators against chapter 0</title><style>
+@page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+body { font-family: "Segoe UI", Arial, "Microsoft JhengHei", "Noto Sans CJK TC", sans-serif; font-size: 10.5pt; line-height: 1.6; color: #222; }
+h1 { font-size: 19pt; border-bottom: 3px solid #1f5f99; padding-bottom: 4px; color: #1f5f99; }
+h2 { font-size: 15pt; color: #1f5f99; border-bottom: 1px solid #ccd; padding-bottom: 2px; margin-top: 22px; page-break-after: avoid; }
+h3 { font-size: 12pt; color: #333; margin-top: 14px; page-break-after: avoid; }
+code { font-family: Consolas, "DejaVu Sans Mono", monospace; background: #f2f4f7; padding: 0 3px; border-radius: 3px; font-size: 9.5pt; }
+pre { background: #f5f7fa; border: 1px solid #dde3ea; border-left: 4px solid #1f5f99; padding: 8px 10px; font-size: 9pt; line-height: 1.4; white-space: pre-wrap; page-break-inside: avoid; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; margin: 8px 0; font-size: 9.5pt; page-break-inside: avoid; }
+th, td { border: 1px solid #c8d0da; padding: 3px 8px; vertical-align: top; }
+th { background: #e8eef5; }
+img { max-width: 100%; max-height: 105mm; display: block; margin: 8px auto 2px auto; border: 1px solid #ccc; box-shadow: 0 1px 4px rgba(0,0,0,.15); }
+.cap { text-align: center; font-size: 9pt; color: #555; margin-bottom: 10px; }
+.fig { page-break-inside: avoid; }
+blockquote { border-left: 4px solid #e0a800; background: #fff8e1; margin: 8px 0; padding: 6px 10px; }
+hr { border: none; border-top: 1px solid #ccd; margin: 18px 0; }
+</style></head><body><h1>Appendix A: VACASK and Xyce — checking two more open-source simulators against chapter 0</h1>
+<blockquote><p>English translation of the Chinese original (GUIDE_Simulators.md), made with Claude. If anything differs, the Chinese version is authoritative.</p></blockquote>
+<p>Chapter 0 simulates the RX-5G LNA with ngspice and compares it with the commercial ADS, to show that the open-source results can be trusted. This appendix adds two more open-source simulators:</p>
+<ul><li><b>VACASK</b>: a new simulator from the University of Ljubljana, Slovenia. All device models are Verilog-A. It has built-in harmonic balance (HB) and PSS/PNOISE.</li><li><b>Xyce</b>: a parallel SPICE simulator from Sandia National Laboratories, USA.</li></ul>
+<p>Both run the same transistor and the same LNA as chapter 0. Their numbers are compared one by one with ngspice and ADS. At the end, the speed is compared.</p>
+<p>The focus of this chapter is <b>how to set up the simulation environment correctly</b>. The design parameters of the transistor and the LNA were explained in chapter 0 and are not repeated here.</p>
+<table><tr><th>Item compared</th><th>ngspice (PDK as is)</th><th>ADS</th><th>VACASK</th><th>Xyce</th></tr><tr><td>M1 drain current</td><td>3.562777 mA</td><td>3.562779 mA</td><td>3.565500 mA (+0.076 %)</td><td>3.565501 mA (+0.076 %)</td></tr><tr><td>LNA S21 (3.5 GHz)</td><td>6.5134 dB</td><td>6.5134 dB</td><td>6.5150 dB</td><td>6.5032 dB</td></tr><tr><td>LNA NF (3.5 GHz)</td><td>2.345 dB</td><td>2.391 dB</td><td>2.713 dB</td><td>2.715 dB</td></tr><tr><td>vs "BSIM4 4.8 ngspice"</td><td>—</td><td>—</td><td>Id diff &lt; 10⁻⁵ %, S-parameter diff &lt; 10⁻⁶ dB</td><td>Id diff 4×10⁻⁵ %, S-parameter diff ≤ 0.022 dB over the whole band</td></tr></table>
+<p>The VACASK offset in the table is <b>not a VACASK error</b>:</p>
+<ul><li>The GF180 model card says <code>version = 4.5</code>. ngspice and ADS follow this and run the BSIM4 4.5 code.</li><li>VACASK has only BSIM4 4.8.</li><li>When ngspice is also forced to 4.8, the two agree to six decimal places.</li></ul>
+<p>This is the most important lesson of this appendix: <b>before you compare simulators, check that both sides use the same version of the device model.</b></p>
+<blockquote><p><b>Division of work in this chapter</b> (done by the author with Claude Code; the author only reviewed): Opus 5.5 did the installation, debugging, comparison and writing.</p></blockquote>
+<hr>
+<h2>0. Before you start</h2>
+<h3>0.1 Environment</h3>
+<p>Everything runs in Ubuntu on WSL, the same as chapters 1 to 7. The environment used for this appendix:</p>
+<table><tr><th>Item</th><th>Version</th></tr><tr><td>Ubuntu (WSL2)</td><td>26.04 LTS, 12 cores</td></tr><tr><td>ngspice</td><td>45.2 (apt)</td></tr><tr><td>VACASK</td><td>0.3.4 (official Linux prebuilt)</td></tr><tr><td>Xyce</td><td>7.10 (built from Sandia source, serial version)</td></tr><tr><td>ADS</td><td>2025 (results saved in chapter 0; not re-run on this machine)</td></tr></table>
+<p>Why not install on Windows: VACASK also has a Windows version, but its Verilog-A compiler needs the Visual Studio linker on Windows and runs into a VC++ runtime version problem (see section 11). None of this happens on Ubuntu.</p>
+<h3>0.2 Files of this appendix</h3>
+<table><tr><th>Path</th><th>Content</th></tr><tr><td><code>tools/setup_vacask_wsl.sh</code></td><td>Install VACASK, convert the GF180 models, create the environment files</td></tr><tr><td><code>tools/build_xyce_wsl.sh</code></td><td>Build Trilinos and Xyce from source</td></tr><tr><td><code>tools/make_sims.py</code></td><td>Generate the VACASK and ngspice netlists from the chapter 0 data</td></tr><tr><td><code>tools/make_xyce.py</code></td><td>Generate the Xyce netlists and patch the PDK Xyce model card (<code>nf</code>, <code>fox_sub</code>)</td></tr><tr><td><code>tools/run_all.sh</code></td><td>Run all simulations and compare</td></tr><tr><td><code>tools/compare.py</code></td><td>Read the outputs of the four simulators; produce <code>data/results.json</code> and the figures</td></tr><tr><td><code>tools/make_bench.py</code>, <code>tools/bench.sh</code>, <code>tools/bench_plot.py</code></td><td>Speed comparison</td></tr><tr><td><code>sim/device/</code>, <code>sim/lna/</code>, <code>sim/ngspice/</code>, <code>sim/xyce/</code></td><td>Netlists and simulation results</td></tr></table>
+<hr>
+<h2>1. What each of the two simulators offers</h2>
+<table><tr><th></th><th>VACASK</th><th>Xyce</th></tr><tr><td>Developer</td><td>University of Ljubljana EDA Lab (Árpád Bűrmen)</td><td>Sandia National Laboratories</td></tr><tr><td>License</td><td>AGPL-3.0</td><td>GPL-3.0</td></tr><tr><td>Device models</td><td>All Verilog-A, compiled by OpenVAF into OSDI shared libraries</td><td>Built-in C++ models; Verilog-A can also be attached</td></tr><tr><td>Netlist syntax</td><td>Own format, similar to Spectre</td><td>SPICE (close to PSpice/HSPICE)</td></tr><tr><td>RF analyses</td><td><code>acsp</code> (S-parameters), <code>noise</code>, <b>HB</b>, <b>PSS/PAC/PNOISE</b></td><td><code>.LIN</code> (S-parameters), <code>.NOISE</code>, <b>HB</b></td></tr><tr><td>Parameter sweeps</td><td>Any analysis can be swept with multiple nested levels, without re-reading the netlist</td><td><code>.STEP</code>, <code>.SAMPLING</code></td></tr><tr><td>Parallelism</td><td>OpenMP (device evaluation)</td><td>MPI (large circuits)</td></tr><tr><td>Maturity</td><td>New (version 0.3); documentation still being written</td><td>Mature; complete documentation</td></tr></table>
+<p>As in chapter 0, this appendix uses only small-signal analyses (operating point, S-parameters, noise) to compare accuracy, because every simulator has these three and they can be compared item by item.</p>
+<hr>
+<h2>2. Install VACASK (WSL)</h2>
+<h3>2.1 One line</h3>
+<pre><code>bash /mnt/d/cursor/openPDK/docs/vacask_tutorial/tools/setup_vacask_wsl.sh
+source ~/.vacask_env</code></pre>
+<p>The script does five things. They are explained below. If you want to do it step by step yourself, type the commands in sections 2.2 to 2.5.</p>
+<h3>2.2 System libraries</h3>
+<p>The Linux version of VACASK is built on Debian. At run time it needs KLU (a sparse matrix solver) and OpenBLAS:</p>
+<pre><code>apt-get install -y libklu2 libopenblas0 python3-numpy python3-matplotlib</code></pre>
+<p>If they are missing, running <code>vacask</code> gives:</p>
+<pre><code>vacask: error while loading shared libraries: libklu.so.2: cannot open shared object file</code></pre>
+<p><code>ldd</code> shows all missing libraries at once:</p>
+<pre><code>ldd /opt/vacask/vacask_0.3.4_linux-x86_64/bin/vacask | grep &quot;not found&quot;</code></pre>
+<h3>2.3 Download and unpack</h3>
+<p>The official release page is <a href="https://codeberg.org/arpadbuermen/VACASK/releases">https://codeberg.org/arpadbuermen/VACASK/releases</a>. This appendix uses version 0.3.4:</p>
+<pre><code>cd /root/dl
+curl -LO https://codeberg.org/arpadbuermen/VACASK/releases/download/_0.3.4/vacask_0.3.4_linux-x86_64.tar.gz
+sha256sum vacask_0.3.4_linux-x86_64.tar.gz      # 780949fc...c44027
+mkdir -p /opt/vacask &amp;&amp; tar -xzf vacask_0.3.4_linux-x86_64.tar.gz -C /opt/vacask</code></pre>
+<p>Structure after unpacking:</p>
+<table><tr><th>Path</th><th>Content</th></tr><tr><td><code>bin/vacask</code></td><td>The simulator</td></tr><tr><td><code>bin/openvaf-r</code></td><td>Verilog-A compiler (OpenVAF-Reloaded)</td></tr><tr><td><code>lib/vacask/mod/</code></td><td>Precompiled devices (<code>resistor.osdi</code>, <code>spice/bsim4v8.osdi</code>, etc.)</td></tr><tr><td><code>lib/vacask/python/</code></td><td>Python tools: <code>rawfile.py</code> (read results), <code>ng2vc.py</code> (ngspice netlist converter), <code>gf180tovc.py</code> (PDK converter)</td></tr><tr><td><code>share/doc/</code></td><td>Documentation and examples (<code>demo/gf180mcu</code>, <code>demo/sp</code>, etc.)</td></tr></table>
+<p>On Linux, OpenVAF links with the system <code>ld</code>. You do not need to install another compiler.</p>
+<h3>2.4 Environment files</h3>
+<p>The script creates two files.</p>
+<p><code>~/.vacask_env</code>: <code>source</code> it every time you open a new terminal.</p>
+<pre><code>export PATH=/opt/vacask/vacask_0.3.4_linux-x86_64/bin:$PATH
+export PDK_ROOT=/root/vacask_pdk
+export PDK=gf180mcuD
+export PYTHONPATH=/opt/vacask/vacask_0.3.4_linux-x86_64/lib/vacask/python:$PYTHONPATH</code></pre>
+<p><code>~/.vacaskrc.toml</code>: tells VACASK where to find the converted PDK models.</p>
+<pre><code>[Paths]
+include_path_prefix = [ &quot;$(PDK_ROOT)/$(PDK)/libs.tech/vacask/models&quot; ]</code></pre>
+<p>VACASK reads <code>.vacaskrc.toml</code> from the home folder and then from the current folder. With the file in the home folder, a netlist in any folder can use <code>include "mos_tt.lib"</code> directly.</p>
+<h3>2.5 Check</h3>
+<pre><code>vacask -dp</code></pre>
+<p>You should see the simulator, OpenVAF and Python paths, for example:</p>
+<pre><code>Simulator binary:   /opt/vacask/vacask_0.3.4_linux-x86_64/bin/vacask
+OpenVAF-Reloaded compiler: /opt/vacask/vacask_0.3.4_linux-x86_64/bin/openvaf-r
+Python path addition: /opt/vacask/vacask_0.3.4_linux-x86_64/lib/vacask/python</code></pre>
+<hr>
+<h2>3. Convert the GF180 ngspice models for VACASK</h2>
+<p>VACASK cannot read ngspice model cards directly. They must first be converted with the <code>gf180tovc</code> tool that comes with VACASK. To match chapter 0 exactly, the conversion source is the same model card as in chapter 0 (<code>pdk/Chipathon2025/models_updated_2025.07.19/ngspice/</code>).</p>
+<h3>3.1 Convert</h3>
+<p>The converter expects the folder structure <code>$PDK_ROOT/$PDK/libs.tech/ngspice/</code>, so copy the model cards there first:</p>
+<pre><code>mkdir -p $PDK_ROOT/$PDK/libs.tech/ngspice
+cp /mnt/d/cursor/openPDK/pdk/Chipathon2025/models_updated_2025.07.19/ngspice/*.ngspice $PDK_ROOT/$PDK/libs.tech/ngspice/
+cd $PDK_ROOT/$PDK/libs.tech/ngspice
+python3 -m gf180tovc</code></pre>
+<p>It takes about 10 seconds. The result is in <code>$PDK_ROOT/$PDK/libs.tech/vacask/models/</code>, one file per process corner:</p>
+<table><tr><th>File</th><th>Content</th></tr><tr><td><code>gf180_vacask_common.lib</code></td><td>Loads the OSDI devices (BSIM4, resistor, capacitor, diode) and the default models</td></tr><tr><td><code>design.lib</code></td><td>Global parameters (statistics switch, MIM corner, etc.)</td></tr><tr><td><code>mos_tt.lib</code>, <code>mos_ff.lib</code> …</td><td>MOSFETs, with 16 size bins</td></tr><tr><td><code>mimcap_tt.lib</code>, <code>res_tt.lib</code> …</td><td>MIM capacitors, resistors</td></tr></table>
+<p>The converter maps ngspice <code>level = 54</code> (BSIM4) to VACASK <code>sp_bsim4v8</code> in every case. That is <b>BSIM4 4.8</b>. Section 6 explains the effect.</p>
+<h3>3.2 Two places that need a manual fix</h3>
+<p>After the conversion, using a PDK resistor directly (for example <code>ppolyf_u_1k</code>) gives:</p>
+<pre><code>Parameter &#x27;r_length&#x27; not found.
+  xrbg (vb g1l gnd) ppolyf_u_1k  r_length=9.830u r_width=1.000u</code></pre>
+<p><b>Cause 1: a default value refers to a variable that does not exist.</b></p>
+<p>In ngspice the subcircuit is written as <code>.subckt ppolyf_u_1k 1 2 3 r_length=l r_width=w</code>. When the instance gives <code>r_length</code>, ngspice does not evaluate the default <code>l</code>. VACASK evaluates every default value. <code>l</code> does not exist, so the parameter is not created, and the <code>r_length</code> given by the instance becomes "not found".</p>
+<p>Fix: replace this kind of default with a concrete number.</p>
+<pre><code>sed -i -E &#x27;s/^parameters ([rc]_(length|width))=[lw]$/parameters \1=1e-6/&#x27; $PDK_ROOT/$PDK/libs.tech/vacask/models/*.lib</code></pre>
+<p><b>Cause 2: the temperature variable has a different name.</b></p>
+<p>After the first fix, the next message is:</p>
+<pre><code>Variable or constant &#x27;temper&#x27; not defined.</code></pre>
+<p>The circuit temperature variable is called <code>temper</code> in ngspice and <code>$temp</code> in VACASK. The converter does not replace it.</p>
+<pre><code>sed -i -E &#x27;s/\btemper\b/$temp/g&#x27; $PDK_ROOT/$PDK/libs.tech/vacask/models/*.lib</code></pre>
+<p><code>setup_vacask_wsl.sh</code> already contains both fixes. MOSFETs are not affected. Only resistors and MIM capacitors need them.</p>
+<hr>
+<h2>4. The first VACASK netlist: a single transistor</h2>
+<p>Test T10 of chapter 0 takes M1 out of the LNA, biases it at the LNA operating point with ideal bias tees (1 H / 1 F), and measures the 3-port S-parameters. The VACASK version generated by <code>tools/make_sims.py</code> (<code>sim/device/dev_M1.sim</code>) is:</p>
+<pre><code>GF180 nfet_03v3 M1: op, gm/gds by finite differences, 3-port S (chapter 0 T10)
+
+include &quot;gf180_vacask_common.lib&quot;
+include &quot;design.lib&quot;
+include &quot;mos_tt.lib&quot;
+
+load &quot;inductor.osdi&quot;
+load &quot;capacitor.osdi&quot;
+model v vsource
+model l inductor
+model c capacitor
+model r sp_resistor
+
+vg (vg 0) v dc=0.9013332
+vd (vd 0) v dc=0.6666975
+vs (vs 0) v dc=0.00923899
+lg (vg g) l l=1
+...
+vp1 (a1 0) v dc=0
+rp1 (a1 pg) r r=50
+...
+xm (d g s 0) nfet_03v3 w=100u l=0.28u nf=10 ad=31p as=37.2p pd=106.2u ps=127.44u m=2
+
+control
+  options temp=27
+  save default p(&quot;xm:m0&quot;,&quot;id&quot;)
+  analysis op1 op
+  sweep vgs instance=&quot;vg&quot; parameter=&quot;dc&quot; values=[0.9008332, 0.9013332, 0.9018332]
+    analysis gmop op
+  sweep vds instance=&quot;vd&quot; parameter=&quot;dc&quot; values=[0.6661975, 0.6666975, 0.6671975]
+    analysis gdsop op
+  analysis sp1 acsp ports=[&quot;vp1&quot;,&quot;rp1&quot;,&quot;vp2&quot;,&quot;rp2&quot;,&quot;vp3&quot;,&quot;rp3&quot;] from=1e8 to=1e10 step=1e7
+endc</code></pre>
+<p>What differs from ngspice:</p>
+<table><tr><th>Item</th><th>ngspice</th><th>VACASK</th></tr><tr><td>Device syntax</td><td><code>Xm d g s 0 nfet_03v3 w=...</code></td><td><code>xm (d g s 0) nfet_03v3 w=...</code> (nodes in parentheses)</td></tr><tr><td>Device type</td><td>Set by the first letter (R, C, L, M, X)</td><td>Set by the <code>model</code> statement; the first letter has no meaning</td></tr><tr><td>Model loading</td><td><code>.lib file section</code></td><td><code>load "xxx.osdi"</code>, <code>include "xxx.lib"</code></td></tr><tr><td>Control block</td><td><code>.control … .endc</code></td><td><code>control … endc</code></td></tr><tr><td>S-parameter ports</td><td><code>V1 pg 0 dc 0 ac 1 portnum 1 z0 50</code></td><td>Voltage source + series resistor, listed in <code>ports</code> of <code>acsp</code></td></tr><tr><td>Sweeps</td><td><code>.dc</code> or an <code>alter</code> loop</td><td><code>sweep</code> wraps any <code>analysis</code></td></tr><tr><td>Output</td><td><code>wrdata</code> text file</td><td>One SPICE raw file per analysis (<code>op1.raw</code>, <code>sp1.raw</code>)</td></tr></table>
+<p>Run it and read the result:</p>
+<pre><code>cd /mnt/d/cursor/openPDK/docs/vacask_tutorial/sim/device
+vacask dev_M1.sim
+python3 -c &quot;from rawfile import rawread; p=rawread(&#x27;sp1.raw&#x27;).get(); print(p[&#x27;s(2,1)&#x27;][340])&quot;</code></pre>
+<p>On the first run, VACASK uses OpenVAF to compile the behavioral resistor in the PDK into <code>dev_M1.sim__behavioral.osdi</code>. This takes about 0.6 s. Later runs use the cache.</p>
+<blockquote><p><b>Pitfall:</b> the opvar <code>gm</code> cannot be compared directly. The BSIM4 output variable <code>id</code> in VACASK is the current <b>per m unit</b> (M1 has m=2, so multiply by 2). The definition of <code>gm</code> also differs from ngspice: for M1 it reads 4.69 mS, while the real value is 21.5 mS. In this appendix, gm and gds are always computed by central differences of ±0.5 mV (the two <code>sweep</code> blocks above). The opvars are not used.</p></blockquote>
+<hr>
+<h2>5. Single-transistor comparison (chapter 0, T10)</h2>
+<p>"ng 4.5" is ngspice with the PDK as is. "ng 4.8" is ngspice with the model card changed to BSIM4 4.8 (section 6). gm and gds are central differences of ±0.5 mV.</p>
+<p><b>M1</b> (m=2)</p>
+<table><tr><th>Simulator</th><th>Id (mA)</th><th>gm (mS)</th><th>gds (mS)</th><th>Id diff vs ng 4.5</th><th>Id diff vs ng 4.8</th><th>S3P diff vs ng 4.5 (dB/°)</th></tr><tr><td>ngspice (4.5)</td><td>3.562777</td><td>21.5112</td><td>0.93757</td><td>—</td><td>−0.0764 %</td><td>—</td></tr><tr><td>ADS</td><td>3.562779</td><td>21.5113</td><td>0.93757</td><td>+0.0001 %</td><td>−0.0763 %</td><td>0.00005/0.0003</td></tr><tr><td>ngspice (4.8)</td><td>3.565499</td><td>21.5219</td><td>0.93829</td><td>+0.0764 %</td><td>—</td><td>0.017/0.10</td></tr><tr><td>VACASK</td><td>3.565500</td><td>21.5152</td><td>0.93835</td><td>+0.0764 %</td><td><b>+2×10⁻⁶ %</b></td><td>0.017/0.14</td></tr><tr><td>Xyce</td><td>3.565501</td><td>21.5219</td><td>0.93835</td><td>+0.0765 %</td><td><b>+4×10⁻⁵ %</b></td><td>0.018/0.30</td></tr></table>
+<p><b>M2</b> (m=1)</p>
+<table><tr><th>Simulator</th><th>Id (mA)</th><th>gm (mS)</th><th>gds (mS)</th><th>Id diff vs ng 4.5</th><th>Id diff vs ng 4.8</th><th>S3P diff vs ng 4.5 (dB/°)</th></tr><tr><td>ngspice (4.5)</td><td>3.562776</td><td>14.0168</td><td>0.65251</td><td>—</td><td>−0.0596 %</td><td>—</td></tr><tr><td>ADS</td><td>3.562780</td><td>14.0168</td><td>0.65251</td><td>+0.0001 %</td><td>−0.0595 %</td><td>0.00005/0.0009</td></tr><tr><td>ngspice (4.8)</td><td>3.564902</td><td>14.0212</td><td>0.65290</td><td>+0.0597 %</td><td>—</td><td>0.014/0.02</td></tr><tr><td>VACASK</td><td>3.564902</td><td>14.0190</td><td>0.65291</td><td>+0.0597 %</td><td><b>&lt; 10⁻⁶ %</b></td><td>0.021/0.07</td></tr><tr><td>Xyce</td><td>3.564904</td><td>14.0212</td><td>0.65291</td><td>+0.0597 %</td><td><b>+4×10⁻⁵ %</b></td><td>0.025/0.28</td></tr></table>
+<div class="fig"><img src="img/a3_device_s21_delta.png"><div class="cap">S21 difference of M1</div></div>
+<p>The Id of VACASK agrees with ngspice (4.8) to 10⁻⁶ %, but gm differs by 0.03 %. The cause is the <b>convergence tolerance</b>. The three points of the difference are only ±0.5 mV apart. A 0.03 % difference in gm is only about 7 nA (2 ppm) of current, which falls inside the default Newton convergence tolerance of VACASK. After adding <code>options reltol=1e-9 abstol=1e-15 vntol=1e-12</code> to the netlist and re-running, the VACASK gm becomes 21.52184 mS and gds becomes 0.938287 mS, which agree with ngspice (4.8) to six digits. When you compute small-signal parameters by differences, tighten the tolerances.</p>
+<p>The S3P column is the largest |Δ dB| of the nine S-parameters over 0.1 to 10 GHz.</p>
+<p>VACASK and ngspice differ by 0.076 %, while ADS differs by only 0.0001 %. The next section explains why.</p>
+<hr>
+<h2>6. Key finding: the BSIM4 version</h2>
+<p>The GF180 model card writes <code>version = 4.5</code> in every bin:</p>
+<pre><code>grep -o -iE &quot;version *= *[0-9.]+&quot; sm141064.ngspice | sort | uniq -c
+#    194 version = 4.5
+#      4 version = 4.6</code></pre>
+<p>The three simulators treat this parameter differently:</p>
+<table><tr><th>Simulator</th><th>Effect of <code>version = 4.5</code></th></tr><tr><td>ngspice</td><td>Selects the code by version: 4.5 → BSIM4v5, 4.8 → BSIM4 (current version)</td></tr><tr><td>ADS</td><td>Also selects by <code>version</code>, so it agrees with ngspice</td></tr><tr><td>VACASK</td><td>Has only the Verilog-A BSIM4 4.8; the converter maps all versions to it</td></tr></table>
+<p>To check this, copy the model card, change <code>version = 4.5</code> to <code>4.8</code>, and re-run ngspice (<code>sim/ngspice/v48/</code>, generated by <code>make_sims.py</code>). Result:</p>
+<table><tr><th></th><th>M1 Id</th><th>Diff to VACASK</th></tr><tr><td>ngspice, PDK as is (4.5)</td><td>3.562777 mA</td><td>−0.076 %</td></tr><tr><td>ngspice, changed to 4.8</td><td>3.565499 mA</td><td><b>&lt; 10⁻⁵ %</b></td></tr><tr><td>VACASK (4.8)</td><td>3.565500 mA</td><td>—</td></tr></table>
+<p>After the change to 4.8, the gap between VACASK and ngspice drops from 0.076 % to below 10⁻⁵ %. So the VACASK calculation itself is correct, and the difference comes entirely from the model version.</p>
+<blockquote><p><b>Pitfall:</b> the BSIM4 4.8 in ngspice-45 does not accept <code>mulu0</code>. The <code>nfet_03v3</code> subcircuit of the PDK passes <code>mulu0='1-mis_k*sw_stat_mismatch'</code> to the transistor. ngspice-41 accepts it. The 4.8 version in ngspice-45.2 reports <code>unknown parameter (mulu0)</code>. With mismatch turned off, the value is 1, so the 4.8 copy of the model card simply removes it.</p></blockquote>
+<hr>
+<h2>7. The whole LNA</h2>
+<h3>7.1 Convert the netlist with ng2vc</h3>
+<p>The LNA circuit (spiral inductor model, LNA, bias circuit) comes from <code>t4_lna.cir</code> of chapter 0. <code>make_sims.py</code> extracts only the circuit part, without models and sources, and saves it as <code>sim/lna/lna_body.cir</code>. It is then converted with the converter that comes with VACASK:</p>
+<pre><code>cd sim/lna
+python3 -m ng2vc -dr 0 lna_body.cir lna_body.inc</code></pre>
+<p><code>-dr 0</code> means do not expand <code>.include</code>, because the PDK models were already converted in section 3.</p>
+<blockquote><p><b>Pitfall:</b> ng2vc 0.3.4 converts C and L without a model incorrectly. The ngspice line <code>Ccinbp n1 gnd 2.55e-14</code> becomes <code>ccinbp (n1 gnd) defmod_c 2.5500e-14=1</code>, which VACASK cannot read. One sed line changes it to <code>c=</code> and <code>l=</code>:</p>
+<pre><code>sed -i -E &#x27;s/(defmod_c) +([0-9.eE+-]+)=1/\1 c=\2/; s/(defmod_l) +([0-9.eE+-]+)=1/\1 l=\2/&#x27; lna_body.inc</code></pre></blockquote>
+<p>The converter does not generate the definitions of <code>defmod_r</code>, <code>defmod_c</code> and <code>defmod_l</code>. Add them in the testbench. <code>sim/lna/lna_common.inc</code>:</p>
+<pre><code>include &quot;gf180_vacask_common.lib&quot;
+include &quot;design.lib&quot;
+include &quot;mos_tt.lib&quot;
+include &quot;mimcap_tt.lib&quot;
+include &quot;res_tt.lib&quot;
+
+load &quot;spice/inductor.osdi&quot;
+model defmod_r sp_resistor
+model defmod_c sp_capacitor
+model defmod_l sp_inductor
+model v vsource
+model i isource
+
+include &quot;lna_body.inc&quot;
+
+vdd (vdd 0) v dc=1.8
+vdd33 (vdd33 0) v dc=3.3
+ib (vdd33 ibias) i dc=0.0001
+xbias (ibias vb vbt vcmlo vcmrf vdd33 0) bias
+xlna (rfin out vdd vb 0) lna</code></pre>
+<p>The S-parameter (<code>lna_sp.sim</code>) and noise (<code>lna_noise.sim</code>) files each add only a few lines:</p>
+<pre><code>// lna_sp.sim
+vp1 (a1 0) v dc=0
+rp1 (a1 rfin) defmod_r r=50
+vp2 (a2 0) v dc=0
+rp2 (a2 out) defmod_r r=50
+  analysis sp1 acsp ports=[&quot;vp1&quot;,&quot;rp1&quot;,&quot;vp2&quot;,&quot;rp2&quot;] from=2.5e9 to=4.5e9 mode=&quot;lin&quot; points=200
+
+// lna_noise.sim: the load is excluded with noisy=0, same as chapter 0
+vs (src 0) v dc=0 mag=1
+rs (src rfin) defmod_r r=50
+rl (out 0) defmod_r r=50 noisy=0
+  analysis noise1 noise out=&quot;out&quot; in=&quot;vs&quot; from=2.5e9 to=4.5e9 mode=&quot;lin&quot; points=200</code></pre>
+<p>The <code>noise</code> analysis of VACASK outputs <code>onoise</code> (output noise PSD) and <code>gain</code> (power gain from the input source to the output). The input-referred noise is <code>onoise / gain</code>. NF is computed the same way as in <code>ng_noise.py</code> of chapter 0:</p>
+<pre><code>F = 1 + (vin² − 4kT·Rs) / (4kT0·Rs),   T = 300.15 K, T0 = 290 K
+(vin² = onoise / gain)</code></pre>
+<h3>7.2 S-parameters</h3>
+<div class="fig"><img src="img/a1_lna_sparam.png"><div class="cap">LNA S-parameters</div></div>
+<p>Values at 3.5 GHz (dB), and the largest difference to ngspice (4.8) over 2.5 to 4.5 GHz:</p>
+<table><tr><th>Simulator</th><th>S11</th><th>S21</th><th>S12</th><th>S22</th><th>Largest diff over the band vs ng 4.8</th></tr><tr><td>ngspice (4.5)</td><td>−14.5057</td><td>6.5134</td><td>−44.9490</td><td>−2.1811</td><td>0.0028 dB</td></tr><tr><td>ADS</td><td>−14.5057</td><td>6.5134</td><td>−44.9489</td><td>−2.1811</td><td>0.0026 dB</td></tr><tr><td>ngspice (4.8)</td><td>−14.5061</td><td>6.5150</td><td>−44.9471</td><td>−2.1811</td><td>—</td></tr><tr><td>VACASK</td><td>−14.5061</td><td>6.5150</td><td>−44.9471</td><td>−2.1811</td><td><b>2×10⁻⁷ dB</b></td></tr><tr><td>Xyce</td><td>−14.5065</td><td>6.5032</td><td>−44.9590</td><td>−2.1771</td><td>0.022 dB</td></tr></table>
+<p>The S-parameters of VACASK and ngspice (4.8) agree to 10⁻⁷ dB. This means they are numerically identical.</p>
+<p>The currents in the LNA are set by the bias current mirror. So the effect of the model version on the operating point is much smaller than for the single transistor (biased with fixed voltages). The M1 current differs by only 0.004 %, and the S-parameter difference over the whole band is no more than 0.003 dB.</p>
+<h3>7.3 Noise figure</h3>
+<div class="fig"><img src="img/a2_lna_nf.png"><div class="cap">LNA NF</div></div>
+<table><tr><th>Simulator</th><th>NF (3.5 GHz)</th><th>Largest diff over the band vs ng 4.5</th><th>Largest diff over the band vs ng 4.8</th></tr><tr><td>ngspice (4.5)</td><td>2.345 dB</td><td>—</td><td>0.55 dB</td></tr><tr><td>ADS</td><td>2.391 dB</td><td>0.063 dB</td><td>0.49 dB</td></tr><tr><td>ngspice (4.8)</td><td>2.671 dB</td><td>0.55 dB</td><td>—</td></tr><tr><td>VACASK</td><td>2.713 dB</td><td>0.61 dB</td><td>0.055 dB</td></tr><tr><td>Xyce</td><td>2.715 dB</td><td>0.61 dB</td><td>0.059 dB</td></tr></table>
+<p>The 0.05 dB gap between ADS and ngspice already existed in the chapter 0 comparison (T12). The pass criterion there was ≤ 0.063 dB, so it is not investigated again here. The NF of VACASK and Xyce differ from each other by only 0.002 dB, but both are about 0.04 dB higher than ngspice (4.8). The noise breakdown below explains why.</p>
+<p>The NF of VACASK is 0.37 dB higher than ngspice. To find the cause, <code>lna_nzc.sim</code> outputs the contribution of every device to the output noise at 3.5 GHz (<code>save full</code>). ngspice outputs the same data with <code>.noise ... 1</code> (<code>pts_per_summary</code>):</p>
+<div class="fig"><img src="img/a4_noise_breakdown.png"><div class="cap">Noise breakdown</div></div>
+<p>Item-by-item result:</p>
+<ul><li><b>Source resistance Rs, inductor series resistance, gate resistance</b>: all three are identical. This means the circuit, the gain and the temperature all agree.</li><li><b>Channel thermal noise of M1 and M2</b>: VACASK is 38 to 54 % higher than ngspice (4.5), but <b>identical</b> to ngspice (4.8). The PDK has <code>tnoimod = 0</code>, and this thermal noise model is computed differently in BSIM4 4.5 and 4.8.</li><li><b>ppolyf resistor body (RBG)</b>: VACASK adds 1.6×10⁻²⁰ V²/Hz. The ppolyf body in ngspice is a behavioral resistor built from a B-source and <b>produces no noise</b>. VACASK converts it into a Verilog-A resistor that produces thermal noise. Physically, the VACASK way is more reasonable.</li></ul>
+<p>So the 0.37 dB NF difference splits as follows:</p>
+<table><tr><th>Source</th><th>NF difference</th></tr><tr><td>Channel thermal noise, BSIM4 4.5 → 4.8</td><td>+0.33 dB</td></tr><tr><td>ppolyf body noise</td><td>+0.04 dB</td></tr></table>
+<blockquote><p>This result is also a reminder: the NF of 2.35 dB calculated with ngspice in chapter 0 <b>is the value under the BSIM4 4.5 thermal noise model</b>. Which version is closer to the silicon can only be decided by measurement. A comparison between simulators cannot answer this question.</p></blockquote>
+<hr>
+<h2>8. Xyce</h2>
+<h3>8.1 Build from source</h3>
+<p>Sandia does not provide a prebuilt version for Ubuntu, so you build it yourself. Xyce depends on Trilinos (the numerical libraries of Sandia). Both are downloaded as source from GitHub:</p>
+<pre><code>bash /mnt/d/cursor/openPDK/docs/vacask_tutorial/tools/build_xyce_wsl.sh
+/opt/xyce/bin/Xyce -v        # Xyce Release 7.10.0-opensource</code></pre>
+<p>The steps of the script:</p>
+<ol><li><code>apt-get install</code> the build tools, SuiteSparse, FFTW, BLAS/LAPACK.</li><li>Download Xyce 7.10.0 and Trilinos 14.4.0.</li><li>Build Trilinos with the configuration file <code>cmake/trilinos/trilinos-base.cmake</code> that comes with Xyce, and install it to <code>/opt/xyce/trilinos</code>.</li><li>Build Xyce and install it to <code>/opt/xyce</code>.</li></ol>
+<p>This appendix builds the <b>serial version</b> (no MPI). It takes about one hour on 12 cores. Most of the time goes to Trilinos.</p>
+<blockquote><p><b>Pitfall:</b> GCC 15 cannot build Trilinos 14.4. GCC 15 on Ubuntu 26.04 treats <code>-Wtemplate-body</code> as an error, and an unused template in kokkos-kernels inside Trilinos triggers it. Add <code>-D CMAKE_CXX_FLAGS="-Wno-template-body"</code> to the Trilinos cmake call (the script already has it).</p></blockquote>
+<h3>8.2 Model card: use the official Xyce version of the PDK</h3>
+<p>The Xyce syntax is close to PSpice and cannot read the ngspice model cards directly. The GF180 in open_pdks comes with a Xyce version of the model cards (<code>libs.tech/xyce/</code>). Get it with ciel (the version manager of open_pdks):</p>
+<pre><code>pip install ciel
+ciel enable --pdk-family gf180mcu 7b70722e33c03fcb5dabcf4d479fb0822d9251c9
+ls ~/.ciel/gf180mcuD/libs.tech/xyce/      # design.xyce, sm141064.xyce …</code></pre>
+<p>The ngspice model card of this version is identical line by line to the Chipathon model card used in chapter 0 (only the line-ending characters differ). So Xyce uses the same parameters as the other simulators.</p>
+<h3>8.3 Two problems in the official Xyce model card</h3>
+<p><b>Problem 1: <code>nf</code> is not passed to the transistor.</b> The <code>nfet_03v3</code> subcircuit declares the parameter <code>NF=1</code>, but the inner <code>M0</code> passes only <code>M={m}</code>, not <code>NF={nf}</code>:</p>
+<pre><code>.SUBCKT nfet_03v3 d g s b
++ PARAMS: W=1e-5 L=2.8e-7 AS=0 AD=0 ... NF=1
+M0 d g s b nfet_03v3
++ AD={ad} AS={as} L={l} NRD={nrd} NRS={nrs} PD={pd} PS={ps} W={w} M={m}</code></pre>
+<p>M1 and M2 both have nf=10. Without NF, BSIM4 treats the device as one finger 100 µm wide, and the gate resistance and the diffusion parasitics are wrong. With the model card as is, T10 gives an S-parameter difference to ngspice of 0.12 dB for M1 and 0.14 dB for M2. <code>make_xyce.py</code> copies the model card to <code>sim/xyce/pdk_nf/</code> and adds <code> NF={nf}</code> after <code>M={m}</code> in the 6 MOSFETs.</p>
+<p><b>Problem 2: the poly resistor has no substrate capacitance.</b> In the ngspice version, each end of <code>ppolyf_u_1k</code> has a <code>fox_sub</code> capacitor to the substrate, with the model <code>.model fox_sub c cox=8.85e-05</code>. The Xyce version has only <code>.MODEL fox_sub C LEVEL=1</code> and gives no area capacitance, so the capacitance is 0. You can see this by simulating RBG (9.83 µm) alone: at 3.5 GHz the S21 of ngspice has an imaginary part of −j8.9×10⁻⁶, and the Xyce S21 is purely real.</p>
+<p>RBG sits at the resonant node of the LNA input match (the residual analysis T5-b in the chapter 0 comparison with ADS found that its 0.43 fF oxide capacitance alone changes S11 by 0.05 dB), so this difference shows up in S11. <code>make_xyce.py</code> also patches it to <code>.MODEL fox_sub C LEVEL=1 CJ=8.85e-5</code>. The largest S11 difference of the LNA over the whole band drops from 0.065 dB to 0.013 dB.</p>
+<blockquote><p>Both are conversion problems of the model card, not problems of Xyce itself. Before you use the "other simulator version" of a model card that comes with the PDK, compare one or two devices alone against ngspice.</p></blockquote>
+<h3>8.4 Netlist syntax</h3>
+<p><code>make_xyce.py</code> generates the Xyce version from the chapter 0 LNA netlist. What differs from ngspice:</p>
+<table><tr><th>Item</th><th>ngspice</th><th>Xyce</th></tr><tr><td>Subcircuit parameters</td><td><code>Xm d g s 0 nfet_03v3 w=100u ...</code></td><td><code>Xm d g s 0 nfet_03v3 PARAMS: w=100u ...</code></td></tr><tr><td>S-parameter ports</td><td><code>V1 rfin 0 dc 0 ac 1 portnum 1 z0 50</code></td><td><code>P1 rfin 0 port=1 z0=50</code></td></tr><tr><td>S-parameter analysis</td><td><code>sp lin 201 2.5e9 4.5e9 0</code></td><td><code>.AC LIN 201 2.5e9 4.5e9</code> + <code>.LIN sparcalc=1 format=touchstone2</code></td></tr><tr><td>S-parameter output</td><td>Vectors in memory</td><td><code>&lt;netlist name&gt;.s2p</code> (Touchstone 2.0)</td></tr><tr><td>Noise</td><td><code>.noise v(out) vs lin 201 ...</code></td><td><code>.NOISE V(out) Vs LIN 201 ...</code> + <code>.PRINT NOISE INOISE ONOISE</code></td></tr><tr><td>Noiseless load</td><td><code>RL out 0 50 noisy=0</code></td><td><code>GRL out 0 out 0 0.02</code> (voltage-controlled current source, no noise)</td></tr><tr><td>Sweeps</td><td><code>alter</code> loop</td><td><code>.STEP Vdd 1.5 2.1 0.01</code></td></tr></table>
+<p>Two things to watch when you read the Xyce output:</p>
+<ul><li>A Touchstone 2.0 file has keyword lines such as <code>[Version]</code> and <code>[Number of Ports]</code>. Skip them first. <code>[Two-Port Data Order] 12_21</code> means the data order is S11, S12, S21, S22 (row-major). This differs from the Touchstone 1.0 2-port convention (S11, S21, S12, S22).</li><li><code>INOISE</code> in <code>.NOISE.prn</code> is already in V²/Hz (power spectral density). Do not square it again.</li></ul>
+<h3>8.5 Results</h3>
+<p>The BSIM4 of Xyce (<code>level=14</code>) is also version 4.8, so compare with ngspice (4.8):</p>
+<table><tr><th>Item</th><th>Xyce vs ngspice (4.8)</th></tr><tr><td>Id of M1, M2</td><td>4×10⁻⁵ %</td></tr><tr><td>gm of M1, M2</td><td>&lt; 10⁻⁴ %</td></tr><tr><td>gds of M1</td><td>0.007 %; 0.0003 % after adding <code>.OPTIONS NONLIN DELTAXTOL=1e-12 RHSTOL=1e-15</code> (same as the VACASK case in section 5)</td></tr><tr><td>Single-transistor S3P (0.1 to 10 GHz)</td><td>0.015 dB/0.30°</td></tr><tr><td>LNA S-parameters (2.5 to 4.5 GHz)</td><td>≤ 0.022 dB</td></tr><tr><td>LNA NF</td><td>0.059 dB (only 0.002 dB from VACASK)</td></tr></table>
+<p>DC agrees completely. At high frequency a small difference remains. In the single-transistor figure you can see that the S21 difference of Xyce grows with frequency, about 0.01 dB at 10 GHz. DC agrees and only high frequency differs, so the difference is in the capacitance (charge) part. This appendix did not follow it further. In the band of the LNA (3.5 GHz) it is below 0.002 dB and does not change any conclusion.</p>
+<hr>
+<h2>9. Speed comparison</h2>
+<h3>9.1 Method</h3>
+<p><code>tools/make_bench.py</code> and <code>make_xyce.py bench</code> use the chapter 0 LNA to generate five jobs, one copy for each of the three simulators:</p>
+<table><tr><th>Job</th><th>Content</th></tr><tr><td>S-parameters</td><td>2.5 to 4.5 GHz, 201 points</td></tr><tr><td>Noise</td><td>2.5 to 4.5 GHz, 201 points</td></tr><tr><td>VDD sweep</td><td>VDD 1.5 to 2.1 V, one point every 10 mV (61 points), 201-point S-parameters at each point</td></tr><tr><td>Transient 20 ns</td><td>3.5 GHz, 10 mV sine input, maximum step 1 ps (about 20 000 steps)</td></tr><tr><td>Transient 200 ns</td><td>Same, 10 times longer (about 200 000 steps)</td></tr></table>
+<p>Settings for fairness:</p>
+<ul><li><b>Single core everywhere.</b> ngspice has <code>set num_threads=1</code> in <code>~/.spiceinit</code>. The OpenBLAS of VACASK automatically uses 1 core. Xyce is the serial version.</li><li><b>Files on the Linux file system.</b> Reading a 40 000-line model card from <code>/mnt/d</code> goes through the 9p file system of WSL and is slow. The converted VACASK models are in <code>/root</code>, while those of ngspice and Xyce would be on <code>/mnt/d</code>. That comparison would be unfair. <code>bench.sh</code> first copies the netlists and model cards to <code>/root/bench_work</code>, then starts timing.</li><li><b>Each job runs 5 times; the median is taken.</b> The time is the run time of the whole program (including reading the netlist and models).</li><li><b>The transient results are checked first for agreement.</b> All three output about 20 000 time points. The output amplitude at 18 to 20 ns agrees within 0.012 dB. So the speed difference is not caused by one side computing fewer time points.</li></ul>
+<p>Environment: Intel Xeon W-2135 (3.7 GHz), WSL2 Ubuntu 26.04.</p>
+<pre><code>N=5 bash /mnt/d/cursor/openPDK/docs/vacask_tutorial/tools/bench.sh   # about 4 minutes</code></pre>
+<h3>9.2 Results</h3>
+<div class="fig"><img src="img/a5_benchmark.png"><div class="cap">Speed comparison</div></div>
+<table><tr><th>Job</th><th>ngspice 45</th><th>VACASK 0.3.4</th><th>Xyce 7.10</th><th>VACASK vs ngspice</th><th>VACASK vs Xyce</th></tr><tr><td>S-parameters</td><td>0.054 s</td><td>0.101 s</td><td>0.556 s</td><td>0.54× (slower)</td><td>5.5×</td></tr><tr><td>Noise</td><td>0.052 s</td><td>0.141 s</td><td>0.537 s</td><td>0.37× (slower)</td><td>3.8×</td></tr><tr><td>VDD sweep</td><td>0.183 s</td><td>0.185 s</td><td>1.74 s</td><td>1.0×</td><td>9.4×</td></tr><tr><td>Transient 20 ns</td><td>1.35 s</td><td>0.87 s</td><td>2.94 s</td><td><b>1.55×</b></td><td>3.4×</td></tr><tr><td>Transient 200 ns</td><td>12.9 s</td><td>7.45 s</td><td>19.4 s</td><td><b>1.74×</b></td><td>2.6×</td></tr></table>
+<p>In addition, when VACASK sees a new netlist, the first run uses OpenVAF to compile the behavioral resistor in the PDK into <code>&lt;netlist name&gt;__behavioral.osdi</code>. This takes about 0.6 s more. The same netlist then uses the cache.</p>
+<h3>9.3 How to read it</h3>
+<ul><li><b>For small-signal analyses (&lt; 0.2 s), what is compared is the start-up time.</b> ngspice starts fastest. VACASK must load the OSDI shared libraries such as BSIM4, which adds about 0.05 s. Xyce must initialize Trilinos at start-up, about 0.5 s. A person cannot feel any of these times.</li><li><b>For the heavy transients, VACASK is about 1.7 times faster than ngspice and about 2.6 times faster than Xyce.</b> The longer the simulation, the smaller the share of start-up time, and the closer the factor gets to the real computing speed. For the 200 ns transient, VACASK saves 5.5 s (against ngspice) and 12 s (against Xyce).</li><li><b>At the scale of chapter 0 (an LNA of about 15 devices), speed is not a reason to change simulator.</b> All jobs finish within 20 seconds. The speed advantage of VACASK shows only in long transients, large sweeps or larger circuits. Its real strength is the RF analyses that ngspice does not have, HB and PSS/PNOISE.</li><li>The strength of Xyce is MPI parallelism, which suits circuits with tens of thousands of devices. Here the serial version runs a small circuit, so its strength does not show.</li></ul>
+<hr>
+<h2>10. Summary of common pitfalls</h2>
+<table><tr><th>Symptom</th><th>Cause</th><th>Fix</th></tr><tr><td><code>libklu.so.2: cannot open shared object file</code></td><td>KLU and OpenBLAS missing</td><td><code>apt-get install libklu2 libopenblas0</code></td></tr><tr><td><code>File not found. include "gf180_vacask_common.lib"</code></td><td>VACASK cannot find the PDK model path</td><td>Create <code>~/.vacaskrc.toml</code> and <code>source ~/.vacask_env</code></td></tr><tr><td><code>Parameter 'r_length' not found</code></td><td>The default <code>r_length=l</code> refers to a nonexistent <code>l</code></td><td>sed fix in section 3.2</td></tr><tr><td><code>Variable or constant 'temper' not defined</code></td><td><code>temper</code> of ngspice is <code>$temp</code> in VACASK</td><td>sed fix in section 3.2</td></tr><tr><td>ng2vc produces <code>defmod_c 2.55e-14=1</code></td><td>Conversion error in ng2vc 0.3.4</td><td>sed fix in section 7.1</td></tr><tr><td>Syntax error in <code>p(xm:m0,ids)</code></td><td>Hierarchical names need quotes, and the BSIM4 current is called <code>id</code></td><td><code>p("xm:m0","id")</code></td></tr><tr><td>opvar <code>gm</code> differs from ngspice by more than a factor of two</td><td>Different opvar definition, and it is a per-m-unit value</td><td>Compute by central differences</td></tr><tr><td>Current difference of 0.08 % between VACASK and ngspice</td><td>BSIM4 4.8 vs 4.5</td><td>Section 6</td></tr><tr><td>ngspice 4.8 reports <code>unknown parameter (mulu0)</code></td><td>BSIM4 4.8 in ngspice-45 has no <code>mulu0</code></td><td>Remove <code>mulu0</code> from the 4.8 model card</td></tr><tr><td>gm, gds from differences are off by 0.01 to 0.03 %, but Id agrees</td><td>Default Newton convergence tolerance</td><td>VACASK: <code>options reltol=1e-9 abstol=1e-15 vntol=1e-12</code>; Xyce: <code>.OPTIONS NONLIN DELTAXTOL=1e-12 RHSTOL=1e-15</code></td></tr><tr><td><code>wsl.exe -- bash -lc "...$R..."</code> variable is empty</td><td>When calling wsl from Git Bash, <code>$</code> is expanded too early</td><td>Write the command into a script file and run that</td></tr><tr><td><code>-Werror=template-body</code> when building Trilinos</td><td>New check in GCC 15</td><td><code>-D CMAKE_CXX_FLAGS="-Wno-template-body"</code></td></tr><tr><td>Xyce transistor S-parameters differ by more than 0.1 dB</td><td>The Xyce model card of the PDK does not pass <code>nf</code> to BSIM4</td><td>Section 8.3, add <code>NF={nf}</code></td></tr><tr><td>Xyce LNA S11 differs by 0.06 dB</td><td><code>fox_sub</code> in the Xyce model card has no capacitance value</td><td>Section 8.3, add <code>CJ=8.85e-5</code></td></tr><tr><td>Reading Xyce <code>.s2p</code> fails, or S12/S21 are swapped</td><td>Touchstone 2.0 keyword lines and the <code>12_21</code> data order</td><td>Section 8.4</td></tr><tr><td>ngspice and Xyce are especially slow in the benchmark</td><td>Reading the model card from <code>/mnt/d</code> goes through 9p</td><td>Copy to the Linux file system and run there (<code>bench.sh</code> does this)</td></tr></table>
+<hr>
+<h2>11. Extra: running VACASK directly on Windows</h2>
+<p>Not recommended. If you must use Windows, you will meet three problems in order (test record of this appendix):</p>
+<ol><li><b>OpenVAF crashes as soon as it runs</b> (<code>openvaf-r.exe --help</code> exit code −1073741819). The Event Viewer shows that the faulty module is <code>MSVCP140.dll</code> version 14.29. The program was built with VS2022 17.10 or later, and the system VC++ runtime is too old. Fix: install the latest VC++ Redistributable, or copy the new <code>msvcp140*.dll</code> and <code>vcruntime140*.dll</code> to <code>vacask\bin</code>.</li><li><b>Link failure</b>: on Windows, OpenVAF needs the MSVC <code>link.exe</code> (it finds Visual Studio with <code>vswhere</code>). Without Visual Studio, you can rename <code>lld-link.exe</code> from LLVM to <code>link.exe</code> and put it in PATH.</li><li><b>Missing <code>msvcrt.lib</code></b>: lld cannot find the import library of the C runtime. An OSDI shared library needs only the two symbols <code>_DllMainCRTStartup</code> and <code>_fltused</code>. <code>tools/make_crt_stub.py</code> generates an object file with only these two symbols. Then <code>link.exe /lib /out:msvcrt.lib crt_stub.obj</code> packs it into <code>msvcrt.lib</code>, and the <code>LIB</code> environment variable is set to point at it.</li></ol>
+<p>After all three steps, the Windows results are the same as on Linux. The proper way is to install Visual Studio Build Tools (C++ desktop development), but it needs several GB.</p>
+<hr>
+<h2>12. Re-run everything</h2>
+<pre><code>T=/mnt/d/cursor/openPDK/docs/vacask_tutorial/tools
+bash $T/setup_vacask_wsl.sh        # VACASK + GF180 models (about 1 minute)
+bash $T/build_xyce_wsl.sh          # Xyce (serial version, about 1 hour on 12 cores)
+bash $T/run_all.sh                 # all simulations + data/results.json + img/a1–a4
+N=5 bash $T/bench.sh               # speed comparison → data/bench.json, img/a5</code></pre></body></html>
