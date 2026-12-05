@@ -28,6 +28,10 @@ try{var q=new URLSearchParams(location.search).get("lang");if(q)localStorage.set
       <button class="upd-btn" id="updBtn" type="button" aria-expanded="false" aria-controls="updPop"></button>
       <div class="upd-pop" id="updPop" role="dialog" aria-labelledby="updPopH" hidden></div>
     </div>
+    <div class="subw" id="subW">
+      <button class="sub-btn" id="subBtn" type="button" aria-expanded="false" aria-controls="subPop"></button>
+      <div class="sub-pop sub-box" id="subPop" role="dialog" aria-labelledby="subPopH" hidden></div>
+    </div>
     <div class="tabs-box" id="tabsBox">
       <button class="tabs-arr l" id="tabsL" type="button" tabindex="-1" aria-hidden="true">‹</button>
       <nav class="tabs" id="tabs" aria-label="Chapters"></nav>
@@ -225,7 +229,7 @@ function renderUpdates(){
   $('updPop').innerHTML = `<h2 id="updPopH">${T('最近更新', 'Recent updates')}</h2><ul>${UP.slice(0, 5).map(row).join('')}</ul>` +
     `<a class="all" href="#updates">${T('看完整更新紀錄 →', 'Full update log →')}</a> <a class="all sub" href="#subscribe">${T('✉ 訂閱更新', '✉ Subscribe')}</a>`;
   const feed = S.feed || 'feed.xml';
-  $('subscribe').innerHTML = `<h3>${T('訂閱更新', 'Get updates')}</h3>` +
+  const subHTML = `<h3 id="subPopH">${T('訂閱更新', 'Get updates')}</h3>` +
     (S.follow_it
       ? `<p>${T('留下 email，網站一有新章節或更新就會收到通知信，可隨時取消。', 'Leave your email and you get a message whenever a chapter or the site is updated. Unsubscribe any time.')}</p>
          <p class="sub-acts"><a class="go" href="${esc(S.follow_it)}" ${ext}>${T('✉ 用 Email 訂閱', '✉ Subscribe by email')}</a></p>`
@@ -235,6 +239,10 @@ function renderUpdates(){
          <a href="https://blogtrottr.com/" ${ext}>${T('② 開啟 Blogtrottr', '② Open Blogtrottr')}</a></p>`) +
     `<p class="sub-feed">${T('RSS 閱讀器（Feedly、Inoreader…）可直接訂閱：', 'Or follow it in an RSS reader (Feedly, Inoreader…): ')}<a href="${esc(feed)}"><code>${esc(feed)}</code></a>
      ${S.follow_it ? `<button type="button" data-copy="${esc(feed)}">${T('複製', 'Copy')}</button>` : ''}</p>`;
+  $('subscribe').innerHTML = subHTML.replace(' id="subPopH"', '');
+  $('subPop').innerHTML = subHTML;
+  $('subBtn').innerHTML = `<span aria-hidden="true">✉</span><span class="t">${T('訂閱', 'Subscribe')}</span>`;
+  $('subBtn').title = T('用 Email 或 RSS 訂閱更新', 'Get updates by email or RSS');
   $('lastUpd').innerHTML = `${T('最後更新：', 'Last updated: ')}<a href="#updates">${esc(last.date)}${T('（UTC+8）', ' (UTC+8)')}</a> · ${esc(T(last.zh, last.en))}`;
   $('updTable').innerHTML = `<thead><tr><th scope="col">${T('時間（UTC+8）', 'Time (UTC+8)')}</th><th scope="col">${T('更新內容', 'What changed')}</th></tr></thead><tbody>` +
     UP.map(u => `<tr><td><time datetime="${esc(u.date)}">${esc(u.date)}</time></td><td>${esc(T(u.zh, u.en))}</td></tr>`).join('') + '</tbody>';
@@ -254,12 +262,23 @@ document.addEventListener('click', e => {
   document.addEventListener('click', () => show(false));
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !p.hidden) { show(false); b.focus(); } });
 })();
+/* subscribe pop-up: opens on hover (mouse) or click (touch/keyboard); stays open while the pointer is over it */
+(function(){
+  const w = $('subW'), b = $('subBtn'), p = $('subPop');
+  let t = 0;
+  const show = on => { clearTimeout(t); p.hidden = !on; b.setAttribute('aria-expanded', on ? 'true' : 'false'); };
+  w.addEventListener('mouseenter', e => { if (matchMedia('(hover:hover)').matches) show(true); });
+  w.addEventListener('mouseleave', () => { if (matchMedia('(hover:hover)').matches) { clearTimeout(t); t = setTimeout(() => show(false), 300); } });
+  b.addEventListener('click', e => { e.stopPropagation(); show(matchMedia('(hover:hover)').matches ? true : p.hidden); });
+  p.addEventListener('click', e => e.stopPropagation());
+  document.addEventListener('click', () => show(false));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !p.hidden) { show(false); b.focus(); } });
+})();
 
 function renderHome(){
 renderUpdates();
 /* ---------- nav tabs ---------- */
 $('tabs').innerHTML =
-  `<a href="#home" data-k="home">${T('首頁','Home')}</a>` +
   CH.map(c => `<a href="#ch${c.n}" data-k="ch${c.n}" title="${esc(plainTitle(F(c,'title')))}"><b class="tn">${chTag(c)}</b><span class="tl">${esc(F(c,'label') || '')}</span></a>`).join('') +
   PL.map(c => `<a class="pl" href="#ch${c.n}" data-k="ch${c.n}" title="${T('規劃中','Planned')}"><b class="tn">ch${+c.n}</b><span class="tl">${T('規劃中','Planned')}</span></a>`).join('') +
   (S.repo ? `<a class="gh" href="${esc(S.repo)}" ${ext}>GitHub</a>` : '');

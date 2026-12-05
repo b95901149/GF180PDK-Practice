@@ -6,7 +6,14 @@
   <atom:link href="https://b95901149.github.io/GF180PDK-Practice/feed.xml" rel="self" type="application/rss+xml"/>
   <description>New chapters and site changes of GF180PDK Practice, an RF chip flow with open-source tools. GF180PDK 實作練習的新章節與網站更新。</description>
   <language>en</language>
-  <lastBuildDate>Sat, 05 Dec 2026 19:10:00 +0800</lastBuildDate>
+  <lastBuildDate>Sat, 05 Dec 2026 19:40:00 +0800</lastBuildDate>
+  <item>
+   <title>A Subscribe button in the top bar: hover it for a pop-up with email and RSS options; the redundant Home tab is gone (the site logo at the top left goes home); on phones the chapter bar gets its own row</title>
+   <link>https://b95901149.github.io/GF180PDK-Practice/#updates</link>
+   <guid isPermaLink="false">gf180pdk-practice-2026-12-05T19:40</guid>
+   <pubDate>Sat, 05 Dec 2026 19:40:00 +0800</pubDate>
+   <description>A Subscribe button in the top bar: hover it for a pop-up with email and RSS options; the redundant Home tab is gone (the site logo at the top left goes home); on phones the chapter bar gets its own row / 標題列新增「訂閱」按鈕：滑鼠移過去就跳出訂閱視窗（Email／RSS）；拿掉多餘的「首頁」分頁，點左上角網站圖示即回首頁；手機上章節列改成獨立一列</description>
+  </item>
   <item>
    <title>Subscribe to updates: an RSS feed (feed.xml, built from this log) and email alerts (via Blogtrottr for now; a follow.it form can replace it)</title>
    <link>https://b95901149.github.io/GF180PDK-Practice/#updates</link>
