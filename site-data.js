@@ -1,6 +1,8 @@
 window.SITE = {
  "repo": "https://github.com/b95901149/GF180PDK-Practice",
  "pages": "https://b95901149.github.io/GF180PDK-Practice/",
+ "feed": "https://b95901149.github.io/GF180PDK-Practice/feed.xml",
+ "follow_it": "",
  "planned": [
   {
    "n": "08",
@@ -9,6 +11,16 @@ window.SITE = {
   }
  ],
  "updates": [
+  {
+   "date": "2026-12-05 19:10",
+   "zh": "新增訂閱更新：RSS（feed.xml，由更新紀錄自動產生）與 Email 通知（目前經 Blogtrottr，之後可換成 follow.it 表單）",
+   "en": "Subscribe to updates: an RSS feed (feed.xml, built from this log) and email alerts (via Blogtrottr for now; a follow.it form can replace it)"
+  },
+  {
+   "date": "2026-12-05 18:40",
+   "zh": "上方章節列可左右捲動：滑鼠移到兩側箭頭自動滑動、點箭頭翻頁、滾輪橫向捲動，目前章節自動置中",
+   "en": "The chapter bar now scrolls sideways: hover the side arrows to glide, click them to page, use the mouse wheel; the current chapter is centred"
+  },
   {
    "date": "2026-12-05 18:10",
    "zh": "新增附錄 A：VACASK 與 Xyce——在 WSL 建好環境，和 ngspice、ADS 逐項比對第 0 章的電晶體與 LNA，並比較速度",
@@ -65,7 +77,7 @@ window.SITE = {
    "en": "First release: guides for ch0–ch5, the course site and the YouTube upload kit"
   }
  ],
- "last_update": "2026-12-05 18:10",
+ "last_update": "2026-12-05 19:10",
  "chapters": [
   {
    "n": "00",

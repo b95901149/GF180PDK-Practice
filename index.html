@@ -13,6 +13,7 @@ try{if(localStorage.getItem("theme")==="dark"){document.documentElement.dataset.
 try{var q=new URLSearchParams(location.search).get("lang");if(q)localStorage.setItem("lang",q);if((q||localStorage.getItem("lang"))==="zh"){document.documentElement.lang="zh-Hant";}}catch(e){}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='4' width='24' height='24' rx='4' fill='%230a6a85'/%3E%3Crect x='10' y='10' width='12' height='12' rx='1.5' fill='none' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="assets/site.css">
+<link rel="alternate" type="application/rss+xml" title="GF180PDK Practice — updates" href="feed.xml">
 </head>
 <body>
 <a class="skip" href="#main"><span class="zh">跳到主要內容</span><span class="en">Skip to main content</span></a>
@@ -27,7 +28,11 @@ try{var q=new URLSearchParams(location.search).get("lang");if(q)localStorage.set
       <button class="upd-btn" id="updBtn" type="button" aria-expanded="false" aria-controls="updPop"></button>
       <div class="upd-pop" id="updPop" role="dialog" aria-labelledby="updPopH" hidden></div>
     </div>
-    <nav class="tabs" id="tabs" aria-label="Chapters"></nav>
+    <div class="tabs-box" id="tabsBox">
+      <button class="tabs-arr l" id="tabsL" type="button" tabindex="-1" aria-hidden="true">‹</button>
+      <nav class="tabs" id="tabs" aria-label="Chapters"></nav>
+      <button class="tabs-arr r" id="tabsR" type="button" tabindex="-1" aria-hidden="true">›</button>
+    </div>
     <button class="theme-btn lang-btn" id="langBtn" type="button"></button>
     <button class="theme-btn" id="themeBtn" type="button"></button>
   </div>
@@ -144,6 +149,7 @@ try{var q=new URLSearchParams(location.search).get("lang");if(q)localStorage.set
       <div class="sec-head"><span class="idx">06</span><h2 id="updates-h"><span class="zh">更新紀錄</span><span class="en">Update log</span></h2>
         <p class="zh">網站與教材的每一次更新（時間為台灣時間 UTC+8，最新在上）。</p>
         <p class="en">Every update to the site and guides (Taiwan time, UTC+8, newest first).</p></div>
+      <div class="sub-box" id="subscribe"></div>
       <div class="table-wrap"><table id="updTable" class="upd-table"></table></div>
     </section>
   </div>
@@ -168,7 +174,7 @@ try{var q=new URLSearchParams(location.search).get("lang");if(q)localStorage.set
       <ul>
         <li><a id="ft-gh" href="#" target="_blank" rel="noopener"><span class="zh">GitHub 儲存庫</span><span class="en">GitHub repository</span></a></li>
         <li><a class="zh" href="docs/INSTALL.md">安裝說明</a><a class="en" href="docs/INSTALL.en.md">Installation</a></li>
-        <li><a href="#updates"><span class="zh">更新紀錄</span><span class="en">Update log</span></a></li>
+        <li><a href="#updates"><span class="zh">更新紀錄</span><span class="en">Update log</span></a> · <a href="#subscribe"><span class="zh">訂閱更新</span><span class="en">Subscribe</span></a> · <a href="feed.xml">RSS</a></li>
         <li><a href="docs/USAGE.md"><span class="zh">Claude 資源耗用</span><span class="en">Claude usage (Chinese)</span></a></li>
         <li><a class="zh" href="docs/THIRD_PARTY.md">第三方授權</a><a class="en" href="docs/THIRD_PARTY.en.md">Third-party licenses</a> · <a href="LICENSE">LICENSE</a></li>
       </ul>
@@ -217,11 +223,29 @@ function renderUpdates(){
   $('updBtn').innerHTML = `<span class="dot" aria-hidden="true"></span>${T('更新於 ', 'Updated ')}<b>${esc(day(last.date))}</b>`;
   $('updBtn').title = T('最近更新內容', 'What changed recently');
   $('updPop').innerHTML = `<h2 id="updPopH">${T('最近更新', 'Recent updates')}</h2><ul>${UP.slice(0, 5).map(row).join('')}</ul>` +
-    `<a class="all" href="#updates">${T('看完整更新紀錄 →', 'Full update log →')}</a>`;
+    `<a class="all" href="#updates">${T('看完整更新紀錄 →', 'Full update log →')}</a> <a class="all sub" href="#subscribe">${T('✉ 訂閱更新', '✉ Subscribe')}</a>`;
+  const feed = S.feed || 'feed.xml';
+  $('subscribe').innerHTML = `<h3>${T('訂閱更新', 'Get updates')}</h3>` +
+    (S.follow_it
+      ? `<p>${T('留下 email，網站一有新章節或更新就會收到通知信，可隨時取消。', 'Leave your email and you get a message whenever a chapter or the site is updated. Unsubscribe any time.')}</p>
+         <p class="sub-acts"><a class="go" href="${esc(S.follow_it)}" ${ext}>${T('✉ 用 Email 訂閱', '✉ Subscribe by email')}</a></p>`
+      : `<p>${T('用 Email 收通知：到 Blogtrottr 貼上下面的 RSS 網址、填入 email，網站一有更新就會寄信給你（免費，信中有廣告，可隨時取消）。',
+                'Email alerts: paste the RSS address below into Blogtrottr with your email, and it mails you whenever the site is updated (free, with ads, unsubscribe any time).')}</p>
+         <p class="sub-acts"><button class="go" type="button" data-copy="${esc(feed)}">${T('① 複製 RSS 網址', '① Copy the RSS address')}</button>
+         <a href="https://blogtrottr.com/" ${ext}>${T('② 開啟 Blogtrottr', '② Open Blogtrottr')}</a></p>`) +
+    `<p class="sub-feed">${T('RSS 閱讀器（Feedly、Inoreader…）可直接訂閱：', 'Or follow it in an RSS reader (Feedly, Inoreader…): ')}<a href="${esc(feed)}"><code>${esc(feed)}</code></a>
+     ${S.follow_it ? `<button type="button" data-copy="${esc(feed)}">${T('複製', 'Copy')}</button>` : ''}</p>`;
   $('lastUpd').innerHTML = `${T('最後更新：', 'Last updated: ')}<a href="#updates">${esc(last.date)}${T('（UTC+8）', ' (UTC+8)')}</a> · ${esc(T(last.zh, last.en))}`;
   $('updTable').innerHTML = `<thead><tr><th scope="col">${T('時間（UTC+8）', 'Time (UTC+8)')}</th><th scope="col">${T('更新內容', 'What changed')}</th></tr></thead><tbody>` +
     UP.map(u => `<tr><td><time datetime="${esc(u.date)}">${esc(u.date)}</time></td><td>${esc(T(u.zh, u.en))}</td></tr>`).join('') + '</tbody>';
 }
+/* copy buttons (RSS address): absolute URL, brief "Copied" feedback */
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-copy]'); if (!b) return;
+  const url = new URL(b.dataset.copy, location.href).href, was = b.textContent;
+  const done = () => { b.textContent = T('✓ 已複製', '✓ Copied'); setTimeout(() => { b.textContent = was; }, 1600); };
+  (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(done, () => { prompt(T('複製這個網址：', 'Copy this address:'), url); });
+});
 (function(){
   const b = $('updBtn'), p = $('updPop');
   const show = on => { p.hidden = !on; b.setAttribute('aria-expanded', on ? 'true' : 'false'); };
@@ -405,10 +429,10 @@ function route(){
       document.title = plainTitle(F(c || p, 'title')) + T('｜GF180PDK 實作練習', ' | GF180PDK Practice');
     }
     window.scrollTo(0, 0);
-    const act = $('tabs').querySelector('[aria-current]'); if (act) act.scrollIntoView({block:'nearest', inline:'nearest'});
+    centerTab();
   } else {
     if (current && current.startsWith('ch')) $('chap').innerHTML = '';
-    $('tabs').scrollLeft = 0;
+    $('tabs').scrollLeft = 0; tabsEdge();
     document.title = T('GF180PDK 實作練習：用開源工具鏈走完 RF 晶片流程', 'GF180PDK Practice: an RF chip flow with open-source tools');
     const t = k !== 'home' && document.getElementById(k);
     if (t && $('home').contains(t)) t.scrollIntoView(); else window.scrollTo(0, 0);
@@ -416,6 +440,33 @@ function route(){
   current = isChap ? k : 'home';
 }
 addEventListener('hashchange', route);
+
+/* ---------- chapter tabs: arrows, hover-to-scroll, wheel, edge fade ---------- */
+const tb = $('tabs'), box = $('tabsBox');
+function tabsEdge(){
+  const max = tb.scrollWidth - tb.clientWidth;
+  box.classList.toggle('more-l', tb.scrollLeft > 2);
+  box.classList.toggle('more-r', tb.scrollLeft < max - 2);
+}
+function centerTab(){
+  const a = tb.querySelector('[aria-current]'); if (!a) return tabsEdge();
+  tb.scrollTo({left: a.offsetLeft - tb.offsetLeft - (tb.clientWidth - a.offsetWidth) / 2, behavior: 'smooth'});
+  setTimeout(tabsEdge, 400);
+}
+let drift = 0, raf = 0;
+function glide(){ if (!drift) { raf = 0; return; } tb.scrollLeft += drift; tabsEdge(); raf = requestAnimationFrame(glide); }
+[['tabsL', -1], ['tabsR', 1]].forEach(([id, dir]) => {
+  const b = $(id);
+  b.addEventListener('mouseenter', () => { drift = 6 * dir; if (!raf) raf = requestAnimationFrame(glide); });
+  b.addEventListener('mouseleave', () => { drift = 0; });
+  b.addEventListener('click', () => { drift = 0; tb.scrollBy({left: dir * tb.clientWidth * 0.7, behavior: 'smooth'}); });
+});
+tb.addEventListener('scroll', tabsEdge, {passive: true});
+tb.addEventListener('wheel', e => {
+  if (tb.scrollWidth <= tb.clientWidth || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+  e.preventDefault(); tb.scrollLeft += e.deltaY;
+}, {passive: false});
+addEventListener('resize', tabsEdge);
 
 /* ---------- language button ---------- */
 const lb = $('langBtn');

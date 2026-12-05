@@ -4,6 +4,8 @@
 
 | 時間 Time | 更新內容 | What changed |
 |---|---|---|
+| 2026-12-05 19:10 | 新增訂閱更新：RSS（feed.xml，由更新紀錄自動產生）與 Email 通知（目前經 Blogtrottr，之後可換成 follow.it 表單） | Subscribe to updates: an RSS feed (feed.xml, built from this log) and email alerts (via Blogtrottr for now; a follow.it form can replace it) |
+| 2026-12-05 18:40 | 上方章節列可左右捲動：滑鼠移到兩側箭頭自動滑動、點箭頭翻頁、滾輪橫向捲動，目前章節自動置中 | The chapter bar now scrolls sideways: hover the side arrows to glide, click them to page, use the mouse wheel; the current chapter is centred |
 | 2026-12-05 18:10 | 新增附錄 A：VACASK 與 Xyce——在 WSL 建好環境，和 ngspice、ADS 逐項比對第 0 章的電晶體與 LNA，並比較速度 | Added appendix A: VACASK and Xyce — set up in WSL, compared item by item with ngspice and ADS on chapter 0's transistor and LNA, plus a speed benchmark |
 | 2026-12-05 17:30 | 網站預設改為英文（右上角可切換中文）；新增「最後更新」標籤、浮動更新視窗與完整更新紀錄 | English is now the default (switch to Chinese at the top right); added a last-updated badge, a pop-up update panel and this full update log |
 | 2026-12-05 16:54 | ch6、ch7 影片上架 YouTube；兩章拿掉 beta 標示 | ch6 and ch7 videos are on YouTube; the beta label is removed from both chapters |
