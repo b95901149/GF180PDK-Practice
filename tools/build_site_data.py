@@ -9,27 +9,27 @@ PAGES = f"https://{USER}.github.io/{REPO}/"
 YT_IDS = {"00": "Z3XDuYYxHmo", "01": "1cRDTIwkcOw", "02": "N-MNAevWBaY", "03": "4gvlmiyZvYQ", "04": "UiMsoICPFAQ", "05": "5IbNAnoHK3Y"}
 
 CH = [
- dict(n="00", dir="00-ngspice-ads-report", guide="GUIDE_ngspice_LNA", video="ngspice_LNA_tutorial",
+ dict(n="00", label="ngspice×ADS 報告", dir="00-ngspice-ads-report", guide="GUIDE_ngspice_LNA", video="ngspice_LNA_tutorial",
   title="ch0：起點報告——ngspice 模擬與 ADS 一致性比對",
   short="以開源 ngspice + GF180 PDK 模擬 RX-5G LNA，並和商用 ADS 比對，說明開源工具的結果可不可信。",
   tags=["ngspice","ADS","LNA","GF180MCU"]),
- dict(n="01", dir="01-pdk-xschem", guide="GUIDE_PDK_Xschem_WSL", video="PDK_Xschem_tutorial",
+ dict(n="01", label="PDK＋Xschem", dir="01-pdk-xschem", guide="GUIDE_PDK_Xschem_WSL", video="PDK_Xschem_tutorial",
   title="ch1：GF180 PDK 元件導覽與 Xschem 繪圖",
   short="60 個 PDK 元件的目錄、快速查電晶體參數、用 Xschem 畫電路圖並跑 ngspice。",
   tags=["Xschem","PDK","GF180MCU","ngspice"]),
- dict(n="02", dir="02-layout-drc-lvs", guide="GUIDE_Layout_DRC_WSL", video="Layout_DRC_tutorial",
+ dict(n="02", label="佈局 DRC/LVS", dir="02-layout-drc-lvs", guide="GUIDE_Layout_DRC_WSL", video="Layout_DRC_tutorial",
   title="ch2：從電路圖到送廠 GDS——佈局、DRC 與 LVS",
   short="KLayout 佈局一級共源極放大器，加 GSG pad、seal ring、金屬填充，DRC 與 LVS 全過。",
   tags=["KLayout","DRC","LVS","GDS"]),
- dict(n="03", dir="03-lna-design", guide="GUIDE_LNA_Design", video="LNA_Design_tutorial",
+ dict(n="03", label="LNA 設計", dir="03-lna-design", guide="GUIDE_LNA_Design", video="LNA_Design_tutorial",
   title="ch3：RX-5G LNA 設計實戰——從學理、PDK 到最佳化",
   short="手算起點、偏壓、輸入匹配、雜訊預算、疊接與穩定度、螺旋電感與數值最佳化。",
   tags=["LNA","RF design","spiral inductor","optimization"]),
- dict(n="04", dir="04-rx5g-system", guide="GUIDE_RX5G_System", video="RX5G_System_tutorial",
+ dict(n="04", label="RX-5G 系統", dir="04-rx5g-system", guide="GUIDE_RX5G_System", video="RX5G_System_tutorial",
   title="ch4：RX-5G 接收前端系統專案 step by step",
   short="n78 接收前端：LNA、混頻器、VCO、LO 緩衝器、濾波器，從規格到全晶片 GDS 的 12 個步驟。",
   tags=["receiver","mixer","VCO","system design"]),
- dict(n="05", dir="05-rx5g-improve", guide="GUIDE_RX5G_Improve", video="RX5G_Improve_tutorial",
+ dict(n="05", label="改善計畫 v2", dir="05-rx5g-improve", guide="GUIDE_RX5G_Improve", video="RX5G_Improve_tutorial",
   title="ch5：RX-5G 改善計畫——從七個問題到 v2 晶片",
   short="製程角、頻寬、完整 LVS、ESD、I/Q 鏡像抑制、線性度與電感 Q 最佳化，整合成 v2 全晶片。",
   tags=["process corners","ESD","LVS","linearity"]),
@@ -39,14 +39,26 @@ rows = u["rows"]
 opus = {r["chapter"]: r for r in rows if "opus" in r["model"]}
 sonnet = [r for r in rows if "sonnet" in r["model"]]
 def f(x): return f"{x:,}"
+# Claude Opus 5.5 list prices, USD per million tokens (platform.claude.com/docs/en/about-claude/pricing, checked 2026-12-05)
+PRICE = dict(inp=4.0, out=20.0, cache_write_1h=8.0, cache_write_5m=5.0, cache_read=0.20)
+PLAN_USD = 100.0
+def cost(r, w="cache_write_1h"):
+    return (r["in"]*PRICE["inp"] + r["out"]*PRICE["out"] + r["cache_write"]*PRICE[w] + r["cache_read"]*PRICE["cache_read"]) / 1e6
 for c in CH:
     c["usage"] = opus.get(int(c["n"]))
 # Future chapters: add a dict to CH above (and copy its folder into chapters/) -- the page picks it up automatically.
 PLANNED = [dict(n="06", title="ch6：（規劃中）"), dict(n="07", title="ch7：（規劃中）")]
+for c in CH:
+    if c["usage"]: c["usage"]["cost"] = round(cost(c["usage"]), 2); c["usage"]["cost_5m"] = round(cost(c["usage"], "cache_write_5m"), 2)
+_t = {k: sum(r[k] for r in opus.values()) for k in ("calls","in","out","cache_write","cache_read")}
+COST = dict(price=PRICE, plan=PLAN_USD, total=round(cost(_t), 2), total_5m=round(cost(_t, "cache_write_5m"), 2))
+COST["rx5g_est"] = CH[4]["usage"]["cost"]          # user's estimate: earlier RX-5G design ~ one ch4 session
+COST["grand"] = round(COST["total"] + COST["rx5g_est"], 2)
+COST["grand_5m"] = round(COST["total_5m"] + CH[4]["usage"]["cost_5m"], 2)
 site = dict(repo=REPO_URL, pages=PAGES, planned=PLANNED, chapters=[
   dict(c, yt=YT_IDS[c["n"]], html=f"chapters/{c['dir']}/{c['guide']}.html", pdf=f"chapters/{c['dir']}/{c['guide']}.pdf",
        md=f"chapters/{c['dir']}/{c['guide']}.md", video_file=f"youtube/videos/ch{c['n']}_{c['video']}.mp4", folder=f"{REPO_URL}/tree/main/chapters/{c['dir']}") for c in CH],
-  usage=dict(total_opus={k: sum(r[k] for r in opus.values()) for k in ("calls","in","out","cache_write","cache_read")},
+  usage=dict(cost=COST, total_opus={k: sum(r[k] for r in opus.values()) for k in ("calls","in","out","cache_write","cache_read")},
              publishing=[r for r in sonnet]))
 (R/"site-data.js").write_text("window.SITE = " + json.dumps(site, ensure_ascii=False, indent=1) + ";\n", encoding="utf-8")
 
@@ -60,14 +72,22 @@ for c in CH[1:]:
     r = c["usage"]; L.append(f"| {c['n']} | {f(r['calls'])} | {f(r['out'])} | {f(r['cache_write'])} | {f(r['cache_read'])} | {f(r['in'])} |")
 t = site["usage"]["total_opus"]
 L.append(f"| **合計** | **{f(t['calls'])}** | **{f(t['out'])}** | **{f(t['cache_write'])}** | **{f(t['cache_read'])}** | **{f(t['in'])}** |")
-L += ["", "## 其他階段", "", "| 階段 | 狀態 |", "|---|---|",
+L += ["", "## 換算成 Claude API 等值金額", "",
+f"以 Claude Opus 5.5 API 牌價（每百萬 tokens：輸入 ${PRICE['inp']:g}、輸出 ${PRICE['out']:g}、快取寫入 1 小時 ${PRICE['cache_write_1h']:g}／5 分鐘 ${PRICE['cache_write_5m']:g}、快取讀取 ${PRICE['cache_read']:g}；來源 [Pricing](https://platform.claude.com/docs/en/about-claude/pricing)）估算。Claude Code 預設使用 1 小時快取，故主表以 1 小時寫入價計算，括號內為 5 分鐘價。", "",
+"| 章 | API 等值（USD） | 占 $100 月費 |", "|---|--:|--:|"]
+for c in CH[1:]:
+    r = c["usage"]; L.append(f"| {c['n']} | ${r['cost']:,.2f}（${r['cost_5m']:,.2f}） | {r['cost']/PLAN_USD:.0%} |")
+L += [f"| **ch1–ch5 合計** | **${COST['total']:,.2f}（${COST['total_5m']:,.2f}）** | **{COST['total']/PLAN_USD:.0%}** |",
+f"| RX-5G 前置設計（**估算**，依作者體感約等於一次 ch4） | ${COST['rx5g_est']:,.2f} | {COST['rx5g_est']/PLAN_USD:.0%} |",
+f"| **含 RX-5G 估算總計** | **${COST['grand']:,.2f}（${COST['grand_5m']:,.2f}）** | **{COST['grand']/PLAN_USD:.0%}** |", "",
+"> 這是「若改用 API 付費」的等值金額，不是實際花費。作者實際是 $100／月的訂閱方案，占比表示這個專案相當於把一個月的訂閱額度用掉多少（月費並未按 token 計價，且該額度還被其他用途共用）。RX-5G 前置設計沒有紀錄，金額是估算值。", "", "## 其他階段", "", "| 階段 | 狀態 |", "|---|---|",
 "| ch0（ngspice 教學 + ADS 一致性比對）與更早的 RX-5G 專案（設計、佈局、報告） | **無法統計**：這些是在另一台電腦、更早的對話完成的，這台機器沒有那份對話紀錄。要補的話，在原機器執行 `tools/claude_usage.py` 後把結果貼進此表。 |"]
 for r in sonnet:
     L.append(f"| 本 repo 的整理與發佈（Claude Sonnet 5.5，截至統計時） | {f(r['calls'])} 次呼叫、輸出 {f(r['out'])}、寫入快取 {f(r['cache_write'])}、讀取快取 {f(r['cache_read'])} tokens |")
 L += ["", "## 怎麼看這張表", "",
 "- **輸出 tokens**：模型實際「寫出」的文字、程式碼與工具指令，最能代表工作量。",
 f"- **讀取快取 tokens**：每次呼叫都會重讀整段對話前文（快取命中時成本遠低於新輸入），所以數字很大（約 {t['cache_read']/1e6:,.0f} M），代表對話長，不代表重複產出。",
-"- 這裡**不換算金額**：訂閱方案（Max）是以用量額度計算，不是按 token 計價；若你用 API，請依當時官方價目自行乘上各類 tokens。",
+
 "- 計畫額度占比：統計當下，該週「所有模型」額度已用 69%（含這個專案以外的使用），無法單獨拆出本專案。",
 "- 次數與 tokens 以「每個 message id 算一次」去重；若 Claude Code 版本不同，欄位可能略有差異。", ""]
 (R/"docs"/"USAGE.md").write_text("\n".join(L), encoding="utf-8")

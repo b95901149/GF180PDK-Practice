@@ -108,7 +108,7 @@
 
     <section id="usage" aria-labelledby="usage-h">
       <div class="sec-head"><span class="idx">04</span><h2 id="usage-h">Claude 資源耗用</h2>
-        <p>ch1–ch5 教材由連續的 Claude Opus 5.5 對話產出。下表是從對話紀錄統計的 token 數（不換算金額）；ch0 與更早的 RX-5G 設計在另一台電腦完成，沒有紀錄。</p></div>
+        <p>ch1–ch5 教材由連續的 Claude Opus 5.5 對話產出。下表是從對話紀錄統計的 token 數，並依 Claude API 牌價換算成「等值金額」，再對照作者每月 $100 的訂閱方案。ch0 與更早的 RX-5G 設計在另一台電腦完成，沒有紀錄；RX-5G 一列是依作者體感（約等於一次 ch4）的估算。</p></div>
       <div class="table-wrap"><table id="ut"></table></div>
       <p><a href="docs/USAGE.md">完整說明與統計方法 →</a></p>
     </section>
@@ -178,8 +178,8 @@ if (CH[1]) $('cta-start').href = '#ch' + CH[1].n;
 /* ---------- nav tabs ---------- */
 $('tabs').innerHTML =
   '<a href="#home" data-k="home">首頁</a>' +
-  CH.map(c => `<a href="#ch${c.n}" data-k="ch${c.n}" title="${esc(plainTitle(c.title))}">ch${+c.n}</a>`).join('') +
-  PL.map(c => `<a class="pl" href="#ch${c.n}" data-k="ch${c.n}" title="規劃中">ch${+c.n}</a>`).join('') +
+  CH.map(c => `<a href="#ch${c.n}" data-k="ch${c.n}" title="${esc(plainTitle(c.title))}"><b class="tn">ch${+c.n}</b><span class="tl">${esc(c.label || '')}</span></a>`).join('') +
+  PL.map(c => `<a class="pl" href="#ch${c.n}" data-k="ch${c.n}" title="規劃中"><b class="tn">ch${+c.n}</b><span class="tl">規劃中</span></a>`).join('') +
   (S.repo ? `<a class="gh" href="${esc(S.repo)}" ${ext}>GitHub</a>` : '');
 
 /* ---------- stats ---------- */
@@ -233,14 +233,17 @@ $('gal').innerHTML = G.map(([f, n, cap]) => `
 
 /* ---------- usage table ---------- */
 (function(){
-  const rows = CH.filter(c => c.usage);
+  const rows = CH.filter(c => c.usage), K = (S.usage && S.usage.cost) || null;
   const max = Math.max(1, ...rows.map(c => c.usage.cache_read || 0));
-  const cell = u => `<td>${fmt(u.calls)}</td><td>${fmt(u.in)}</td><td>${fmt(u.out)}</td><td>${fmt(u.cache_write)}</td><td>${fmt(u.cache_read)}`;
+  const usd = v => '$' + v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+  const pct = v => K ? Math.round(100 * v / K.plan) + '%' : '';
+  const cell = u => `<td>${fmt(u.calls)}</td><td>${fmt(u.out)}</td><td>${fmt(u.cache_write)}</td><td>${fmt(u.cache_read)}</td>`;
   $('ut').innerHTML =
-    '<thead><tr><th scope="col">章</th><th scope="col">呼叫次數</th><th scope="col">輸入 tokens</th><th scope="col">輸出 tokens</th><th scope="col">寫入快取</th><th scope="col">讀取快取</th></tr></thead>' +
-    '<tbody>' + rows.map(c => `<tr><td><a href="#ch${c.n}">ch${+c.n}</a></td>${cell(c.usage)}<span class="bar" style="width:${Math.round(48 * (c.usage.cache_read || 0) / max)}px" aria-hidden="true"></span></td></tr>`).join('') + '</tbody>' +
-    (tot ? `<tfoot><tr><td>合計（Opus）</td>${cell(tot)}<span class="bar" style="width:48px;visibility:hidden" aria-hidden="true"></span></td></tr></tfoot>` : '') +
-    '<caption>單位：tokens。條狀圖為各章讀取快取量的相對大小。</caption>';
+    '<thead><tr><th scope="col">章</th><th scope="col">呼叫次數</th><th scope="col">輸出 tokens</th><th scope="col">寫入快取</th><th scope="col">讀取快取</th><th scope="col">API 等值</th><th scope="col">占月費 $100</th></tr></thead>' +
+    '<tbody>' + rows.map(c => `<tr><td><a href="#ch${c.n}">ch${+c.n} ${esc(c.label||'')}</a></td>${cell(c.usage)}<td>${usd(c.usage.cost)}</td><td>${pct(c.usage.cost)}</td></tr>`).join('') +
+    (K ? `<tr><td>RX-5G 前置設計（估算）</td><td colspan="4">依作者體感約等於一次 ch4，無紀錄</td><td>${usd(K.rx5g_est)}</td><td>${pct(K.rx5g_est)}</td></tr>` : '') + '</tbody>' +
+    (tot && K ? `<tfoot><tr><td>ch1–ch5 合計</td>${cell(tot)}<td>${usd(K.total)}</td><td>${pct(K.total)}</td></tr><tr><td>含 RX-5G 估算總計</td><td colspan="4"></td><td>${usd(K.grand)}</td><td>${pct(K.grand)}</td></tr></tfoot>` : '') +
+    '<caption>單位：tokens；API 等值依 Opus 5.5 牌價（輸入 $4／輸出 $20／快取寫入 $8（1 小時）／快取讀取 $0.20，每百萬 tokens）。這不是實際花費，作者使用 $100／月訂閱方案。</caption>';
 })();
 
 /* ---------- article iframe: same-origin auto height ---------- */

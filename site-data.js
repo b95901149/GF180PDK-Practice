@@ -14,6 +14,7 @@ window.SITE = {
  "chapters": [
   {
    "n": "00",
+   "label": "ngspice×ADS 報告",
    "dir": "00-ngspice-ads-report",
    "guide": "GUIDE_ngspice_LNA",
    "video": "ngspice_LNA_tutorial",
@@ -38,6 +39,7 @@ window.SITE = {
   },
   {
    "n": "01",
+   "label": "PDK＋Xschem",
    "dir": "01-pdk-xschem",
    "guide": "GUIDE_PDK_Xschem_WSL",
    "video": "PDK_Xschem_tutorial",
@@ -59,7 +61,9 @@ window.SITE = {
     "in": 230,
     "out": 129994,
     "cache_write": 316381,
-    "cache_read": 26016005
+    "cache_read": 26016005,
+    "cost": 10.34,
+    "cost_5m": 9.39
    },
    "yt": "1cRDTIwkcOw",
    "html": "chapters/01-pdk-xschem/GUIDE_PDK_Xschem_WSL.html",
@@ -73,6 +77,7 @@ window.SITE = {
   },
   {
    "n": "02",
+   "label": "佈局 DRC/LVS",
    "dir": "02-layout-drc-lvs",
    "guide": "GUIDE_Layout_DRC_WSL",
    "video": "Layout_DRC_tutorial",
@@ -94,7 +99,9 @@ window.SITE = {
     "in": 218,
     "out": 148536,
     "cache_write": 260314,
-    "cache_read": 50997732
+    "cache_read": 50997732,
+    "cost": 15.25,
+    "cost_5m": 14.47
    },
    "yt": "N-MNAevWBaY",
    "html": "chapters/02-layout-drc-lvs/GUIDE_Layout_DRC_WSL.html",
@@ -108,6 +115,7 @@ window.SITE = {
   },
   {
    "n": "03",
+   "label": "LNA 設計",
    "dir": "03-lna-design",
    "guide": "GUIDE_LNA_Design",
    "video": "LNA_Design_tutorial",
@@ -129,7 +137,9 @@ window.SITE = {
     "in": 70,
     "out": 64287,
     "cache_write": 118922,
-    "cache_read": 22541957
+    "cache_read": 22541957,
+    "cost": 6.75,
+    "cost_5m": 6.39
    },
    "yt": "4gvlmiyZvYQ",
    "html": "chapters/03-lna-design/GUIDE_LNA_Design.html",
@@ -143,6 +153,7 @@ window.SITE = {
   },
   {
    "n": "04",
+   "label": "RX-5G 系統",
    "dir": "04-rx5g-system",
    "guide": "GUIDE_RX5G_System",
    "video": "RX5G_System_tutorial",
@@ -164,7 +175,9 @@ window.SITE = {
     "in": 236,
     "out": 123436,
     "cache_write": 316433,
-    "cache_read": 82252733
+    "cache_read": 82252733,
+    "cost": 21.45,
+    "cost_5m": 20.5
    },
    "yt": "UiMsoICPFAQ",
    "html": "chapters/04-rx5g-system/GUIDE_RX5G_System.html",
@@ -178,6 +191,7 @@ window.SITE = {
   },
   {
    "n": "05",
+   "label": "改善計畫 v2",
    "dir": "05-rx5g-improve",
    "guide": "GUIDE_RX5G_Improve",
    "video": "RX5G_Improve_tutorial",
@@ -199,7 +213,9 @@ window.SITE = {
     "in": 834,
     "out": 394594,
     "cache_write": 901230,
-    "cache_read": 92309650
+    "cache_read": 92309650,
+    "cost": 33.57,
+    "cost_5m": 30.86
    },
    "yt": "5IbNAnoHK3Y",
    "html": "chapters/05-rx5g-improve/GUIDE_RX5G_Improve.html",
@@ -213,6 +229,21 @@ window.SITE = {
   }
  ],
  "usage": {
+  "cost": {
+   "price": {
+    "inp": 4.0,
+    "out": 20.0,
+    "cache_write_1h": 8.0,
+    "cache_write_5m": 5.0,
+    "cache_read": 0.2
+   },
+   "plan": 100.0,
+   "total": 87.35,
+   "total_5m": 81.61,
+   "rx5g_est": 21.45,
+   "grand": 108.8,
+   "grand_5m": 102.11
+  },
   "total_opus": {
    "calls": 771,
    "in": 1588,
