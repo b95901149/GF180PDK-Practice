@@ -247,13 +247,25 @@ function renderUpdates(){
   $('updTable').innerHTML = `<thead><tr><th scope="col">${T('時間（UTC+8）', 'Time (UTC+8)')}</th><th scope="col">${T('更新內容', 'What changed')}</th></tr></thead><tbody>` +
     UP.map(u => `<tr><td><time datetime="${esc(u.date)}">${esc(u.date)}</time></td><td>${esc(T(u.zh, u.en))}</td></tr>`).join('') + '</tbody>';
 }
-/* copy buttons (RSS address): absolute URL, brief "Copied" feedback */
+/* copy buttons (RSS address). Capture phase, so pop-ups that stop click propagation can't swallow it.
+   Clipboard API first, then a hidden-textarea execCommand fallback; a toast says what happened. */
+const toast = (msg, sub) => {
+  let el = $('toast');
+  if (!el) { el = document.createElement('div'); el.id = 'toast'; el.className = 'toast'; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite'); document.body.appendChild(el); }
+  el.innerHTML = `<b>${esc(msg)}</b>${sub ? `<code>${esc(sub)}</code>` : ''}`;
+  el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 2600);
+};
+function copyText(s){
+  const legacy = () => { const ta = document.createElement('textarea'); ta.value = s; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+    document.body.appendChild(ta); ta.select(); let ok = false; try { ok = document.execCommand('copy'); } catch(e) {} ta.remove(); return ok; };
+  return (navigator.clipboard && window.isSecureContext ? navigator.clipboard.writeText(s).then(() => true, legacy) : Promise.resolve(legacy()));
+}
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-copy]'); if (!b) return;
-  const url = new URL(b.dataset.copy, location.href).href, was = b.textContent;
-  const done = () => { b.textContent = T('✓ 已複製', '✓ Copied'); setTimeout(() => { b.textContent = was; }, 1600); };
-  (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(done, () => { prompt(T('複製這個網址：', 'Copy this address:'), url); });
-});
+  const url = new URL(b.dataset.copy, location.href).href;
+  copyText(url).then(ok => ok ? toast(T('✓ 已複製 RSS 網址', '✓ RSS address copied'), url)
+                              : prompt(T('無法自動複製，請手動複製這個網址：', 'Could not copy automatically; copy this address:'), url));
+}, true);
 (function(){
   const b = $('updBtn'), p = $('updPop');
   const show = on => { p.hidden = !on; b.setAttribute('aria-expanded', on ? 'true' : 'false'); };
@@ -262,13 +274,22 @@ document.addEventListener('click', e => {
   document.addEventListener('click', () => show(false));
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !p.hidden) { show(false); b.focus(); } });
 })();
-/* subscribe pop-up: opens on hover (mouse) or click (touch/keyboard); stays open while the pointer is over it */
+/* subscribe pop-up: opens on hover (mouse) or click (touch/keyboard); stays open while the pointer is over it.
+   It lives in <body>, not in the blurred/masked top bar, and is placed just below the bar, kept on screen. */
 (function(){
-  const w = $('subW'), b = $('subBtn'), p = $('subPop');
+  const b = $('subBtn'), p = $('subPop'), bar = document.querySelector('.topbar');
+  document.body.appendChild(p);
   let t = 0;
-  const show = on => { clearTimeout(t); p.hidden = !on; b.setAttribute('aria-expanded', on ? 'true' : 'false'); };
-  w.addEventListener('mouseenter', e => { if (matchMedia('(hover:hover)').matches) show(true); });
-  w.addEventListener('mouseleave', () => { if (matchMedia('(hover:hover)').matches) { clearTimeout(t); t = setTimeout(() => show(false), 300); } });
+  const place = () => {
+    const r = b.getBoundingClientRect(), top = bar.getBoundingClientRect().bottom + 8;
+    p.style.top = top + 'px'; p.style.maxHeight = (innerHeight - top - 16) + 'px';
+    p.style.left = Math.max(16, Math.min(r.left, innerWidth - p.offsetWidth - 16)) + 'px';
+  };
+  const show = on => { clearTimeout(t); p.hidden = !on; b.setAttribute('aria-expanded', on ? 'true' : 'false'); if (on) place(); };
+  const hov = () => matchMedia('(hover:hover)').matches;
+  const leave = () => { if (hov()) { clearTimeout(t); t = setTimeout(() => show(false), 350); } };
+  [b, p].forEach(el => { el.addEventListener('mouseenter', () => { if (hov()) show(true); }); el.addEventListener('mouseleave', leave); });
+  addEventListener('resize', () => { if (!p.hidden) place(); });
   b.addEventListener('click', e => { e.stopPropagation(); show(matchMedia('(hover:hover)').matches ? true : p.hidden); });
   p.addEventListener('click', e => e.stopPropagation());
   document.addEventListener('click', () => show(false));

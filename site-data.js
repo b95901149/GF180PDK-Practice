@@ -12,6 +12,11 @@ window.SITE = {
  ],
  "updates": [
   {
+   "date": "2026-12-05 20:10",
+   "zh": "修正訂閱視窗：改放在標題列正下方、不再被遮擋；「複製 RSS 網址」按鈕修好，複製後會跳出提示",
+   "en": "Subscribe pop-up fixed: it now opens just below the top bar and is never covered; the Copy RSS address button works and shows a confirmation"
+  },
+  {
    "date": "2026-12-05 19:40",
    "zh": "標題列新增「訂閱」按鈕：滑鼠移過去就跳出訂閱視窗（Email／RSS）；拿掉多餘的「首頁」分頁，點左上角網站圖示即回首頁；手機上章節列改成獨立一列",
    "en": "A Subscribe button in the top bar: hover it for a pop-up with email and RSS options; the redundant Home tab is gone (the site logo at the top left goes home); on phones the chapter bar gets its own row"
@@ -82,7 +87,7 @@ window.SITE = {
    "en": "First release: guides for ch0–ch5, the course site and the YouTube upload kit"
   }
  ],
- "last_update": "2026-12-05 19:40",
+ "last_update": "2026-12-05 20:10",
  "chapters": [
   {
    "n": "00",

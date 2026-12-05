@@ -6,7 +6,14 @@
   <atom:link href="https://b95901149.github.io/GF180PDK-Practice/feed.xml" rel="self" type="application/rss+xml"/>
   <description>New chapters and site changes of GF180PDK Practice, an RF chip flow with open-source tools. GF180PDK 實作練習的新章節與網站更新。</description>
   <language>en</language>
-  <lastBuildDate>Sat, 05 Dec 2026 19:40:00 +0800</lastBuildDate>
+  <lastBuildDate>Sat, 05 Dec 2026 20:10:00 +0800</lastBuildDate>
+  <item>
+   <title>Subscribe pop-up fixed: it now opens just below the top bar and is never covered; the Copy RSS address button works and shows a confirmation</title>
+   <link>https://b95901149.github.io/GF180PDK-Practice/#updates</link>
+   <guid isPermaLink="false">gf180pdk-practice-2026-12-05T20:10</guid>
+   <pubDate>Sat, 05 Dec 2026 20:10:00 +0800</pubDate>
+   <description>Subscribe pop-up fixed: it now opens just below the top bar and is never covered; the Copy RSS address button works and shows a confirmation / 修正訂閱視窗：改放在標題列正下方、不再被遮擋；「複製 RSS 網址」按鈕修好，複製後會跳出提示</description>
+  </item>
   <item>
    <title>A Subscribe button in the top bar: hover it for a pop-up with email and RSS options; the redundant Home tab is gone (the site logo at the top left goes home); on phones the chapter bar gets its own row</title>
    <link>https://b95901149.github.io/GF180PDK-Practice/#updates</link>
