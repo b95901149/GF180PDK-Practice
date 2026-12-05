@@ -30,7 +30,7 @@ window.SITE = {
    "video_file": "youtube/videos/ch00_ngspice_LNA_tutorial.mp4",
    "folder": "https://github.com/b95901149/GF180PDK-Practice/tree/main/chapters/00-ngspice-ads-report",
    "yt_title": "[GF180PDK 實作練習] ch0：起點報告——ngspice 模擬與 ADS 一致性比對",
-   "yt_desc": "以開源 ngspice + GF180 PDK 模擬 RX-5G LNA，並和商用 ADS 比對，說明開源工具的結果可不可信。\n\n教材本文：https://github.com/b95901149/GF180PDK-Practice/tree/main/chapters/00-ngspice-ads-report\n\n📚 完整圖文教材（Markdown/PDF/HTML）與原始碼：https://github.com/b95901149/GF180PDK-Practice\n🌐 課程網頁：https://b95901149.github.io/GF180PDK-Practice/\n\n⚠️ 關於這支影片：本系列由作者在 Claude Code（Claude Opus 5.5，Medium 推理強度）協助下完成；作者本身沒有太多電路與佈局設計經驗，角色是審核 AI 產出的內容。目標是熟悉整套開源工具鏈（GF180MCU PDK、Xschem、ngspice、KLayout、Magic/Netgen），不是做出高性能的晶片，數據請當作學習範例。\n🔊 旁白為 AI 合成語音（Microsoft Edge neural TTS，zh-TW），字幕為內嵌字幕，另附 .srt。\n\n#GF180MCU #開源EDA #Xschem #ngspice #KLayout #RFIC #AI輔助設計",
+   "yt_desc": "以開源 ngspice + GF180 PDK 模擬 RX-5G LNA，並和商用 ADS 比對，說明開源工具的結果可不可信。\n\n📄 PDF 報告下載：https://b95901149.github.io/GF180PDK-Practice/chapters/00-ngspice-ads-report/GUIDE_ngspice_LNA.pdf\n教材本文：https://github.com/b95901149/GF180PDK-Practice/tree/main/chapters/00-ngspice-ads-report\n\n📚 完整圖文教材（Markdown/PDF/HTML）與原始碼：https://github.com/b95901149/GF180PDK-Practice\n🌐 課程網頁：https://b95901149.github.io/GF180PDK-Practice/\n\n⚠️ 關於這支影片：本系列由作者在 Claude Code（Claude Opus 5.5，Medium 推理強度）協助下完成；作者本身沒有太多電路與佈局設計經驗，角色是審核 AI 產出的內容。目標是熟悉整套開源工具鏈（GF180MCU PDK、Xschem、ngspice、KLayout、Magic/Netgen），不是做出高性能的晶片，數據請當作學習範例。\n🔊 旁白為 AI 合成語音（Microsoft Edge neural TTS，zh-TW），字幕為內嵌字幕，另附 .srt。\n\n#GF180MCU #開源EDA #Xschem #ngspice #KLayout #RFIC #AI輔助設計",
    "yt_tags": "ngspice, ADS, LNA, GF180MCU, GF180MCU, open source EDA, Claude Code, analog IC, tutorial"
   },
   {
@@ -68,7 +68,7 @@ window.SITE = {
    "video_file": "youtube/videos/ch01_PDK_Xschem_tutorial.mp4",
    "folder": "https://github.com/b95901149/GF180PDK-Practice/tree/main/chapters/01-pdk-xschem",
    "yt_title": "[GF180PDK 實作練習] ch1：GF180 PDK 元件導覽與 Xschem 繪圖",
-   "yt_desc": "60 個 PDK 元件的目錄、快速查電晶體參數、用 Xschem 畫電路圖並跑 ngspice。\n\n教材本文：https://github.com/b95901149/GF180PDK-Practice/tree/main/chapters/01-pdk-xschem\n\n📚 完整圖文教材（Markdown/PDF/HTML）與原始碼：https://github.com/b95901149/GF180PDK-Practice\n🌐 課程網頁：https://b95901149.github.io/GF180PDK-Practice/\n\n⚠️ 關於這支影片：本系列由作者在 Claude Code（Claude Opus 5.5，Medium 推理強度）協助下完成；作者本身沒有太多電路與佈局設計經驗，角色是審核 AI 產出的內容。目標是熟悉整套開源工具鏈（GF180MCU PDK、Xschem、ngspice、KLayout、Magic/Netgen），不是做出高性能的晶片，數據請當作學習範例。\n🔊 旁白為 AI 合成語音（Microsoft Edge neural TTS，zh-TW），字幕為內嵌字幕，另附 .srt。\n\n#GF180MCU #開源EDA #Xschem #ngspice #KLayout #RFIC #AI輔助設計",
+   "yt_desc": "60 個 PDK 元件的目錄、快速查電晶體參數、用 Xschem 畫電路圖並跑 ngspice。\n\n📄 PDF 報告下載：https://b95901149.github.io/GF180PDK-Practice/chapters/01-pdk-xschem/GUIDE_PDK_Xschem_WSL.pdf\n教材本文：https://github.com/b95901149/GF180PDK-Practice/tree/main/chapters/01-pdk-xschem\n\n📚 完整圖文教材（Markdown/PDF/HTML）與原始碼：https://github.com/b95901149/GF180PDK-Practice\n🌐 課程網頁：https://b95901149.github.io/GF180PDK-Practice/\n\n⚠️ 關於這支影片：本系列由作者在 Claude Code（Claude Opus 5.5，Medium 推理強度）協助下完成；作者本身沒有太多電路與佈局設計經驗，角色是審核 AI 產出的內容。目標是熟悉整套開源工具鏈（GF180MCU PDK、Xschem、ngspice、KLayout、Magic/Netgen），不是做出高性能的晶片，數據請當作學習範例。\n🔊 旁白為 AI 合成語音（Microsoft Edge neural TTS，zh-TW），字幕為內嵌字幕，另附 .srt。\n\n#GF180MCU #開源EDA #Xschem #ngspice #KLayout #RFIC #AI輔助設計",
    "yt_tags": "Xschem, PDK, GF180MCU, ngspice, GF180MCU, open source EDA, Claude Code, analog IC, tutorial"
   },
   {
@@ -106,7 +106,7 @@ window.SITE = {
    "video_file": "youtube/videos/ch02_Layout_DRC_tutorial.mp4",
    "folder": "https://github.com/b95901149/GF180PDK-Practice/tree/main/chapters/02-layout-drc-lvs",
    "yt_title": "[GF180PDK 實作練習] ch2：從電路圖到送廠 GDS——佈局、DRC 與 LVS",
-   "yt_desc": "KLayout 佈局一級共源極放大器，加 GSG pad、seal ring、金屬填充，DRC 與 LVS 全過。\n\n教材本文：https://github.com/b95901149/GF180PDK-Practice/tree/main/chapters/02-layout-drc-lvs\n\n📚 完整圖文教材（Markdown/PDF/HTML）與原始碼：https://github.com/b95901149/GF180PDK-Practice\n🌐 課程網頁：https://b95901149.github.io/GF180PDK-Practice/\n\n⚠️ 關於這支影片：本系列由作者在 Claude Code（Claude Opus 5.5，Medium 推理強度）協助下完成；作者本身沒有太多電路與佈局設計經驗，角色是審核 AI 產出的內容。目標是熟悉整套開源工具鏈（GF180MCU PDK、Xschem、ngspice、KLayout、Magic/Netgen），不是做出高性能的晶片，數據請當作學習範例。\n🔊 旁白為 AI 合成語音（Microsoft Edge neural TTS，zh-TW），字幕為內嵌字幕，另附 .srt。\n\n#GF180MCU #開源EDA #Xschem #ngspice #KLayout #RFIC #AI輔助設計",
+   "yt_desc": "KLayout 佈局一級共源極放大器，加 GSG pad、seal ring、金屬填充，DRC 與 LVS 全過。\n\n📄 PDF 報告下載：https://b95901149.github.io/GF180PDK-Practice/chapters/02-layout-drc-lvs/GUIDE_Layout_DRC_WSL.pdf\n教材本文：https://github.com/b95901149/GF180PDK-Practice/tree/main/chapters/02-layout-drc-lvs\n\n📚 完整圖文教材（Markdown/PDF/HTML）與原始碼：https://github.com/b95901149/GF180PDK-Practice\n🌐 課程網頁：https://b95901149.github.io/GF180PDK-Practice/\n\n⚠️ 關於這支影片：本系列由作者在 Claude Code（Claude Opus 5.5，Medium 推理強度）協助下完成；作者本身沒有太多電路與佈局設計經驗，角色是審核 AI 產出的內容。目標是熟悉整套開源工具鏈（GF180MCU PDK、Xschem、ngspice、KLayout、Magic/Netgen），不是做出高性能的晶片，數據請當作學習範例。\n🔊 旁白為 AI 合成語音（Microsoft Edge neural TTS，zh-TW），字幕為內嵌字幕，另附 .srt。\n\n#GF180MCU #開源EDA #Xschem #ngspice #KLayout #RFIC #AI輔助設計",
    "yt_tags": "KLayout, DRC, LVS, GDS, GF180MCU, open source EDA, Claude Code, analog IC, tutorial"
   },
   {
@@ -144,7 +144,7 @@ window.SITE = {
    "video_file": "youtube/videos/ch03_LNA_Design_tutorial.mp4",
    "folder": "https://github.com/b95901149/GF180PDK-Practice/tree/main/chapters/03-lna-design",
    "yt_title": "[GF180PDK 實作練習] ch3：RX-5G LNA 設計實戰——從學理、PDK 到最佳化",
-   "yt_desc": "手算起點、偏壓、輸入匹配、雜訊預算、疊接與穩定度、螺旋電感與數值最佳化。\n\n教材本文：https://github.com/b95901149/GF180PDK-Practice/tree/main/chapters/03-lna-design\n\n📚 完整圖文教材（Markdown/PDF/HTML）與原始碼：https://github.com/b95901149/GF180PDK-Practice\n🌐 課程網頁：https://b95901149.github.io/GF180PDK-Practice/\n\n⚠️ 關於這支影片：本系列由作者在 Claude Code（Claude Opus 5.5，Medium 推理強度）協助下完成；作者本身沒有太多電路與佈局設計經驗，角色是審核 AI 產出的內容。目標是熟悉整套開源工具鏈（GF180MCU PDK、Xschem、ngspice、KLayout、Magic/Netgen），不是做出高性能的晶片，數據請當作學習範例。\n🔊 旁白為 AI 合成語音（Microsoft Edge neural TTS，zh-TW），字幕為內嵌字幕，另附 .srt。\n\n#GF180MCU #開源EDA #Xschem #ngspice #KLayout #RFIC #AI輔助設計",
+   "yt_desc": "手算起點、偏壓、輸入匹配、雜訊預算、疊接與穩定度、螺旋電感與數值最佳化。\n\n📄 PDF 報告下載：https://b95901149.github.io/GF180PDK-Practice/chapters/03-lna-design/GUIDE_LNA_Design.pdf\n教材本文：https://github.com/b95901149/GF180PDK-Practice/tree/main/chapters/03-lna-design\n\n📚 完整圖文教材（Markdown/PDF/HTML）與原始碼：https://github.com/b95901149/GF180PDK-Practice\n🌐 課程網頁：https://b95901149.github.io/GF180PDK-Practice/\n\n⚠️ 關於這支影片：本系列由作者在 Claude Code（Claude Opus 5.5，Medium 推理強度）協助下完成；作者本身沒有太多電路與佈局設計經驗，角色是審核 AI 產出的內容。目標是熟悉整套開源工具鏈（GF180MCU PDK、Xschem、ngspice、KLayout、Magic/Netgen），不是做出高性能的晶片，數據請當作學習範例。\n🔊 旁白為 AI 合成語音（Microsoft Edge neural TTS，zh-TW），字幕為內嵌字幕，另附 .srt。\n\n#GF180MCU #開源EDA #Xschem #ngspice #KLayout #RFIC #AI輔助設計",
    "yt_tags": "LNA, RF design, spiral inductor, optimization, GF180MCU, open source EDA, Claude Code, analog IC, tutorial"
   },
   {
@@ -182,7 +182,7 @@ window.SITE = {
    "video_file": "youtube/videos/ch04_RX5G_System_tutorial.mp4",
    "folder": "https://github.com/b95901149/GF180PDK-Practice/tree/main/chapters/04-rx5g-system",
    "yt_title": "[GF180PDK 實作練習] ch4：RX-5G 接收前端系統專案 step by step",
-   "yt_desc": "n78 接收前端：LNA、混頻器、VCO、LO 緩衝器、濾波器，從規格到全晶片 GDS 的 12 個步驟。\n\n教材本文：https://github.com/b95901149/GF180PDK-Practice/tree/main/chapters/04-rx5g-system\n\n📚 完整圖文教材（Markdown/PDF/HTML）與原始碼：https://github.com/b95901149/GF180PDK-Practice\n🌐 課程網頁：https://b95901149.github.io/GF180PDK-Practice/\n\n⚠️ 關於這支影片：本系列由作者在 Claude Code（Claude Opus 5.5，Medium 推理強度）協助下完成；作者本身沒有太多電路與佈局設計經驗，角色是審核 AI 產出的內容。目標是熟悉整套開源工具鏈（GF180MCU PDK、Xschem、ngspice、KLayout、Magic/Netgen），不是做出高性能的晶片，數據請當作學習範例。\n🔊 旁白為 AI 合成語音（Microsoft Edge neural TTS，zh-TW），字幕為內嵌字幕，另附 .srt。\n\n#GF180MCU #開源EDA #Xschem #ngspice #KLayout #RFIC #AI輔助設計",
+   "yt_desc": "n78 接收前端：LNA、混頻器、VCO、LO 緩衝器、濾波器，從規格到全晶片 GDS 的 12 個步驟。\n\n📄 PDF 報告下載：https://b95901149.github.io/GF180PDK-Practice/chapters/04-rx5g-system/GUIDE_RX5G_System.pdf\n教材本文：https://github.com/b95901149/GF180PDK-Practice/tree/main/chapters/04-rx5g-system\n\n📚 完整圖文教材（Markdown/PDF/HTML）與原始碼：https://github.com/b95901149/GF180PDK-Practice\n🌐 課程網頁：https://b95901149.github.io/GF180PDK-Practice/\n\n⚠️ 關於這支影片：本系列由作者在 Claude Code（Claude Opus 5.5，Medium 推理強度）協助下完成；作者本身沒有太多電路與佈局設計經驗，角色是審核 AI 產出的內容。目標是熟悉整套開源工具鏈（GF180MCU PDK、Xschem、ngspice、KLayout、Magic/Netgen），不是做出高性能的晶片，數據請當作學習範例。\n🔊 旁白為 AI 合成語音（Microsoft Edge neural TTS，zh-TW），字幕為內嵌字幕，另附 .srt。\n\n#GF180MCU #開源EDA #Xschem #ngspice #KLayout #RFIC #AI輔助設計",
    "yt_tags": "receiver, mixer, VCO, system design, GF180MCU, open source EDA, Claude Code, analog IC, tutorial"
   },
   {
@@ -220,7 +220,7 @@ window.SITE = {
    "video_file": "youtube/videos/ch05_RX5G_Improve_tutorial.mp4",
    "folder": "https://github.com/b95901149/GF180PDK-Practice/tree/main/chapters/05-rx5g-improve",
    "yt_title": "[GF180PDK 實作練習] ch5：RX-5G 改善計畫——從七個問題到 v2 晶片",
-   "yt_desc": "製程角、頻寬、完整 LVS、ESD、I/Q 鏡像抑制、線性度與電感 Q 最佳化，整合成 v2 全晶片。\n\n教材本文：https://github.com/b95901149/GF180PDK-Practice/tree/main/chapters/05-rx5g-improve\n\n📚 完整圖文教材（Markdown/PDF/HTML）與原始碼：https://github.com/b95901149/GF180PDK-Practice\n🌐 課程網頁：https://b95901149.github.io/GF180PDK-Practice/\n\n⚠️ 關於這支影片：本系列由作者在 Claude Code（Claude Opus 5.5，Medium 推理強度）協助下完成；作者本身沒有太多電路與佈局設計經驗，角色是審核 AI 產出的內容。目標是熟悉整套開源工具鏈（GF180MCU PDK、Xschem、ngspice、KLayout、Magic/Netgen），不是做出高性能的晶片，數據請當作學習範例。\n🔊 旁白為 AI 合成語音（Microsoft Edge neural TTS，zh-TW），字幕為內嵌字幕，另附 .srt。\n\n#GF180MCU #開源EDA #Xschem #ngspice #KLayout #RFIC #AI輔助設計",
+   "yt_desc": "製程角、頻寬、完整 LVS、ESD、I/Q 鏡像抑制、線性度與電感 Q 最佳化，整合成 v2 全晶片。\n\n📄 PDF 報告下載：https://b95901149.github.io/GF180PDK-Practice/chapters/05-rx5g-improve/GUIDE_RX5G_Improve.pdf\n教材本文：https://github.com/b95901149/GF180PDK-Practice/tree/main/chapters/05-rx5g-improve\n\n📚 完整圖文教材（Markdown/PDF/HTML）與原始碼：https://github.com/b95901149/GF180PDK-Practice\n🌐 課程網頁：https://b95901149.github.io/GF180PDK-Practice/\n\n⚠️ 關於這支影片：本系列由作者在 Claude Code（Claude Opus 5.5，Medium 推理強度）協助下完成；作者本身沒有太多電路與佈局設計經驗，角色是審核 AI 產出的內容。目標是熟悉整套開源工具鏈（GF180MCU PDK、Xschem、ngspice、KLayout、Magic/Netgen），不是做出高性能的晶片，數據請當作學習範例。\n🔊 旁白為 AI 合成語音（Microsoft Edge neural TTS，zh-TW），字幕為內嵌字幕，另附 .srt。\n\n#GF180MCU #開源EDA #Xschem #ngspice #KLayout #RFIC #AI輔助設計",
    "yt_tags": "process corners, ESD, LVS, linearity, GF180MCU, open source EDA, Claude Code, analog IC, tutorial"
   },
   {
@@ -295,7 +295,7 @@ window.SITE = {
    "video_file": "youtube/videos/ch06_RX5G_v3_tutorial.mp4",
    "folder": "https://github.com/b95901149/GF180PDK-Practice/tree/main/chapters/06-rx5g-v3",
    "yt_title": "[GF180PDK 實作練習] ch6（beta）：RX-5G v3——補增益、算雜訊、加箝位、縮面積",
-   "yt_desc": "R_DEG 取捨補回系統增益、含鏡像摺疊的系統 NF、RC 觸發電源箝位，並把晶粒從 2.79 縮到 2.19 mm²（計畫與佈局經 Fable 審核）。\n\n教材本文：https://github.com/b95901149/GF180PDK-Practice/tree/main/chapters/06-rx5g-v3\n\n📚 完整圖文教材（Markdown/PDF/HTML）與原始碼：https://github.com/b95901149/GF180PDK-Practice\n🌐 課程網頁：https://b95901149.github.io/GF180PDK-Practice/\n\n⚠️ 關於這支影片：本系列由作者在 Claude Code（Claude Opus 5.5，Medium 推理強度）協助下完成；作者本身沒有太多電路與佈局設計經驗，角色是審核 AI 產出的內容。目標是熟悉整套開源工具鏈（GF180MCU PDK、Xschem、ngspice、KLayout、Magic/Netgen），不是做出高性能的晶片，數據請當作學習範例。\n🔊 旁白為 AI 合成語音（Microsoft Edge neural TTS，zh-TW），字幕為內嵌字幕，另附 .srt。\n\n#GF180MCU #開源EDA #Xschem #ngspice #KLayout #RFIC #AI輔助設計",
+   "yt_desc": "R_DEG 取捨補回系統增益、含鏡像摺疊的系統 NF、RC 觸發電源箝位，並把晶粒從 2.79 縮到 2.19 mm²（計畫與佈局經 Fable 審核）。\n\n📄 PDF 報告下載：https://b95901149.github.io/GF180PDK-Practice/chapters/06-rx5g-v3/GUIDE_RX5G_v3.pdf\n教材本文：https://github.com/b95901149/GF180PDK-Practice/tree/main/chapters/06-rx5g-v3\n\n📚 完整圖文教材（Markdown/PDF/HTML）與原始碼：https://github.com/b95901149/GF180PDK-Practice\n🌐 課程網頁：https://b95901149.github.io/GF180PDK-Practice/\n\n⚠️ 關於這支影片：本系列由作者在 Claude Code（Claude Opus 5.5，Medium 推理強度）協助下完成；作者本身沒有太多電路與佈局設計經驗，角色是審核 AI 產出的內容。目標是熟悉整套開源工具鏈（GF180MCU PDK、Xschem、ngspice、KLayout、Magic/Netgen），不是做出高性能的晶片，數據請當作學習範例。\n🔊 旁白為 AI 合成語音（Microsoft Edge neural TTS，zh-TW），字幕為內嵌字幕，另附 .srt。\n\n#GF180MCU #開源EDA #Xschem #ngspice #KLayout #RFIC #AI輔助設計",
    "yt_tags": "floorplan, area, ESD clamp, noise figure, GF180MCU, open source EDA, Claude Code, analog IC, tutorial"
   },
   {
@@ -370,7 +370,7 @@ window.SITE = {
    "video_file": "youtube/videos/ch07_RX5G_v31_tutorial.mp4",
    "folder": "https://github.com/b95901149/GF180PDK-Practice/tree/main/chapters/07-rx5g-v31",
    "yt_title": "[GF180PDK 實作練習] ch7（beta）：RX-5G v3.1——2.0 mm²、把箝位畫進佈局、量 LO 輸出",
-   "yt_desc": "上排焊墊下移把晶粒縮到 1.993 mm²；gLayout 畫出 VDD18 電源箝位並通過 LVS；依實際走線電阻重跑 HBM，誠實列出沒過關的 9 V 與 15 V（計畫與佈局經 Fable 審核）。\n\n教材本文：https://github.com/b95901149/GF180PDK-Practice/tree/main/chapters/07-rx5g-v31\n\n📚 完整圖文教材（Markdown/PDF/HTML）與原始碼：https://github.com/b95901149/GF180PDK-Practice\n🌐 課程網頁：https://b95901149.github.io/GF180PDK-Practice/\n\n⚠️ 關於這支影片：本系列由作者在 Claude Code（Claude Opus 5.5，Medium 推理強度）協助下完成；作者本身沒有太多電路與佈局設計經驗，角色是審核 AI 產出的內容。目標是熟悉整套開源工具鏈（GF180MCU PDK、Xschem、ngspice、KLayout、Magic/Netgen），不是做出高性能的晶片，數據請當作學習範例。\n🔊 旁白為 AI 合成語音（Microsoft Edge neural TTS，zh-TW），字幕為內嵌字幕，另附 .srt。\n\n#GF180MCU #開源EDA #Xschem #ngspice #KLayout #RFIC #AI輔助設計",
+   "yt_desc": "上排焊墊下移把晶粒縮到 1.993 mm²；gLayout 畫出 VDD18 電源箝位並通過 LVS；依實際走線電阻重跑 HBM，誠實列出沒過關的 9 V 與 15 V（計畫與佈局經 Fable 審核）。\n\n📄 PDF 報告下載：https://b95901149.github.io/GF180PDK-Practice/chapters/07-rx5g-v31/GUIDE_RX5G_v31.pdf\n教材本文：https://github.com/b95901149/GF180PDK-Practice/tree/main/chapters/07-rx5g-v31\n\n📚 完整圖文教材（Markdown/PDF/HTML）與原始碼：https://github.com/b95901149/GF180PDK-Practice\n🌐 課程網頁：https://b95901149.github.io/GF180PDK-Practice/\n\n⚠️ 關於這支影片：本系列由作者在 Claude Code（Claude Opus 5.5，Medium 推理強度）協助下完成；作者本身沒有太多電路與佈局設計經驗，角色是審核 AI 產出的內容。目標是熟悉整套開源工具鏈（GF180MCU PDK、Xschem、ngspice、KLayout、Magic/Netgen），不是做出高性能的晶片，數據請當作學習範例。\n🔊 旁白為 AI 合成語音（Microsoft Edge neural TTS，zh-TW），字幕為內嵌字幕，另附 .srt。\n\n#GF180MCU #開源EDA #Xschem #ngspice #KLayout #RFIC #AI輔助設計",
    "yt_tags": "ESD clamp, layout, HBM, area, GF180MCU, open source EDA, Claude Code, analog IC, tutorial"
   }
  ],

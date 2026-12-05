@@ -1,5 +1,6 @@
 n78 接收前端：LNA、混頻器、VCO、LO 緩衝器、濾波器，從規格到全晶片 GDS 的 12 個步驟。
 
+📄 PDF 報告下載：https://b95901149.github.io/GF180PDK-Practice/chapters/04-rx5g-system/GUIDE_RX5G_System.pdf
 教材本文：https://github.com/b95901149/GF180PDK-Practice/tree/main/chapters/04-rx5g-system
 
 📚 完整圖文教材（Markdown/PDF/HTML）與原始碼：https://github.com/b95901149/GF180PDK-Practice

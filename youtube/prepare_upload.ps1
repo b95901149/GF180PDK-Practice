@@ -8,6 +8,8 @@ $map = @{
 $root = Split-Path $PSScriptRoot -Parent
 foreach ($n in $map.Keys | Sort-Object) {
   $d = Join-Path $root "youtube\upload\ch$n"; New-Item -ItemType Directory -Force $d | Out-Null
+  $pdf = Get-ChildItem (Join-Path $Source "$($map[$n][0])") -Filter "GUIDE_*.pdf" -ErrorAction SilentlyContinue | Select-Object -First 1
+  if ($pdf) { Copy-Item $pdf.FullName "$d\report.pdf" -Force }
   $v = Join-Path $Source "$($map[$n][0])\video"
   if (-not (Test-Path "$v\$($map[$n][1]).mp4")) { Write-Host "ch$n skipped: no video yet ($v)"; continue }
   Copy-Item "$v\$($map[$n][1]).mp4" "$d\video.mp4" -Force

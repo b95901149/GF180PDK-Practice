@@ -1,5 +1,6 @@
 KLayout 佈局一級共源極放大器，加 GSG pad、seal ring、金屬填充，DRC 與 LVS 全過。
 
+📄 PDF 報告下載：https://b95901149.github.io/GF180PDK-Practice/chapters/02-layout-drc-lvs/GUIDE_Layout_DRC_WSL.pdf
 教材本文：https://github.com/b95901149/GF180PDK-Practice/tree/main/chapters/02-layout-drc-lvs
 
 📚 完整圖文教材（Markdown/PDF/HTML）與原始碼：https://github.com/b95901149/GF180PDK-Practice

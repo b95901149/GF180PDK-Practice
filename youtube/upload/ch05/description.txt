@@ -1,5 +1,6 @@
 製程角、頻寬、完整 LVS、ESD、I/Q 鏡像抑制、線性度與電感 Q 最佳化，整合成 v2 全晶片。
 
+📄 PDF 報告下載：https://b95901149.github.io/GF180PDK-Practice/chapters/05-rx5g-improve/GUIDE_RX5G_Improve.pdf
 教材本文：https://github.com/b95901149/GF180PDK-Practice/tree/main/chapters/05-rx5g-improve
 
 📚 完整圖文教材（Markdown/PDF/HTML）與原始碼：https://github.com/b95901149/GF180PDK-Practice

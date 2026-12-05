@@ -142,7 +142,7 @@ for c in CH:
     d = R/"youtube"/"upload"/f"ch{c['n']}"; d.mkdir(parents=True, exist_ok=True)
     title = f"[GF180PDK 實作練習] {c['title']}"
     (d/"title.txt").write_text(title[:100], encoding="utf-8")
-    (d/"description.txt").write_text(f"{c['short']}\n\n教材本文：{REPO_URL}/tree/main/chapters/{c['dir']}{common}", encoding="utf-8")
+    (d/"description.txt").write_text(f"{c['short']}\n\n📄 PDF 報告下載：{PAGES}chapters/{c['dir']}/{c['guide']}.pdf\n教材本文：{REPO_URL}/tree/main/chapters/{c['dir']}{common}", encoding="utf-8")
     (d/"tags.txt").write_text(", ".join(c["tags"] + ["GF180MCU","open source EDA","Claude Code","analog IC","tutorial"]), encoding="utf-8")
 print("ok")
 
