@@ -1,0 +1,7 @@
+﻿章,影片檔(youtube/videos/),大小MB,YouTube標題,字幕檔,縮圖,YouTube影片ID(上傳後填)
+00,ch00_ngspice_LNA_tutorial.mp4,14.2,[GF180PDK 實作練習] ch0：起點報告——ngspice 模擬與 ADS 一致性比對,youtube/upload/ch00/subtitles.srt,youtube/upload/ch00/thumbnail.png,Z3XDuYYxHmo
+01,ch01_PDK_Xschem_tutorial.mp4,25.2,[GF180PDK 實作練習] ch1：GF180 PDK 元件導覽與 Xschem 繪圖,youtube/upload/ch01/subtitles.srt,youtube/upload/ch01/thumbnail.png,1cRDTIwkcOw
+02,ch02_Layout_DRC_tutorial.mp4,28.8,[GF180PDK 實作練習] ch2：從電路圖到送廠 GDS——佈局、DRC 與 LVS,youtube/upload/ch02/subtitles.srt,youtube/upload/ch02/thumbnail.png,N-MNAevWBaY
+03,ch03_LNA_Design_tutorial.mp4,14.2,[GF180PDK 實作練習] ch3：RX-5G LNA 設計實戰——從學理、PDK 到最佳化,youtube/upload/ch03/subtitles.srt,youtube/upload/ch03/thumbnail.png,4gvlmiyZvYQ
+04,ch04_RX5G_System_tutorial.mp4,21.7,[GF180PDK 實作練習] ch4：RX-5G 接收前端系統專案 step by step,youtube/upload/ch04/subtitles.srt,youtube/upload/ch04/thumbnail.png,UiMsoICPFAQ
+05,ch05_RX5G_Improve_tutorial.mp4,20.6,[GF180PDK 實作練習] ch5：RX-5G 改善計畫——從七個問題到 v2 晶片,youtube/upload/ch05/subtitles.srt,youtube/upload/ch05/thumbnail.png,5IbNAnoHK3Y

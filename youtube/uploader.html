@@ -1,0 +1,33 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><title>YouTube 上傳輔助</title>
+<style>body{font:15px/1.6 "Microsoft JhengHei",system-ui,sans-serif;max-width:900px;margin:20px auto;padding:0 16px;color:#222}
+h1{font-size:1.4rem}.ch{border:1px solid #ccc;border-radius:10px;padding:12px 16px;margin:14px 0}.ch h2{margin:0 0 6px;font-size:1.1rem}
+textarea,input[type=text]{width:100%;font:inherit;padding:6px;box-sizing:border-box}textarea{height:200px}
+button{padding:4px 12px;margin:2px 6px 8px 0;cursor:pointer}code{background:#f0f0f0;padding:1px 5px;border-radius:4px}.ok{color:#080}
+.steps li{margin:4px 0}</style></head><body>
+<h1>YouTube 上傳輔助頁</h1>
+<p>每一章的標題、說明、標籤都已產生好；按「複製」後貼進 YouTube Studio。上傳完把影片 ID（網址 <code>youtu.be/<b>xxxxxxxxxxx</b></code>）貼到下面，就會產生要寫進 <code>tools/build_site_data.py</code> 的 <code>YT_IDS</code> 那一行。</p>
+<ol class="steps"><li>先跑 <code>youtube\prepare_upload.ps1</code>，會在 <code>youtube\upload\chNN\</code> 放好 <code>youtubeideos\chNN_*.mp4</code>、<code>subtitles.srt</code>、<code>thumbnail.png</code>、<code>title.txt</code>、<code>description.txt</code>、<code>tags.txt</code>。</li>
+<li>YouTube Studio → 建立 → 上傳影片，選該章的 <code>youtubeideos\chNN_*.mp4</code>。</li>
+<li>標題、說明、標籤用本頁複製貼上；縮圖選 <code>thumbnail.png</code>；觀眾選「不是為兒童打造」。</li>
+<li>「變更或合成的內容」：旁白是 AI 合成語音，請依問卷如實勾選（若聲音是擬真的合成人聲通常要選「是」）。</li>
+<li>字幕 → 新增語言「中文（台灣）」→ 上傳檔案 → 選 <code>subtitles.srt</code>（影片畫面已燒入字幕，這份是讓 YouTube 可搜尋）。</li>
+<li>能見度先設「不公開」，確認內嵌播放正常後再改「公開」。<b>不要關閉「允許嵌入」</b>，否則網頁內嵌會失敗。</li></ol>
+<h2>對照表</h2><table id="tb" border="1" cellpadding="5" style="border-collapse:collapse;width:100%;font-size:.9rem"></table><p>同內容的 Excel 版：<code>youtube/upload_table.csv</code>。影片都集中在 <code>youtube/videos/</code>。</p><div id="o"></div><h2>YT_IDS 輸出</h2><textarea id="ids" style="height:60px" readonly></textarea>
+<script src="../site-data.js"></script><script>
+document.getElementById('tb').innerHTML='<tr><th>章</th><th>影片檔</th><th>標題</th><th>字幕</th><th>縮圖</th></tr>'+SITE.chapters.map(c=>`<tr><td>ch${c.n}</td><td>${c.video_file.split('/').pop()}</td><td>${c.yt_title}</td><td>upload/ch${c.n}/subtitles.srt</td><td>upload/ch${c.n}/thumbnail.png</td></tr>`).join('');
+const o=document.getElementById('o'),ids={};
+SITE.chapters.forEach(c=>{ids[c.n]=c.yt||'';
+ const d=document.createElement('div');d.className='ch';
+ d.innerHTML=`<h2>ch${c.n}　<small>${c.dir}</small></h2>
+ 標題 <button data-t="t">複製</button><input type="text" readonly value="${c.yt_title.replace(/"/g,'&quot;')}">
+ 說明 <button data-t="d">複製</button><textarea readonly></textarea>
+ 標籤 <button data-t="g">複製</button><input type="text" readonly value="${c.yt_tags}">
+ 影片 ID：<input type="text" style="width:160px" placeholder="uploaded ID" value="${c.yt}"> <span></span>`;
+ d.querySelector('textarea').value=c.yt_desc;
+ const ins=d.querySelectorAll('input,textarea');
+ d.querySelectorAll('button').forEach(b=>b.onclick=()=>{const el={t:ins[0],d:ins[1],g:ins[2]}[b.dataset.t];navigator.clipboard.writeText(el.value);b.textContent='已複製';setTimeout(()=>b.textContent='複製',1200)});
+ const idin=ins[3];idin.oninput=()=>{ids[c.n]=idin.value.trim();d.querySelector('span').innerHTML=/^[\w-]{11}$/.test(idin.value.trim())?'<span class="ok">✔ 格式正確</span>':'';
+  document.getElementById('ids').value='YT_IDS = '+JSON.stringify(ids)};
+ o.appendChild(d)});
+document.getElementById('ids').value='YT_IDS = '+JSON.stringify(ids);
+</script></body></html>

@@ -1,0 +1,61 @@
+﻿name,category,sub,voltage,note,lib,model,ngspice,pins,W_default,L_default,Lmin_um,Lmax_um,Wmin_um,Wmax_um,bins,symbol
+cap_mim_1f0fF,電容,MIM 電容,,金屬-絕緣層-金屬電容 1.0 fF/µm²，線性好，RF 匹配首選,mimcap_typical,cap_mim_1f0fF,有,G B,1e-6,1e-6,,,,,,symbols/cap_mim_1f0fF.sym
+cap_mim_1f5fF,電容,MIM 電容,,金屬-絕緣層-金屬電容 1.5 fF/µm²，線性好，RF 匹配首選,mimcap_typical,cap_mim_1f5fF,有,G B,1e-6,1e-6,,,,,,symbols/cap_mim_1f5fF.sym
+cap_mim_2f0fF,電容,MIM 電容,,金屬-絕緣層-金屬電容 2.0 fF/µm²，線性好，RF 匹配首選,mimcap_typical,cap_mim_2f0fF,有,G B,1e-6,1e-6,,,,,,symbols/cap_mim_2f0fF.sym
+cap_mim_2p0fF,電容,MIM 電容,,金屬-絕緣層-金屬電容 2.0 fF/µm²，線性好，RF 匹配首選（已淘汰的舊名，等同 cap_mim_2f0fF）,mimcap_typical,cap_mim_2f0fF,有,G B,1e-6,1e-6,,,,,,symbols/cap_mim_2p0fF.sym
+cap_mim_analog,電容,MIM 電容,,金屬-絕緣層-金屬電容，線性好，RF 匹配首選（注意：ngspice 模型檔裡沒有這個元件，無法模擬）,—,cap_mim_analog,無,G B,,,,,,,,symbols/cap_mim_analog.sym
+cap_nmos_03v3,電容,MOS 電容,3.3 V,3.3 V NMOS 閘極電容（可當變容器 varactor）,moscap_typical,cap_nmos_03v3,有,G B,1e-6,1e-6,,,,,,symbols/cap_nmos_03v3.sym
+cap_nmos_03v3_b,電容,MOS 電容,3.3 V,3.3 V NMOS 閘極電容（可當變容器 varactor），在獨立井中（_b）,moscap_typical,cap_nmos_03v3_b,有,G B,1e-6,1e-6,,,,,,symbols/cap_nmos_03v3_b.sym
+cap_nmos_06v0,電容,MOS 電容,6 V,6 V NMOS 閘極電容（可當變容器 varactor）,moscap_typical,cap_nmos_06v0,有,G B,1e-6,1e-6,,,,,,symbols/cap_nmos_06v0.sym
+cap_nmos_06v0_b,電容,MOS 電容,6 V,6 V NMOS 閘極電容（可當變容器 varactor），在獨立井中（_b）,moscap_typical,cap_nmos_06v0_b,有,G B,1e-6,1e-6,,,,,,symbols/cap_nmos_06v0_b.sym
+cap_pmos_03v3,電容,MOS 電容,3.3 V,3.3 V PMOS 閘極電容（可當變容器 varactor）,moscap_typical,cap_pmos_03v3,有,G B,1e-6,1e-6,,,,,,symbols/cap_pmos_03v3.sym
+cap_pmos_03v3_b,電容,MOS 電容,3.3 V,3.3 V PMOS 閘極電容（可當變容器 varactor），在獨立井中（_b）,moscap_typical,cap_pmos_03v3_b,有,G B,1e-6,1e-6,,,,,,symbols/cap_pmos_03v3_b.sym
+cap_pmos_06v0,電容,MOS 電容,6 V,6 V PMOS 閘極電容（可當變容器 varactor）,moscap_typical,cap_pmos_06v0,有,G B,1e-6,1e-6,,,,,,symbols/cap_pmos_06v0.sym
+cap_pmos_06v0_b,電容,MOS 電容,6 V,6 V PMOS 閘極電容（可當變容器 varactor），在獨立井中（_b）,moscap_typical,cap_pmos_06v0_b,有,G B,1e-6,1e-6,,,,,,symbols/cap_pmos_06v0_b.sym
+diode_dw2ps,二極體,二極體,,PN 接面二極體（深 N 井 / P 基板）,diode_typical,diode_dw2ps,有,p m,,,,,,,,symbols/diode_dw2ps.sym
+diode_nd2ps_03v3,二極體,二極體,3.3 V,PN 接面二極體（N+ 擴散 / P 基板） 3.3 V,diode_typical,diode_nd2ps_03v3,有,p m,,,,,,,,symbols/diode_nd2ps_03v3.sym
+diode_nd2ps_06v0,二極體,二極體,6 V,PN 接面二極體（N+ 擴散 / P 基板） 6 V,diode_typical,diode_nd2ps_06v0,有,p m,,,,,,,,symbols/diode_nd2ps_06v0.sym
+diode_nw2ps_03v3,二極體,二極體,3.3 V,PN 接面二極體（N 井 / P 基板） 3.3 V,diode_typical,diode_nw2ps_03v3,有,p m,,,,,,,,symbols/diode_nw2ps_03v3.sym
+diode_nw2ps_06v0,二極體,二極體,6 V,PN 接面二極體（N 井 / P 基板） 6 V,diode_typical,diode_nw2ps_06v0,有,p m,,,,,,,,symbols/diode_nw2ps_06v0.sym
+diode_pd2nw_03v3,二極體,二極體,3.3 V,PN 接面二極體（P+ 擴散 / N 井） 3.3 V,diode_typical,diode_pd2nw_03v3,有,p m,,,,,,,,symbols/diode_pd2nw_03v3.sym
+diode_pd2nw_06v0,二極體,二極體,6 V,PN 接面二極體（P+ 擴散 / N 井） 6 V,diode_typical,diode_pd2nw_06v0,有,p m,,,,,,,,symbols/diode_pd2nw_06v0.sym
+diode_pw2dw,二極體,二極體,,PN 接面二極體（P 井 / 深 N 井）,diode_typical,diode_pw2dw,有,p m,,,,,,,,symbols/diode_pw2dw.sym
+nfet_03v3,MOSFET,NMOS,3.3 V,3.3 V NMOS 電晶體，一般類比/數位電路首選,typical,nfet_03v3,有,D G S B,0.22u,0.28u,0.28,50.001,0.22,100.001,16,symbols/nfet_03v3.sym
+nfet_03v3_dss,MOSFET,NMOS,3.3 V,3.3 V NMOS 電晶體，汲/源極加 salicide block（耐 ESD，I/O 用）,typical,nfet_03v3_dss,有,D G S B,0.22u,0.28u,0.28,50.001,0.22,100.001,16,symbols/nfet_03v3_dss.sym
+nfet_05v0,MOSFET,NMOS,5 V,5 V NMOS 電晶體,typical,nfet_05v0,有,D G S B,0.30u,0.60u,0.6,50.001,0.3,100.001,2,symbols/nfet_05v0.sym
+nfet_06v0,MOSFET,NMOS,6 V,6 V NMOS 電晶體,typical,nfet_06v0,有,D G S B,0.30u,0.70u,0.6,50.001,0.3,100.001,2,symbols/nfet_06v0.sym
+nfet_06v0_dss,MOSFET,NMOS,6 V,6 V NMOS 電晶體，汲/源極加 salicide block（耐 ESD，I/O 用）,typical,nfet_06v0_dss,有,D G S B,0.30u,0.70u,0.6,50.001,0.3,100.001,2,symbols/nfet_06v0_dss.sym
+nfet_06v0_nvt,MOSFET,NMOS,6 V,6 V NMOS 電晶體，native（原生）低臨界電壓,typical,nfet_06v0_nvt,有,D G S B,0.80u,1.80u,1.8,50.01,0.8,100.01,1,symbols/nfet_06v0_nvt.sym
+nfet_10v0_asym,MOSFET,NMOS,10 V,10 V NMOS 電晶體，非對稱 LDMOS（高壓開關用）（注意：ngspice 模型檔裡沒有這個元件，無法模擬）,—,nfet_10v0_asym,無,D G S B,25u,0.60u,,,,,,symbols/nfet_10v0_asym.sym
+nplus_u,電阻,擴散電阻,,N+ 擴散電阻，無 salicide（_u，阻值較高、較準）,res_typical,nplus_u,有,M P B,1e-6,1e-6,,,,,,symbols/nplus_u.sym
+npn_00p54x02p00,BJT,NPN,,寄生垂直型 NPN 雙極電晶體，射極 0.54 × 2.00 µm（能隙參考、溫度感測）,bjt_typical,npn_00p54x02p00,有,C B E S,,,,,,,,symbols/npn_00p54x02p00.sym
+npn_00p54x04p00,BJT,NPN,,寄生垂直型 NPN 雙極電晶體，射極 0.54 × 4.00 µm（能隙參考、溫度感測）,bjt_typical,npn_00p54x04p00,有,C B E S,,,,,,,,symbols/npn_00p54x04p00.sym
+npn_00p54x08p00,BJT,NPN,,寄生垂直型 NPN 雙極電晶體，射極 0.54 × 8.00 µm（能隙參考、溫度感測）,bjt_typical,npn_00p54x08p00,有,C B E S,,,,,,,,symbols/npn_00p54x08p00.sym
+npn_00p54x16p00,BJT,NPN,,寄生垂直型 NPN 雙極電晶體，射極 0.54 × 16.00 µm（能隙參考、溫度感測）,bjt_typical,npn_00p54x16p00,有,C B E S,,,,,,,,symbols/npn_00p54x16p00.sym
+npn_05p00x05p00,BJT,NPN,,寄生垂直型 NPN 雙極電晶體，射極 5.00 × 5.00 µm（能隙參考、溫度感測）,bjt_typical,npn_05p00x05p00,有,C B E S,,,,,,,,symbols/npn_05p00x05p00.sym
+npn_10p00x10p00,BJT,NPN,,寄生垂直型 NPN 雙極電晶體，射極 10.00 × 10.00 µm（能隙參考、溫度感測）,bjt_typical,npn_10p00x10p00,有,C B E S,,,,,,,,symbols/npn_10p00x10p00.sym
+npolyf_s,電阻,多晶矽電阻,,N+ 多晶矽電阻，有 salicide（_s，阻值很低）,res_typical,nplus_s,有,M P B,1e-6,1e-6,,,,,,symbols/npolyf_s.sym
+npolyf_u,電阻,多晶矽電阻,,N+ 多晶矽電阻，無 salicide（_u，阻值較高、較準）,res_typical,nplus_u,有,M P B,1e-6,1e-6,,,,,,symbols/npolyf_u.sym
+nwell,電阻,井電阻,,N 井電阻（片電阻大、溫度/電壓係數大）,res_typical,nwell,有,M P B,3e-6,3e-6,,,,,,symbols/nwell.sym
+pfet_03v3,MOSFET,PMOS,3.3 V,3.3 V PMOS 電晶體，一般類比/數位電路首選,typical,pfet_03v3,有,D G S B,0.22u,0.28u,0.28,50.001,0.22,100.001,16,symbols/pfet_03v3.sym
+pfet_03v3_dss,MOSFET,PMOS,3.3 V,3.3 V PMOS 電晶體，汲/源極加 salicide block（耐 ESD，I/O 用）,typical,pfet_03v3_dss,有,D G S B,0.22u,0.28u,0.28,50.001,0.22,100.001,16,symbols/pfet_03v3_dss.sym
+pfet_05v0,MOSFET,PMOS,5 V,5 V PMOS 電晶體,typical,pfet_05v0,有,D G S B,0.30u,0.50u,0.5,50.01,0.3,100.01,1,symbols/pfet_05v0.sym
+pfet_06v0,MOSFET,PMOS,6 V,6 V PMOS 電晶體,typical,pfet_06v0,有,D G S B,0.30u,0.55u,0.5,50.01,0.3,100.01,1,symbols/pfet_06v0.sym
+pfet_06v0_dss,MOSFET,PMOS,6 V,6 V PMOS 電晶體，汲/源極加 salicide block（耐 ESD，I/O 用）,typical,pfet_06v0_dss,有,D G S B,0.30u,0.50u,0.5,50.01,0.3,100.01,1,symbols/pfet_06v0_dss.sym
+pfet_10v0_asym,MOSFET,PMOS,10 V,10 V PMOS 電晶體，非對稱 LDMOS（高壓開關用）（注意：ngspice 模型檔裡沒有這個元件，無法模擬）,—,pfet_10v0_asym,無,D G S B,25u,0.6u,,,,,,symbols/pfet_10v0_asym.sym
+pnp_05p00x00p42,BJT,PNP,,寄生垂直型 PNP 雙極電晶體，射極 5.00 × 0.42 µm（能隙參考、溫度感測）,bjt_typical,pnp_05p00x00p42,有,C B E,,,,,,,,symbols/pnp_05p00x00p42.sym
+pnp_05p00x05p00,BJT,PNP,,寄生垂直型 PNP 雙極電晶體，射極 5.00 × 5.00 µm（能隙參考、溫度感測）,bjt_typical,pnp_05p00x05p00,有,C B E,,,,,,,,symbols/pnp_05p00x05p00.sym
+pnp_10p00x00p42,BJT,PNP,,寄生垂直型 PNP 雙極電晶體，射極 10.00 × 0.42 µm（能隙參考、溫度感測）,bjt_typical,pnp_10p00x00p42,有,C B E,,,,,,,,symbols/pnp_10p00x00p42.sym
+pnp_10p00x10p00,BJT,PNP,,寄生垂直型 PNP 雙極電晶體，射極 10.00 × 10.00 µm（能隙參考、溫度感測）,bjt_typical,pnp_10p00x10p00,有,C B E,,,,,,,,symbols/pnp_10p00x10p00.sym
+pplus_u,電阻,擴散電阻,,P+ 擴散電阻，無 salicide（_u，阻值較高、較準）,res_typical,pplus_u,有,M P B,1e-6,1e-6,,,,,,symbols/pplus_u.sym
+ppolyf_s,電阻,多晶矽電阻,,P+ 多晶矽電阻，有 salicide（_s，阻值很低）,res_typical,ppolyf_s,有,M P B,1e-6,1e-6,,,,,,symbols/ppolyf_s.sym
+ppolyf_u,電阻,多晶矽電阻,,P+ 多晶矽電阻，無 salicide（_u，阻值較高、較準）,res_typical,ppolyf_u,有,M P B,1e-6,1e-6,,,,,,symbols/ppolyf_u.sym
+ppolyf_u_1k,電阻,多晶矽電阻,,P+ 多晶矽電阻，無 salicide（_u，阻值較高、較準），高阻 ≈1 kΩ/□,res_typical,ppolyf_u_1k,有,M P B,1e-6,1e-6,,,,,,symbols/ppolyf_u_1k.sym
+ppolyf_u_1k_6p0,電阻,多晶矽電阻,,P+ 多晶矽電阻，無 salicide（_u，阻值較高、較準），高阻 ≈1 kΩ/□，6 V 版本,res_typical,ppolyf_u_1k_6p0,有,M P B,1e-6,1e-6,,,,,,symbols/ppolyf_u_1k_6p0.sym
+ppolyf_u_2k,電阻,多晶矽電阻,,P+ 多晶矽電阻，無 salicide（_u，阻值較高、較準），高阻 ≈2 kΩ/□,res_typical,ppolyf_u_2k,有,M P B,1e-6,1e-6,,,,,,symbols/ppolyf_u_2k.sym
+ppolyf_u_2k_6p0,電阻,多晶矽電阻,,P+ 多晶矽電阻，無 salicide（_u，阻值較高、較準），高阻 ≈2 kΩ/□，6 V 版本,res_typical,ppolyf_u_2k_6p0,有,M P B,1e-6,1e-6,,,,,,symbols/ppolyf_u_2k_6p0.sym
+ppolyf_u_3k,電阻,多晶矽電阻,,P+ 多晶矽電阻，無 salicide（_u，阻值較高、較準），高阻 ≈3 kΩ/□,res_typical,ppolyf_u_3k,有,M P B,1e-6,1e-6,,,,,,symbols/ppolyf_u_3k.sym
+rm1,電阻,金屬電阻,,Metal1 金屬線電阻（很小，用來量測/拆分網路）,res_typical,rm1,有,M P,0.6e-6,0.6e-6,,,,,,symbols/rm1.sym
+rm2,電阻,金屬電阻,,Metal2 金屬線電阻（很小，用來量測/拆分網路）,res_typical,rm2,有,M P,0.6e-6,0.6e-6,,,,,,symbols/rm2.sym
+rm3,電阻,金屬電阻,,Metal3 金屬線電阻（很小，用來量測/拆分網路）,res_typical,rm3,有,M P,0.6e-6,0.6e-6,,,,,,symbols/rm3.sym
+sc_diode,二極體,二極體,,蕭特基二極體,diode_typical,sc_diode,有,p m,,,,,,,,symbols/sc_diode.sym

@@ -1,0 +1,15 @@
+ff         -40C VT=0.475  LO=3.6010 GHz  IF= 101.0 MHz  CG=20.99 dB  I=3.59/11.03/3.63 mA
+typical    -40C VT=0.730  LO=3.6527 GHz  IF= 152.7 MHz  CG=28.95 dB  I=3.42/9.87/3.17 mA
+ss          27C VT=1.178  LO=3.6084 GHz  IF= 108.4 MHz  CG=9.79 dB  I=3.39/8.05/2.59 mA
+fs          27C VT=0.777  LO=3.6182 GHz  IF= 118.2 MHz  CG=28.52 dB  I=3.63/9.72/3.08 mA
+ff          85C VT=0.571  LO=3.5607 GHz  IF=  60.7 MHz  CG=17.82 dB  I=3.73/9.95/3.43 mA
+typical     27C VT=0.804  LO=3.6495 GHz  IF= 149.5 MHz  CG=26.97 dB  I=3.51/9.24/3.03 mA
+ss          85C VT=1.231  LO=3.5971 GHz  IF=  97.1 MHz  CG=-8.29 dB  I=3.44/7.59/2.38 mA
+ss         -40C VT=1.105  LO=3.6339 GHz  IF= 133.9 MHz  CG=26.23 dB  I=3.30/8.70/2.77 mA
+typical     85C VT=0.844  LO=3.6381 GHz  IF= 138.1 MHz  CG=22.94 dB  I=3.57/8.75/2.93 mA
+ff          27C VT=0.539  LO=3.5863 GHz  IF=  86.3 MHz  CG=19.17 dB  I=3.68/10.43/3.50 mA
+sf          27C VT=0.849  LO=3.6801 GHz  IF= 180.1 MHz  CG=24.35 dB  I=3.42/8.59/2.96 mA
+sf          85C VT=0.891  LO=3.6729 GHz  IF= 172.9 MHz  CG=19.85 dB  I=3.48/8.09/2.84 mA
+fs          85C VT=0.815  LO=3.6029 GHz  IF= 102.9 MHz  CG=24.46 dB  I=3.68/9.30/2.98 mA
+sf         -40C VT=0.758  LO=3.6766 GHz  IF= 176.6 MHz  CG=27.42 dB  I=3.33/9.31/3.11 mA
+fs         -40C VT=0.717  LO=3.6292 GHz  IF= 129.2 MHz  CG=31.98 dB  I=3.54/10.21/3.21 mA

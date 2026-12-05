@@ -1,0 +1,1 @@
+process corners, ESD, LVS, linearity, GF180MCU, open source EDA, Claude Code, analog IC, tutorial

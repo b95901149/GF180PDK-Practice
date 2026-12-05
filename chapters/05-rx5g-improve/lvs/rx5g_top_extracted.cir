@@ -1,0 +1,87 @@
+* Extracted by KLayout with GF180MCU LVS runset on : 05/12/2026 03:37
+
+.SUBCKT rx5g_top gnd ibias vdd33 ifp ifn vbt vb vcmrf pg vcmlo rfn tail tailb
++ lnaout mx_n1 loni lopi mx_n2 lo1 n1 vdd18 rfin bs gp vtune gn vtail dn dp
++ vddv d1
+D$1 gnd rfin diode_nd2ps_03v3 A=100P P=202U
+R$2 vb n1 gnd 9830 ppolyf_u_1k L=9.83U W=1U
+R$3 dp vddv gnd 44.8631673396 ppolyf_u_1k L=2U W=44.58U
+R$4 dn vddv gnd 44.8631673396 ppolyf_u_1k L=2U W=44.58U
+R$5 vcmrf lnaout gnd 9830 ppolyf_u_1k L=9.83U W=1U
+R$6 gnd vcmrf gnd 44630 ppolyf_u_1k L=44.63U W=1U
+R$7 tail tailb gnd 179.533213645 ppolyf_u_1k L=2U W=11.14U
+R$8 vcmrf rfn gnd 9830 ppolyf_u_1k L=9.83U W=1U
+R$9 lo1 lo1 gnd 89.7263346792 ppolyf_u_1k L=2U W=22.29U
+R$10 ifp vdd33 gnd 896.860986547 ppolyf_u_1k L=2U W=2.23U
+R$11 vcmrf vcmlo gnd 19430 ppolyf_u_1k L=19.43U W=1U
+R$12 vdd33 vcmlo gnd 27830 ppolyf_u_1k L=27.83U W=1U
+R$13 vcmlo loni gnd 9830 ppolyf_u_1k L=9.83U W=1U
+R$14 ibias vb gnd 1801.8018018 ppolyf_u_1k L=2U W=1.11U
+R$15 vcmrf gp gnd 9830 ppolyf_u_1k L=9.83U W=1U
+R$16 vcmlo lopi gnd 9830 ppolyf_u_1k L=9.83U W=1U
+R$17 vcmrf gn gnd 9830 ppolyf_u_1k L=9.83U W=1U
+R$18 ifn vdd33 gnd 896.860986547 ppolyf_u_1k L=2U W=2.23U
+C$19 gnd vdd18 8.6371828e-11 cap_mim_2f0_m2m3_noshield A=43185.914P P=1865.52U
+C$22 gnd vddv 7.9202e-11 cap_mim_2f0_m2m3_noshield A=39601P P=1592U
+C$23 gnd ifn 4.999122e-13 cap_mim_2f0_m2m3_noshield A=249.9561P P=63.24U
+C$24 gnd vcmlo 1.98005e-11 cap_mim_2f0_m2m3_noshield A=9900.25P P=398U
+C$25 gnd lo1 3.9606448e-12 cap_mim_2f0_m2m3_noshield A=1980.3224P P=394U
+C$26 lopi vddv 9.999392e-13 cap_mim_2f0_m2m3_noshield A=499.9696P P=89.44U
+C$28 gnd vcmrf 1.98005e-11 cap_mim_2f0_m2m3_noshield A=9900.25P P=398U
+C$29 gnd vdd33 7.9202e-11 cap_mim_2f0_m2m3_noshield A=39601P P=1592U
+C$30 n1 rfin 3.0000258e-12 cap_mim_2f0_m2m3_noshield A=1500.0129P P=154.92U
+C$31 gnd ifp 4.999122e-13 cap_mim_2f0_m2m3_noshield A=249.9561P P=63.24U
+C$32 gnd rfn 3.9997568e-12 cap_mim_2f0_m2m3_noshield A=1999.8784P P=178.88U
+C$33 gnd vbt 1.98005e-11 cap_mim_2f0_m2m3_noshield A=9900.25P P=398U
+C$34 gn vddv 4.999122e-13 cap_mim_2f0_m2m3_noshield A=249.9561P P=63.24U
+C$36 gp vddv 4.999122e-13 cap_mim_2f0_m2m3_noshield A=249.9561P P=63.24U
+C$38 lo1 dp 1.9996488e-12 cap_mim_2f0_m2m3_noshield A=999.8244P P=126.48U
+C$39 gnd n1 2.700488e-13 cap_mim_2f0_m2m3_noshield A=135.0244P P=46.48U
+C$43 vddv vddv 3.6992e-13 cap_mim_2f0_m2m3_noshield A=184.96P P=54.4U
+C$50 loni vddv 9.999392e-13 cap_mim_2f0_m2m3_noshield A=499.9696P P=89.44U
+C$51 gnd vb 1.98005e-11 cap_mim_2f0_m2m3_noshield A=9900.25P P=398U
+C$52 lnaout vdd18 7.001282e-13 cap_mim_2f0_m2m3_noshield A=350.0641P P=74.84U
+M$54 gnd gnd gnd gnd nfet_03v3 L=1U W=148U AS=85.84P AD=85.84P PS=314.56U
++ PD=314.56U
+M$55 vbt vbt gnd gnd nfet_03v3 L=1U W=4U AS=2.4P AD=2.4P PS=9.2U PD=9.2U
+M$57 vdd33 vdd33 vdd33 vdd33 pfet_03v3 L=1U W=40U AS=23.2P AD=23.2P PS=84.64U
++ PD=84.64U
+M$58 vbt pg vdd33 vdd33 pfet_03v3 L=1U W=10U AS=6P AD=6P PS=21.2U PD=21.2U
+M$61 pg pg vdd33 vdd33 pfet_03v3 L=1U W=10U AS=6P AD=6P PS=21.2U PD=21.2U
+M$63 gnd gnd gnd gnd nfet_03v3 L=0.28U W=240U AS=175.2P AD=175.2P PS=523.8U
++ PD=523.8U
+M$64 pg ibias gnd gnd nfet_03v3 L=0.28U W=5U AS=3.75P AD=3.75P PS=11.5U PD=11.5U
+M$67 ibias ibias gnd gnd nfet_03v3 L=0.28U W=5U AS=3.75P AD=3.75P PS=11.5U
++ PD=11.5U
+M$69 tail vbt gnd gnd nfet_03v3 L=1U W=40U AS=14.4P AD=14.4P PS=52.88U PD=52.88U
+M$75 tailb vbt gnd gnd nfet_03v3 L=1U W=40U AS=14.4P AD=14.4P PS=52.88U
++ PD=52.88U
+M$82 ifp lopi mx_n1 gnd nfet_03v3 L=0.28U W=20U AS=10.2P AD=10.2P PS=29.08U
++ PD=29.08U
+M$88 ifp loni mx_n2 gnd nfet_03v3 L=0.28U W=20U AS=10.2P AD=10.2P PS=29.08U
++ PD=29.08U
+M$94 ifn lopi mx_n2 gnd nfet_03v3 L=0.28U W=20U AS=10.2P AD=10.2P PS=29.08U
++ PD=29.08U
+M$100 ifn loni mx_n1 gnd nfet_03v3 L=0.28U W=20U AS=10.2P AD=10.2P PS=29.08U
++ PD=29.08U
+M$106 mx_n1 lnaout tail gnd nfet_03v3 L=0.28U W=80U AS=37.6P AD=37.6P PS=97.52U
++ PD=97.52U
+M$116 mx_n2 rfn tailb gnd nfet_03v3 L=0.28U W=80U AS=37.6P AD=37.6P PS=97.52U
++ PD=97.52U
+M$125 vtail vbt gnd gnd nfet_03v3 L=1U W=180U AS=60P AD=60P PS=222U PD=222U
+M$150 vddv vddv vtail gnd nfet_03v3 L=0.28U W=120U AS=58P AD=58P PS=151.6U
++ PD=151.6U
+M$165 d1 n1 gnd gnd nfet_03v3 L=0.28U W=200U AS=92.4P AD=92.4P PS=238.48U
++ PD=238.48U
+M$189 vdd18 vdd18 d1 gnd nfet_03v3 L=0.28U W=100U AS=46.2P AD=46.2P PS=119.24U
++ PD=119.24U
+M$202 dn gn bs gnd nfet_03v3 L=0.28U W=60U AS=29P AD=29P PS=75.8U PD=75.8U
+M$210 dp gp bs gnd nfet_03v3 L=0.28U W=60U AS=29P AD=29P PS=75.8U PD=75.8U
+D$217 rfin vdd18 diode_pd2nw_03v3 A=100P P=202U
+M$220 bs vbt gnd gnd nfet_03v3 L=1U W=160U AS=51.2P AD=51.2P PS=190.24U
++ PD=190.24U
+M$238 gnd gnd gnd gnd nfet_03v3 L=0.5U W=120U AS=69.6P AD=69.6P PS=267.84U
++ PD=267.84U
+M$239 vtune vddv vtune gnd nfet_03v3 L=0.5U W=480U AS=153.6P AD=153.6P
++ PS=601.44U PD=601.44U
+.ENDS rx5g_top

@@ -1,0 +1,99 @@
+"""Generate site-data.js, docs/USAGE.md and youtube/upload/*/ text files from one source of truth.
+Run:  python3 tools/build_site_data.py        (edit YT_IDS after uploading videos, then re-run)"""
+import json, os, pathlib
+R = pathlib.Path(__file__).resolve().parents[1]
+USER, REPO = "b95901149", "GF180PDK-Practice"
+REPO_URL = f"https://github.com/{USER}/{REPO}"
+PAGES = f"https://{USER}.github.io/{REPO}/"
+# ---- fill these after each upload: the 11-character ID in https://youtu.be/<ID> ----
+YT_IDS = {"00": "Z3XDuYYxHmo", "01": "1cRDTIwkcOw", "02": "N-MNAevWBaY", "03": "4gvlmiyZvYQ", "04": "UiMsoICPFAQ", "05": "5IbNAnoHK3Y"}
+
+CH = [
+ dict(n="00", dir="00-ngspice-ads-report", guide="GUIDE_ngspice_LNA", video="ngspice_LNA_tutorial",
+  title="ch0：起點報告——ngspice 模擬與 ADS 一致性比對",
+  short="以開源 ngspice + GF180 PDK 模擬 RX-5G LNA，並和商用 ADS 比對，說明開源工具的結果可不可信。",
+  tags=["ngspice","ADS","LNA","GF180MCU"]),
+ dict(n="01", dir="01-pdk-xschem", guide="GUIDE_PDK_Xschem_WSL", video="PDK_Xschem_tutorial",
+  title="ch1：GF180 PDK 元件導覽與 Xschem 繪圖",
+  short="60 個 PDK 元件的目錄、快速查電晶體參數、用 Xschem 畫電路圖並跑 ngspice。",
+  tags=["Xschem","PDK","GF180MCU","ngspice"]),
+ dict(n="02", dir="02-layout-drc-lvs", guide="GUIDE_Layout_DRC_WSL", video="Layout_DRC_tutorial",
+  title="ch2：從電路圖到送廠 GDS——佈局、DRC 與 LVS",
+  short="KLayout 佈局一級共源極放大器，加 GSG pad、seal ring、金屬填充，DRC 與 LVS 全過。",
+  tags=["KLayout","DRC","LVS","GDS"]),
+ dict(n="03", dir="03-lna-design", guide="GUIDE_LNA_Design", video="LNA_Design_tutorial",
+  title="ch3：RX-5G LNA 設計實戰——從學理、PDK 到最佳化",
+  short="手算起點、偏壓、輸入匹配、雜訊預算、疊接與穩定度、螺旋電感與數值最佳化。",
+  tags=["LNA","RF design","spiral inductor","optimization"]),
+ dict(n="04", dir="04-rx5g-system", guide="GUIDE_RX5G_System", video="RX5G_System_tutorial",
+  title="ch4：RX-5G 接收前端系統專案 step by step",
+  short="n78 接收前端：LNA、混頻器、VCO、LO 緩衝器、濾波器，從規格到全晶片 GDS 的 12 個步驟。",
+  tags=["receiver","mixer","VCO","system design"]),
+ dict(n="05", dir="05-rx5g-improve", guide="GUIDE_RX5G_Improve", video="RX5G_Improve_tutorial",
+  title="ch5：RX-5G 改善計畫——從七個問題到 v2 晶片",
+  short="製程角、頻寬、完整 LVS、ESD、I/Q 鏡像抑制、線性度與電感 Q 最佳化，整合成 v2 全晶片。",
+  tags=["process corners","ESD","LVS","linearity"]),
+]
+u = json.load(open(R/"docs"/"data_usage.json"))
+rows = u["rows"]
+opus = {r["chapter"]: r for r in rows if "opus" in r["model"]}
+sonnet = [r for r in rows if "sonnet" in r["model"]]
+def f(x): return f"{x:,}"
+for c in CH:
+    c["usage"] = opus.get(int(c["n"]))
+# Future chapters: add a dict to CH above (and copy its folder into chapters/) -- the page picks it up automatically.
+PLANNED = [dict(n="06", title="ch6：（規劃中）"), dict(n="07", title="ch7：（規劃中）")]
+site = dict(repo=REPO_URL, pages=PAGES, planned=PLANNED, chapters=[
+  dict(c, yt=YT_IDS[c["n"]], html=f"chapters/{c['dir']}/{c['guide']}.html", pdf=f"chapters/{c['dir']}/{c['guide']}.pdf",
+       md=f"chapters/{c['dir']}/{c['guide']}.md", video_file=f"youtube/videos/ch{c['n']}_{c['video']}.mp4", folder=f"{REPO_URL}/tree/main/chapters/{c['dir']}") for c in CH],
+  usage=dict(total_opus={k: sum(r[k] for r in opus.values()) for k in ("calls","in","out","cache_write","cache_read")},
+             publishing=[r for r in sonnet]))
+(R/"site-data.js").write_text("window.SITE = " + json.dumps(site, ensure_ascii=False, indent=1) + ";\n", encoding="utf-8")
+
+# ---- USAGE.md
+L = ["# Claude 資源耗用紀錄", "",
+"資料來源：本機 Claude Code 的對話紀錄（`~/.claude/projects/.../*.jsonl`）中每則回覆的 `usage` 欄位，由 [`tools/claude_usage.py`](../tools/claude_usage.py) 統計（只讀數字，不讀對話內容）。原始統計：[`data_usage.json`](data_usage.json)。", "",
+"## ch1–ch5 教材（Claude Opus 5.5，Medium 推理強度）", "",
+"一個連續對話，2026-12-04 20:14 至 2026-12-05 10:57（UTC+8）。依各章教材的完成時間切成五段。", "",
+"| 章 | 模型呼叫次數 | 輸出 tokens | 新寫入快取 tokens | 讀取快取 tokens | 新輸入 tokens |", "|---|--:|--:|--:|--:|--:|"]
+for c in CH[1:]:
+    r = c["usage"]; L.append(f"| {c['n']} | {f(r['calls'])} | {f(r['out'])} | {f(r['cache_write'])} | {f(r['cache_read'])} | {f(r['in'])} |")
+t = site["usage"]["total_opus"]
+L.append(f"| **合計** | **{f(t['calls'])}** | **{f(t['out'])}** | **{f(t['cache_write'])}** | **{f(t['cache_read'])}** | **{f(t['in'])}** |")
+L += ["", "## 其他階段", "", "| 階段 | 狀態 |", "|---|---|",
+"| ch0（ngspice 教學 + ADS 一致性比對）與更早的 RX-5G 專案（設計、佈局、報告） | **無法統計**：這些是在另一台電腦、更早的對話完成的，這台機器沒有那份對話紀錄。要補的話，在原機器執行 `tools/claude_usage.py` 後把結果貼進此表。 |"]
+for r in sonnet:
+    L.append(f"| 本 repo 的整理與發佈（Claude Sonnet 5.5，截至統計時） | {f(r['calls'])} 次呼叫、輸出 {f(r['out'])}、寫入快取 {f(r['cache_write'])}、讀取快取 {f(r['cache_read'])} tokens |")
+L += ["", "## 怎麼看這張表", "",
+"- **輸出 tokens**：模型實際「寫出」的文字、程式碼與工具指令，最能代表工作量。",
+f"- **讀取快取 tokens**：每次呼叫都會重讀整段對話前文（快取命中時成本遠低於新輸入），所以數字很大（約 {t['cache_read']/1e6:,.0f} M），代表對話長，不代表重複產出。",
+"- 這裡**不換算金額**：訂閱方案（Max）是以用量額度計算，不是按 token 計價；若你用 API，請依當時官方價目自行乘上各類 tokens。",
+"- 計畫額度占比：統計當下，該週「所有模型」額度已用 69%（含這個專案以外的使用），無法單獨拆出本專案。",
+"- 次數與 tokens 以「每個 message id 算一次」去重；若 Claude Code 版本不同，欄位可能略有差異。", ""]
+(R/"docs"/"USAGE.md").write_text("\n".join(L), encoding="utf-8")
+
+# ---- YouTube upload kit
+common = f"""\n\n📚 完整圖文教材（Markdown/PDF/HTML）與原始碼：{REPO_URL}\n🌐 課程網頁：{PAGES}\n\n⚠️ 關於這支影片：本系列由作者在 Claude Code（Claude Opus 5.5，Medium 推理強度）協助下完成；作者本身沒有太多電路與佈局設計經驗，角色是審核 AI 產出的內容。目標是熟悉整套開源工具鏈（GF180MCU PDK、Xschem、ngspice、KLayout、Magic/Netgen），不是做出高性能的晶片，數據請當作學習範例。\n🔊 旁白為 AI 合成語音（Microsoft Edge neural TTS，zh-TW），字幕為內嵌字幕，另附 .srt。\n\n#GF180MCU #開源EDA #Xschem #ngspice #KLayout #RFIC #AI輔助設計"""
+for c in CH:
+    d = R/"youtube"/"upload"/f"ch{c['n']}"; d.mkdir(parents=True, exist_ok=True)
+    title = f"[GF180PDK 實作練習] {c['title']}"
+    (d/"title.txt").write_text(title[:100], encoding="utf-8")
+    (d/"description.txt").write_text(f"{c['short']}\n\n教材本文：{REPO_URL}/tree/main/chapters/{c['dir']}{common}", encoding="utf-8")
+    (d/"tags.txt").write_text(", ".join(c["tags"] + ["GF180MCU","open source EDA","Claude Code","analog IC","tutorial"]), encoding="utf-8")
+print("ok")
+
+# embed the generated YouTube texts so youtube/uploader.html works from file:// too
+for sc in site["chapters"]:
+    d = R/"youtube"/"upload"/f"ch{sc['n']}"
+    sc["yt_title"] = (d/"title.txt").read_text(encoding="utf-8")
+    sc["yt_desc"] = (d/"description.txt").read_text(encoding="utf-8")
+    sc["yt_tags"] = (d/"tags.txt").read_text(encoding="utf-8")
+(R/"site-data.js").write_text("window.SITE = " + json.dumps(site, ensure_ascii=False, indent=1) + ";\n", encoding="utf-8")
+
+# upload mapping table (CSV for Excel + embedded in uploader.html)
+import csv
+with open(R/"youtube"/"upload_table.csv","w",encoding="utf-8-sig",newline="") as fh:
+    w=csv.writer(fh); w.writerow(["章","影片檔(youtube/videos/)","大小MB","YouTube標題","字幕檔","縮圖","YouTube影片ID(上傳後填)"])
+    for sc in site["chapters"]:
+        vf=R/sc["video_file"]; mb=round(vf.stat().st_size/1e6,1) if vf.exists() else ""
+        w.writerow([sc["n"],vf.name,mb,sc["yt_title"],f"youtube/upload/ch{sc['n']}/subtitles.srt",f"youtube/upload/ch{sc['n']}/thumbnail.png",sc["yt"]])

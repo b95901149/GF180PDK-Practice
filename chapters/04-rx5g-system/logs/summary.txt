@@ -1,0 +1,21 @@
+01_lna_pre     rc=0     1s  python3 tb_lna.py
+02_lna_post    rc=0     1s  python3 tb_lna.py post
+03_lna_corner  rc=0     5s  python3 corners_lna.py
+04_mixer       rc=0    13s  python3 tb_mixer.py
+05_vco         rc=0    11s  python3 tb_vco.py
+06_vco_tune    rc=0   148s  python3 sweep_vco.py
+07_blocks      rc=0    37s  python3 block_data.py
+08_sys_pre     rc=0    31s  python3 system.py pads
+08b_sys_pre    rc=0    31s  python3 system.py pads cd=0.29 vt=0.68
+09_sys_post    rc=0    34s  python3 system.py post vt=0.72
+10_pn_vco      rc=0     9s  python3 pn_vco.py
+11_p1db        rc=0   251s  python3 sys_meas.py
+12_iip3        rc=0    71s  python3 sys_meas.py 4 iip3
+13_nf_cal      rc=0     4s  python3 nf_sys.py cal
+14_nf_lna      rc=0    58s  python3 nf_sys.py lna
+15_nf_sys      rc=0   563s  python3 nf_sys.py sys 1.2e-6
+16_nf_band     rc=0     1s  python3 nf_band.py
+17_p1db_v11    rc=0   245s  python3 sys_meas_v11.py
+18_iip3_v11    rc=0    71s  python3 sys_meas_v11.py 4 iip3
+17_p1db_v11    rc=0   249s  python3 sys_meas_v11.py
+18_iip3_v11    rc=0    71s  python3 sys_meas_v11.py 4 iip3

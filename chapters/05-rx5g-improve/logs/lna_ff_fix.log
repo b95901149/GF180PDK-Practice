@@ -1,0 +1,18 @@
+C_EX=0.13 pF  worst S11 in 3.3-3.8 GHz =   -8.2 dB   typical: NF 2.57 dB, S21 5.59 dB, band 3.30-4.20 GHz   worst NF in band 2.98 dB
+     typical:3.30-4.20  ff:3.44-4.20  ss:3.19-4.20  fs:3.34-4.20  sf:3.26-4.20  typical85C:3.31-4.20
+C_EX=0.16 pF  worst S11 in 3.3-3.8 GHz =   -9.3 dB   typical: NF 2.61 dB, S21 5.38 dB, band 3.22-4.20 GHz   worst NF in band 3.10 dB
+     typical:3.22-4.20  ff:3.35-4.20  ss:3.11-4.13  fs:3.25-4.20  sf:3.19-4.20  typical85C:3.23-4.20
+C_EX=0.19 pF  worst S11 in 3.3-3.8 GHz =  -10.5 dB   typical: NF 2.65 dB, S21 5.15 dB, band 3.14-4.19 GHz   worst NF in band 3.25 dB
+     typical:3.14-4.19  ff:3.28-4.20  ss:3.04-4.02  fs:3.17-4.20  sf:3.12-4.14  typical85C:3.16-4.17
+C_EX=0.20 pF  worst S11 in 3.3-3.8 GHz =  -10.9 dB   typical: NF 2.67 dB, S21 5.07 dB, band 3.12-4.16 GHz   worst NF in band 3.30 dB
+     typical:3.12-4.16  ff:3.25-4.20  ss:3.02-3.99  fs:3.15-4.20  sf:3.10-4.11  typical85C:3.13-4.13
+C_EX=0.21 pF  worst S11 in 3.3-3.8 GHz =  -11.3 dB   typical: NF 2.69 dB, S21 4.98 dB, band 3.10-4.12 GHz   worst NF in band 3.35 dB
+     typical:3.10-4.12  ff:3.23-4.20  ss:3.00-3.95  fs:3.13-4.18  sf:3.08-4.07  typical85C:3.11-4.10
+C_EX=0.22 pF  worst S11 in 3.3-3.8 GHz =  -11.8 dB   typical: NF 2.71 dB, S21 4.90 dB, band 3.08-4.09 GHz   worst NF in band 3.41 dB
+     typical:3.08-4.09  ff:3.21-4.20  ss:3.00-3.92  fs:3.11-4.15  sf:3.06-4.04  typical85C:3.09-4.07
+C_EX=0.25 pF  worst S11 in 3.3-3.8 GHz =  -10.4 dB   typical: NF 2.79 dB, S21 4.64 dB, band 3.02-4.00 GHz   worst NF in band 3.59 dB
+     typical:3.02-4.00  ff:3.14-4.20  ss:3.00-3.83  fs:3.04-4.05  sf:3.00-3.95  typical85C:3.03-3.97
+C_EX=0.28 pF  worst S11 in 3.3-3.8 GHz =   -9.3 dB   typical: NF 2.88 dB, S21 4.37 dB, band 3.00-3.92 GHz   worst NF in band 3.78 dB
+     typical:3.00-3.92  ff:3.08-4.11  ss:3.00-3.74  fs:3.00-3.97  sf:3.00-3.87  typical85C:3.00-3.89
+C_EX=0.31 pF  worst S11 in 3.3-3.8 GHz =   -8.4 dB   typical: NF 2.98 dB, S21 4.10 dB, band 3.00-3.83 GHz   worst NF in band 3.98 dB
+     typical:3.00-3.83  ff:3.03-4.03  ss:3.00-3.65  fs:3.00-3.88  sf:3.00-3.79  typical85C:3.00-3.80

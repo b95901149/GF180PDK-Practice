@@ -1,0 +1,5 @@
+video/_work/
+__pycache__/
+logs/make_video.log
+lvs/*.lvsdb
+lvs/report[0-9].txt

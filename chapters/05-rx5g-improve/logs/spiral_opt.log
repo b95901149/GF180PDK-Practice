@@ -1,0 +1,6 @@
+LG: L= 4.13 nH  old n=3.5 w=10 s=2 dout= 223.5 Q=7.76   new n=4.5 w=12 s=2 dout= 209.0 Q=8.36 (L  4.13 nH, SRF  7.5 GHz, extra Cp  24.9 fF)
+LS: L= 0.56 nH  old n=1.5 w=10 s=2 dout= 132.5 Q=4.71   new n=2.5 w=14 s=2 dout= 111.5 Q=6.22 (L  0.56 nH, SRF 33.4 GHz, extra Cp  17.1 fF)
+LD: L= 3.63 nH  old n=3.5 w=10 s=2 dout= 207.0 Q=7.81   new n=3.5 w=14 s=2 dout= 236.5 Q=8.97 (L  3.62 nH, SRF  7.6 GHz, extra Cp  43.6 fF)
+LT: L= 1.22 nH  old n=2.5 w=10 s=2 dout= 140.0 Q=6.44   new n=2.5 w=14 s=2 dout= 161.0 Q=8.09 (L  1.22 nH, SRF 18.4 GHz, extra Cp  22.8 fF)
+LF: L= 2.54 nH  old n=3.5 w=10 s=2 dout= 170.0 Q=7.71   new n=3.5 w=12 s=2 dout= 184.0 Q=8.54 (L  2.54 nH, SRF 11.3 GHz, extra Cp  17.4 fF)
+LW: L= 2.82 nH  old n=3.5 w=10 s=2 dout= 180.0 Q=7.83   new n=3.5 w=12 s=2 dout= 194.0 Q=8.63 (L  2.82 nH, SRF 10.4 GHz, extra Cp  18.3 fF)

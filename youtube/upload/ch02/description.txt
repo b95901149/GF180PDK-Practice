@@ -1,0 +1,11 @@
+KLayout 佈局一級共源極放大器，加 GSG pad、seal ring、金屬填充，DRC 與 LVS 全過。
+
+教材本文：https://github.com/b95901149/GF180PDK-Practice/tree/main/chapters/02-layout-drc-lvs
+
+📚 完整圖文教材（Markdown/PDF/HTML）與原始碼：https://github.com/b95901149/GF180PDK-Practice
+🌐 課程網頁：https://b95901149.github.io/GF180PDK-Practice/
+
+⚠️ 關於這支影片：本系列由作者在 Claude Code（Claude Opus 5.5，Medium 推理強度）協助下完成；作者本身沒有太多電路與佈局設計經驗，角色是審核 AI 產出的內容。目標是熟悉整套開源工具鏈（GF180MCU PDK、Xschem、ngspice、KLayout、Magic/Netgen），不是做出高性能的晶片，數據請當作學習範例。
+🔊 旁白為 AI 合成語音（Microsoft Edge neural TTS，zh-TW），字幕為內嵌字幕，另附 .srt。
+
+#GF180MCU #開源EDA #Xschem #ngspice #KLayout #RFIC #AI輔助設計

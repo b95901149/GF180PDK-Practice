@@ -1,0 +1,6 @@
+video/_work/
+tools/_chrome_profile/
+__pycache__/
+# raw ngspice waveform of the ngspice-41 cross-check (15 MB); regenerate with logs/wincheck/sys_post_win.cir
+logs/wincheck/*.txt
+logs/make_video.log

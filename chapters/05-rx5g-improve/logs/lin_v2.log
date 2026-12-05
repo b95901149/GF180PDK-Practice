@@ -1,0 +1,3 @@
+v2         rdeg=    0 rsh=    0 typical 27C  CG= 22.76 dB  IM3 slope=3.01 (fund 1.00)  IIP3= -9.07 dBm
+v2ss85     rdeg=    0 rsh=    0 ss 85C  CG= 19.71 dB  IM3 slope=3.01 (fund 0.99)  IIP3= -8.61 dBm
+v2ff-40    rdeg=    0 rsh=    0 ff -40C  CG= 25.67 dB  IM3 slope=3.01 (fund 0.99)  IIP3=-10.53 dBm

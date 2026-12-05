@@ -1,0 +1,5 @@
+LO phase error   0 deg, amplitude error   0 %:  IRR (I+jQ) = 109.0 dB   theory   inf dB   single mixer (I only)  1.3 dB
+LO phase error   1 deg, amplitude error   0 %:  IRR (I+jQ) =  42.8 dB   theory  41.2 dB   single mixer (I only)  1.3 dB
+LO phase error   3 deg, amplitude error   0 %:  IRR (I+jQ) =  33.2 dB   theory  31.6 dB   single mixer (I only)  1.3 dB
+LO phase error   0 deg, amplitude error   5 %:  IRR (I+jQ) =  42.5 dB   theory  32.0 dB   single mixer (I only)  1.3 dB
+LO phase error   3 deg, amplitude error   5 %:  IRR (I+jQ) =  31.1 dB   theory  28.8 dB   single mixer (I only)  1.3 dB

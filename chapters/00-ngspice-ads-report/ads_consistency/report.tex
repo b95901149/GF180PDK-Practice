@@ -1,0 +1,284 @@
+\documentclass[11pt]{article}
+\usepackage{fontspec}
+\usepackage{xeCJK}
+\setmainfont{Calibri}
+\setCJKmainfont{Microsoft JhengHei}
+\setmonofont{Consolas}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{array}
+\usepackage{pdflscape}
+\newcommand{\twofig}[4]{\par\medskip\noindent\begin{minipage}[t]{0.49\textwidth}\centering\includegraphics[width=\linewidth]{#1}\\[1pt]{\small #2}\end{minipage}\hfill\begin{minipage}[t]{0.49\textwidth}\centering\includegraphics[width=\linewidth]{#3}\\[1pt]{\small #4}\end{minipage}\par\medskip}
+\geometry{a4paper, margin=15mm}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+\newcommand{\ok}{\textcolor{green!50!black}{\textbf{PASS}}}
+\newcommand{\fail}{\textcolor{red!70!black}{\textbf{FAIL}}}
+\newcommand{\todo}{\textcolor{orange!80!black}{\textbf{未完成}}}
+\begin{document}
+
+\begin{center}
+{\LARGE RX-5G LNA：ngspice 與 ADS 一致性測試報告}\\[4pt]
+{\large GF180MCU typical · 27\,°C · 佈局前 · 2.5--4.5\,GHz}\\[2pt]
+{\small 2026-12-04　·　腳本與資料：\texttt{projects/rx5g\_student/export/ads\_lna/consistency/}}
+\end{center}
+
+\section*{摘要}
+舊報告中 ADS 與 ngspice 在 3.5\,GHz 的 S21 差 $-2.69$\,dB、S11 差 $+2.02$\,dB。本次依測試計畫由工作點、元件、拓樸逐層檢查，找到三個錯誤：
+\begin{enumerate}
+\item \textbf{電晶體 S3P 的萃取偏壓錯誤}：ngspice 的 port 電源內含 50\,$\Omega$，DC 電流也流過它，M1 偏在 1.63\,mA（應為 3.56\,mA），gm 少 32\,\%。這是 S21 差距的主因。
+\item \textbf{CEX、RBG 接錯節點}：舊 schematic 的長繞線讓它們接到 Rm1g 的 FET 側。
+\item \textbf{PDK 被動元件值}：MIM 的周長電容、ppolyf 的端點電阻與氧化層電容沒有帶進 ADS。
+\end{enumerate}
+三項修正後，ngspice、Python 節點解算器、ADS（文字網表）、ADS（新 schematic）四者在全頻段一致：\textbf{S11 最大差 0.022\,dB／0.19°，S21 0.006\,dB／0.07°}，全部在 0.05\,dB 允收內。ADS schematic 已用 net label 方式重畫，並以自動 LVS 比對確認與 ngspice 網表逐顆相同。
+
+\textbf{BSIM4 版本（第 7 節，新增）}：把 ngspice 使用的同一份 GF180 \texttt{nfet\_03v3} BSIM4 卡（16 個 bin）轉成 ADS \texttt{BinModel}，ADS 端不再用 S3P，而是直接跑電晶體模型。結果比 S3P 流程再好兩個數量級：\textbf{S11 最大差 0.00014\,dB、S21 0.00001\,dB}，工作點 Id/gm 差 $<$0.001\,\%。ADS schematic 也有 BSIM4 版本（電晶體符號），由 ADS 自己產生的網表模擬結果完全相同。
+
+\textbf{雜訊指數（第 8 節，更正）}：之前讀錯欄位。ADS 的 \texttt{nf[1]}（約 41\,dB）是反方向，LNA 的 NF 是 \texttt{nf[2]}。ADS BSIM4 的 NF 在 3.5\,GHz 為 \textbf{2.39\,dB}。ngspice 用 \texttt{.noise} 獨立計算為 \textbf{2.35\,dB}，全頻段差 $\le$0.063\,dB，\ok。舊報告當作基準的 ngspice \texttt{.sp} NF（4.32\,dB）是 ngspice-41 \texttt{.sp} 雜訊計算本身的問題，不是電路的 NF。
+
+\section*{1　測試計畫}
+原則：先確認工作點，再確認每顆元件，再確認網表拓樸，最後才比整體曲線；不在曲線上調參數湊數字。\texttt{lna\_pre.sp} 被攤平成一份元件清單（\texttt{lna\_model.py}），ADS 網表、ADS schematic、Python 節點解算器（MNA）都由這份清單產生。MNA 作為第三個參考：ADS 與 MNA 一致而與 ngspice 不一致，問題在元件等效；ADS 與 MNA 不一致，問題在 ADS 端。
+
+\begin{center}
+\small
+\begin{tabular}{l p{34mm} p{60mm} l}
+\toprule
+編號 & 項目 & 方法／判定 & 結果 \\
+\midrule
+T0 & 環境基準 & ngspice-41 重跑 \texttt{lna\_pre.sp}，對照 reference & \ok \\
+T1 & 工作點 & \texttt{op}，記錄 M1/M2 偏壓、Id、gm & Id = 3.563\,mA \\
+T2 & 被動元件等效 & 每顆 MIM／ppolyf 單獨 2-port，3.5\,GHz 等效值 & 舊值偏低 2--5\,\% \\
+T3 & S3P 萃取 & 理想 bias tee；萃取時 \texttt{op} 須等於 T1 & \ok（舊版 \fail） \\
+T4 & 網表 LVS & ADS 產生的 netlist 逐顆比對元件名／節點／數值 & \ok（舊版 \fail） \\
+T5 & 整體 S 參數 & 全頻段 $|\Delta|\le$0.05\,dB、$\le$0.5° & \ok \\
+T5-b & 殘差定位 & ngspice 逐步換成理想元件 & RBG 氧化層電容 \\
+T6 & 差距歸因 & 舊設定起逐項修正（ablation） & 見第 3 節 \\
+T7 & Schematic 重畫 & net label＋局部短線，自動衝突檢查 & \ok \\
+T8 & NF（ADS） & 讀 \texttt{nf[2]}（輸出埠）；S3P 無電晶體雜訊，需 BSIM4 & 2.39\,dB \\
+T9 & NF（ngspice） & \texttt{.noise} 交叉驗證 \texttt{.sp} 的 4.32\,dB & \texttt{.noise} 2.35\,dB \\
+T10 & 單顆 BSIM4 & ADS BSIM4 vs ngspice：Id、gm、bias-tee 3-port S & \ok \\
+T11 & LNA BSIM4 & 文字網表＋ADS schematic 網表，全頻段 S 參數 & \ok \\
+T12 & NF 比對 & ADS BSIM4 \texttt{nf[2]} vs ngspice \texttt{.noise}，$\le$0.1\,dB & \ok \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section*{2　根因}
+\subsection*{2.1　S3P 萃取偏壓（T1、T3）}
+舊萃取網表 \texttt{gf180/M1.cir} 用 \texttt{V2 d 0 DC 0.6667 AC 1 portnum 2 z0 50} 同時供偏壓與當 RF port。ngspice 的 port 內含 z0，汲極／源極的 DC 電流流過 50\,$\Omega$，實際偏壓被拉走。改為理想 bias tee（DC 經 1\,H，RF 經 1\,F）後，萃取工作點與 LNA 完全一致。
+\begin{center}
+\small
+\begin{tabular}{lrrrrr}
+\toprule
+ & $V_D$ (V) & $V_S$ (V) & $I_D$ (mA) & $g_m$ (mS) & $g_m$ 誤差 \\
+\midrule
+LNA 實際 M1（T1） & 0.6667 & 0.0092 & 3.563 & 21.51 & -- \\
+舊 S3P 萃取 M1 & 0.5854 & 0.0905 & 1.625 & 14.70 & $-32$\,\% \\
+新 S3P 萃取 M1 & 0.6667 & 0.0092 & 3.563 & 21.51 & 0 \\
+\midrule
+LNA 實際 M2 & 1.7691 & 0.6667 & 3.563 & 14.02 & -- \\
+舊 S3P 萃取 M2 & 1.6694 & 0.7664 & 1.993 & 11.35 & $-19$\,\% \\
+新 S3P 萃取 M2 & 1.7691 & 0.6667 & 3.563 & 14.02 & 0 \\
+\bottomrule
+\end{tabular}
+\end{center}
+舊報告把剩下的差距解釋為「Touchstone 是單一工作點小訊號、ngspice 是大訊號 BSIM」，這不成立：ngspice 的 \texttt{.sp} 本身也是在工作點線性化的小訊號分析，偏壓正確時兩者應一致，T5 證實了這一點。
+
+\subsection*{2.2　被動元件等效值（T2）}
+\begin{center}
+\small
+\begin{tabular}{llrrr}
+\toprule
+元件 & PDK 模型 & 舊 ADS 值 & ngspice 等效（3.5\,GHz） & 舊值偏差 \\
+\midrule
+CIN & cap\_mim\_2f0 38.73\,µm² & 3.000\,pF & 3.022\,pF & $-0.7$\,\% \\
+CEX & cap\_mim\_2f0 8.062\,µm² & 0.130\,pF & 0.1370\,pF & $-5.1$\,\% \\
+CD & cap\_mim\_2f0 10.247\,µm² & 0.210\,pF & 0.2187\,pF & $-4.0$\,\% \\
+CC & cap\_mim\_2f0 18.708\,µm² & 0.700\,pF & 0.7143\,pF & $-2.0$\,\% \\
+CDL & cap\_mim\_2f0 59.161\,µm² & 7.000\,pF & 7.022\,pF & $-0.3$\,\% \\
+RBG & ppolyf\_u\_1k 9.83/1\,µm & 10\,k$\Omega$ & 10.284\,k$\Omega$＋2×0.42\,fF & $-2.8$\,\% \\
+\bottomrule
+\end{tabular}
+\end{center}
+MIM 模型的電容為 $C = C_{ox}A + C_{sw}P$，小面積的 CEX、CD 周長項比例較高，所以偏差最大。RBG 的兩顆 0.42\,fF 氧化層電容看似可忽略，但 g1l 是輸入匹配的諧振節點，T5-b 量到它們單獨造成 S11 約 0.05\,dB 的差。
+
+\subsection*{2.3　網表拓樸（T4）}
+ngspice 中 CEX 接在 g1l–s1、RBG 接在 vb–g1l（都在 Rm1g 的電感側）。舊 ADS 模擬網表裡兩者接在 Rm1g 的 FET 側（\texttt{N\_\_18} = m1\_gi）。原因是舊 schematic 以座標拉長線，ADS 會把落在 pin 上的線端點或轉折點直接接起來，產生非預期的連接（另見 \texttt{WIRE\_WARNINGS.txt} 的接地錯誤）。
+
+\section*{3　差距歸因（T6）}
+以 Python 節點解算器從舊 ADS 設定（V0）出發，一次加一項修正。V0 重現舊 ADS 的四個 S 參數到 0.001\,dB，證明解算器與 ADS 的線性電路求解等價。
+\begin{center}
+\includegraphics[width=0.80\textwidth]{fig/ablation.png}
+\end{center}
+\begin{center}
+\small
+\begin{tabular}{lrrrr}
+\toprule
+3.5\,GHz（dB，括號為相對 ngspice） & S11 & S21 & S12 & S22 \\
+\midrule
+ngspice（BSIM4） & $-14.506$ & 6.513 & $-44.949$ & $-2.181$ \\
+V0 舊 ADS 設定（重現） & $-12.483$ (+2.02) & 3.819 ($-2.69$) & $-45.039$ ($-0.09$) & $-2.239$ ($-0.06$) \\
+V1 ＋bias-tee S3P & $-14.821$ ($-0.32$) & 6.519 (+0.01) & $-44.901$ (+0.05) & $-2.260$ ($-0.08$) \\
+V2 ＋CEX/RBG 改接 g1l & $-14.135$ (+0.37) & 6.681 (+0.17) & $-44.768$ (+0.18) & $-2.261$ ($-0.08$) \\
+V3 ＋PDK 等效 C/R 值 & $-14.508$ ($-0.00$) & 6.509 ($-0.00$) & $-44.953$ ($-0.00$) & $-2.180$ (+0.00) \\
+\midrule
+只修 S3P 偏壓 & $-14.821$ ($-0.32$) & 6.519 (+0.01) & $-44.901$ (+0.05) & $-2.260$ ($-0.08$) \\
+只修 CEX/RBG 節點 & $-11.805$ (+2.70) & 3.992 ($-2.52$) & $-44.889$ (+0.06) & $-2.240$ ($-0.06$) \\
+只修 C/R 值 & $-12.816$ (+1.69) & 3.639 ($-2.87$) & $-45.235$ ($-0.29$) & $-2.157$ (+0.02) \\
+\bottomrule
+\end{tabular}
+\end{center}
+S21 的差距幾乎全來自 S3P 偏壓；S11 則三項都有貢獻，而且彼此部分抵消，所以只修其中一項時 S11 可能看起來更差。
+
+\section*{4　最終結果（T5）}
+\twofig{fig/sparam_overlay.png}{S 參數疊圖：ngspice、節點解算器、ADS 文字網表、ADS schematic、舊設定}{fig/delta_after_fix.png}{修正後與 ngspice 的差（dB）}
+\begin{center}
+\small
+\begin{tabular}{lrrrrl}
+\toprule
+全頻段最大 $|\Delta|$（dB／°） & S11 & S21 & S12 & S22 & 判定 \\
+\midrule
+Python 節點解算器 & 0.022 / 0.19 & 0.006 / 0.07 & 0.005 / 0.07 & 0.004 / 0.08 & \ok \\
+ADS 文字網表 & 0.022 / 0.19 & 0.006 / 0.07 & 0.005 / 0.07 & 0.004 / 0.08 & \ok \\
+ADS 新 schematic 網表 & 0.022 / 0.19 & 0.006 / 0.07 & 0.005 / 0.07 & 0.004 / 0.08 & \ok \\
+舊 ADS 設定 & 2.51 / 16.8 & 3.10 / 4.8 & 0.41 / 8.8 & 0.34 / 8.6 & \fail \\
+\bottomrule
+\end{tabular}
+\end{center}
+剩下約 0.02\,dB 的 S11 差在 ngspice 內部就存在：把所有被動元件都換成理想元件後，ngspice 的電路內 BSIM4 與它自己萃取的 S3P 之間仍有同樣大小的差，屬於數值底限，不是 ADS 造成的。第 7 節改用 BSIM4 後這 0.02\,dB 消失（降到 0.00014\,dB），確認它是 S3P 萃取／內插的殘差。
+
+\section*{5　ADS schematic 重畫（T4、T7）}
+舊 schematic 以座標拉長線，線段穿過其他元件的 pin 時 ADS 會自動接上，造成 CEX/RBG 接錯與多處接地失敗。新 schematic 由 \texttt{build\_ads\_schematic.py} 從同一份元件清單產生：
+\begin{itemize}
+\item 每個 pin 只拉 0.5 格短線，線端放 net label，label 名稱就是 ngspice 的節點名（n1、g1l、m1\_gi、s1、d1、d2、vdd、vb、out…），ADS 依名稱連接。
+\item 同一個 net、共線且相距 $\le$3 格的線端才補一段短線；畫線前檢查線段不得碰到任何 pin、其他 net 的線端或線段，違反即中止。每個連通群組只放一個 label。
+\item 接地腳一律朝下接 GROUND；元件依功能分區（輸入匹配、LG、M1/LS、cascode、LD、輸出），M1/M2 為實際模擬用的 S3P 方塊。
+\item 產生 netlist 後自動與元件清單逐顆比對（名稱、節點、數值），結果寫入 \texttt{NETLIST\_DIFF.txt}；本次 0 差異。
+\item 同一支程式加 \texttt{--bsim4} 會另建 BSIM4 版（\texttt{lna\_rx5g\_bsim4\_wrk}）：M1/M2 換成 \texttt{BSIM4\_NMOS} 電晶體符號（Model=nfet\_03v3），模型卡以 NetlistInclude 帶入，其餘擺放完全相同；網表比對同樣 0 差異。
+\end{itemize}
+下一頁以左右對照呈現：上排是原本的 ngspice（xschem）schematic 與新的 ADS BSIM4 schematic；下排是舊 ADS schematic 與新的 ADS S3P schematic。xschem 圖是電路概念圖，螺旋電感只畫成一顆 L；ADS 圖把 \texttt{lna\_pre.sp} 裡每顆螺旋電感的子電路（Ls、Rs、Cs、Cox、Rsi、Csi）、閘極串聯電阻 Rm1g/Rm2g、以及 PDK 元件的寄生都展開成實際元件，所以元件較多，但節點名稱與 ngspice 網表一一對應（n1、g1l、m1\_gi、s1、d1、d2、out）。
+
+\section*{6　ADS 端不經 GUI 的控制方式}
+建立 workspace、擺放元件、加 net label、產生 netlist、執行 \texttt{hpeesofsim}、讀 \texttt{.ds}，全部透過 ADS 內建 Python（\texttt{keysight.ads.de}、\texttt{keysight.edatoolbox}）完成，與 \texttt{tools/ads\_mcp} 背後使用的是同一套 API。BSIM4 schematic 中電晶體只顯示 Model/Length/Width/Nf，其餘約 30 個參數的顯示也是用 API（\texttt{find\_parameter\_display}）關掉的。只有 schematic 截圖是開 ADS GUI 擷取，因為 DE API 沒有匯出圖片的功能。
+
+\begin{landscape}
+\section*{5.1　Schematic 左右對照}
+\noindent\begin{minipage}[c]{0.36\linewidth}\centering
+\includegraphics[width=\linewidth]{fig/sch_ngspice_xschem.png}\\[1pt]
+{\small ngspice／xschem（原設計，\texttt{export/ads\_lna/fig/sch\_xschem\_lna.png}）}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.62\linewidth}\centering
+\includegraphics[width=\linewidth]{fig/sch_ads_bsim4.jpg}\\[1pt]
+{\small ADS，BSIM4 電晶體（\texttt{lna\_rx5g\_bsim4\_wrk}，M1 \_M=2、M2 \_M=1）}
+\end{minipage}
+
+\bigskip
+\noindent\begin{minipage}[c]{0.36\linewidth}\centering
+\includegraphics[width=\linewidth]{fig/sch_ads_old.png}\\[1pt]
+{\small 舊 ADS schematic（\texttt{lna\_rx5g\_wrk}，長線自動連接造成接錯）}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.62\linewidth}\centering
+\includegraphics[width=\linewidth]{fig/sch_ads_labeled.jpg}\\[1pt]
+{\small 新 ADS schematic，S3P 電晶體（\texttt{lna\_rx5g\_labeled\_wrk}，\texttt{lna\_lib:lna\_tb:schematic}）}
+\end{minipage}
+\end{landscape}
+
+
+\section*{7　ADS 改用 BSIM4 電晶體模型（T10、T11）}
+\subsection*{7.1　模型轉換}
+\texttt{bsim4/ng2ads\_bsim4.py} 直接讀 ngspice 參考用的 \texttt{sm141064.ngspice}（\texttt{.lib nfet\_03v3\_t}），把 16 張 \texttt{level=54} 卡轉成 \texttt{model nfetN BSIM4}，再用 \texttt{BinModel nfet\_03v3} 依 Length／Width 選卡（與 ngspice 的 lmin..wmax 相同）。參數名依 ADS \texttt{itemdef.ael} 對照；vth0 的長寬項在 ADS 拼成 \texttt{Lvtho/Wvtho/Pvtho}（字母 o）。\texttt{noia/noib/noic} 代入 \texttt{fnoicor=0} 的數值，mismatch 關閉（\texttt{sw\_stat\_mismatch=0}）。任何對不到 ADS 名稱的參數會中止轉換；本次 0 個。
+
+與 \texttt{tools/ads\_mcp/examples/ads\_bsim4\_from\_xyce.py}（Xyce 卡、舊被動值）作法相同，差別是：模型來源與 ngspice 參考是同一個檔案；被動元件使用第 2 節修正後的 PDK 等效值與正確拓樸；電晶體帶入 Ad/As/Pd/Ps。
+
+\subsection*{7.2　單顆電晶體（T10）}
+ADS BSIM4 與 ngspice 各自在 LNA 偏壓下跑同一顆元件（理想 bias tee），比 DC 與 0.1--10\,GHz 3-port S 參數：
+\begin{center}
+\small
+\begin{tabular}{lrrrr}
+\toprule
+ & Id 誤差 & gm 誤差 & 3-port S 最大 $|\Delta|$ & 判定 \\
+\midrule
+M1（W=100\,µm×2、L=0.28\,µm） & 0.00009\,\% & 0.00006\,\% & 0.015\,dB／0.06° & \ok \\
+M2（W=100\,µm、L=0.28\,µm） & 0.00012\,\% & 0.00005\,\% & 0.014\,dB／0.12° & \ok \\
+\bottomrule
+\end{tabular}
+\end{center}
+3-port 的 0.015\,dB 來自 ngspice S3P 本身（10\,MHz 格點、小 |S| 項），與第 4 節的殘差同源。
+
+\subsection*{7.3　整顆 LNA（T11）}
+\twofig{fig/bsim4_sparam.png}{ngspice 與 ADS BSIM4 疊圖（兩者完全重合）；紅點線是 \texttt{tools/ads\_mcp} 的 Xyce 卡版本}{fig/bsim4_delta.png}{與 ngspice 的差（對數座標，虛線為 0.05\,dB 允收）}
+\begin{center}
+\small
+\begin{tabular}{lrrrrrr}
+\toprule
+3.5\,GHz & S11 (dB) & S21 (dB) & S12 (dB) & S22 (dB) & 全頻段 max $|\Delta$S11$|$ & 判定 \\
+\midrule
+ngspice（BSIM4） & $-14.5057$ & 6.5134 & $-44.9490$ & $-2.1811$ & -- & -- \\
+ADS S3P 流程（第 4 節） & $-14.5081$ & 6.5090 & $-44.9533$ & $-2.1798$ & 0.022\,dB & \ok \\
+ADS BSIM4 文字網表 & $-14.5057$ & 6.5134 & $-44.9489$ & $-2.1811$ & 0.00014\,dB & \ok \\
+ADS BSIM4 schematic 網表 & $-14.5057$ & 6.5134 & $-44.9489$ & $-2.1811$ & 0.00014\,dB & \ok \\
+\texttt{tools/ads\_mcp} Xyce 卡版 & $-14.1166$ & 6.6664 & $-44.7710$ & $-2.2626$ & 0.79\,dB & \fail \\
+\bottomrule
+\end{tabular}
+\end{center}
+工作點：ADS M1 Id = 3.562779\,mA、gm = 21.5113\,mS；ngspice 3.562776\,mA、21.5112\,mS。\texttt{tools/ads\_mcp} 的 Xyce 卡版本差 0.79\,dB，原因是它仍用舊的被動元件值（第 2.2 節），不是模型問題；把那份網表的被動部分換成本報告的值即可一致。
+
+\textbf{結論}：BSIM4 比 S3P 流程好，S 參數差距從 0.022\,dB 降到 0.00014\,dB，而且不需要每次改偏壓都重新萃取 S3P，雜訊也能算（下一節）。建議往後 ADS 端以 BSIM4 版為主，S3P 版保留作為交叉驗證。
+
+\section*{8　雜訊指數（T8、T9、T12）}
+\textbf{更正}：本報告前一版寫「ADS 使用 S3P 時 NF 約 40.8\,dB」，那是讀到 \texttt{nf[1]}。ADS 的 \texttt{nf[i]} 是以第 i 埠為輸出的雜訊指數；這顆 LNA 由 port 1 輸入、port 2 輸出，正確欄位是 \texttt{nf[2]}。\texttt{nf[1]} 是反方向，反向增益約 $-45$\,dB，所以約 41\,dB。程式已改讀 \texttt{nf[2]}。
+
+ngspice 端以 \texttt{.noise} 獨立計算（\texttt{ng\_noise.py}）：輸入用 50\,$\Omega$ 源阻，輸出接無雜訊的 50\,$\Omega$ 負載（\texttt{noisy=0}），由等效輸入雜訊算
+\[ F = 1 + \frac{\overline{v_{in}^2} - 4kTR_s}{4kT_0R_s},\qquad T = 300.15\,\mathrm{K},\ T_0 = 290\,\mathrm{K}. \]把偏壓電路換成理想電壓源，結果不變（差 $<10^{-6}$\,dB）。
+\twofig{fig/nf_compare.png}{NF 疊圖}{fig/nf_delta.png}{ADS BSIM4 $-$ ngspice \texttt{.noise}}
+\begin{center}
+\small
+\begin{tabular}{lrrl}
+\toprule
+3.5\,GHz & NF (dB) & NFmin (dB) & 說明 \\
+\midrule
+ngspice \texttt{.noise}（$T_0$=290\,K） & 2.345 & -- & 參考值 \\
+ngspice \texttt{.noise}（源阻以 $T$=300\,K 為基準） & 2.283 & -- & 與原機紀錄 pre 2.27\,dB 接近 \\
+ADS BSIM4 \texttt{nf[2]} & 2.391 & 2.228 & 全頻段與 \texttt{.noise} 差 $\le$0.063\,dB，\ok \\
+\texttt{tools/ads\_mcp} Xyce 卡版 \texttt{nf[2]} & 2.390 & 2.211 & 與 \texttt{.noise} 差 $\le$0.046\,dB \\
+ADS S3P 流程 \texttt{nf[2]} & 1.553 & 1.103 & 只有被動元件雜訊，不可用 \\
+ngspice-41 \texttt{.sp} NF & 4.324 & 4.195 & 與 \texttt{.noise} 不符，不可用 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}
+\item 同一個 ngspice、同一份網表，\texttt{.noise} 給 2.35\,dB，\texttt{.sp} 給 4.32\,dB；ADS 用同一張 BSIM4 卡給 2.39\,dB。所以 4.32\,dB 是 ngspice-41 \texttt{.sp} 雜訊計算的問題，不是電路本身。舊報告把它當 ngspice 基準，應改用 \texttt{.noise}。
+\item S3P 沒有雜訊參數，電晶體通道雜訊進不了模擬，S3P 流程的 NF（1.55\,dB）偏低且無意義；要算 NF 必須用 BSIM4。
+\item ADS 與 ngspice \texttt{.noise} 還差約 0.045\,dB（3.5\,GHz），在 0.1\,dB 允收內。兩邊都是 tnoimod=0、同一張卡；剩下的差可能來自兩個模擬器的 BSIM4 雜訊實作細節，本次未再追。
+\end{itemize}
+
+\section*{9　重跑方式}
+\begin{verbatim}
+cd projects\rx5g_student\export\ads_lna\consistency
+$env:HPEESOF_DIR = "C:\Program Files\Keysight\ADS2025_Update1"
+$py = "D:\clin\openPDK\openPDK\tools\ads_mcp\.venv\Scripts\python.exe"
+& $py ng_extract.py           # T0-T3  operating point, passives, bias-tee S3P
+& $py ablation.py             # T6     attribution
+& $py build_ads_schematic.py  # T4/T7  ADS schematic + netlist diff
+& $py residual_check.py       # T5-b
+& $py run_consistency.py      # T5     final comparison, figures, results.json
+& $py ng_noise.py             # T9     ngspice .noise NF
+& $py bsim4\ng2ads_bsim4.py   # model cards -> ADS BinModel
+& $py bsim4\device_check.py   # T10    single device
+& $py bsim4\lna_bsim4.py      # T11/T12 LNA with BSIM4 (text netlist)
+& $py build_ads_schematic.py --bsim4   # BSIM4 schematic + netlist diff
+& $py bsim4\sim_schematic.py  # T11-b  simulate the schematic netlist
+& $py bsim4\make_figs.py      # BSIM4 / NF figures
+\end{verbatim}
+\begin{itemize}
+\item 新 S3P：\texttt{out/gf180\_nfet03v3\_M\{1,2\}\_biastee.s3p}
+\item S3P 流程結果：\texttt{out/results.json}、\texttt{out/ablation.json}、\texttt{out/residual\_check.json}
+\item ngspice \texttt{.noise}：\texttt{out/t9\_noise.json}
+\item BSIM4 結果（\texttt{bsim4/out/}）：\texttt{device\_check.json}、\texttt{lna\_bsim4.json}
+\item \texttt{lna\_bsim4\_schematic.json}、\texttt{nf\_summary.json}
+\item 完整測試計畫：\texttt{TEST\_PLAN.md}
+\end{itemize}
+
+\end{document}

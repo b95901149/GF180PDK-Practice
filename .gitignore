@@ -1,0 +1,13 @@
+youtube/upload/*/video.mp4
+*.mp4
+__pycache__/
+*.pyc
+.venv/
+
+# never commit third-party / licensed material
+pdk/
+Chapters_private/
+*.lib
+*.lic
+**/ads_mcp/
+**/*_wrk/

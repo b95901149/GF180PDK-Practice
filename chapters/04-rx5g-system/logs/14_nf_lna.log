@@ -1,0 +1,10 @@
+LNA .sp S11= -14.1 S21=  5.6 S12= -44.6 S22=  -2.2 NF=2.57 NFmin=2.30 K=17.36 mu=1.10 fpk=2.76 S11<-10: 3.30-4.41 | IDD=3.52mA gm= 21.4mS VGS=0.890 VDS1=0.66 VDS2=1.08
+  m1 gamma=0.51 Sid=1.787e-22 fc=4.370e+07
+  m2 gamma=0.51 Sid=1.165e-22 fc=7.118e+07
+lna netlist mode=gain spiral_trnoise=0
+lna netlist mode=all spiral_trnoise=18
+lna netlist mode=all spiral_trnoise=18
+lna netlist mode=source spiral_trnoise=0
+LNA raw NF=3.14 dB  .sp=2.57  beta=0.749
+  rel stderr src=20.48% pas=20.77% all=20.15%
+  Av=5.58 dB  S21=5.59 dB

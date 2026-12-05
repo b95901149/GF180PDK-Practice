@@ -1,0 +1,10 @@
+L=    0 um  C_EX=0.21 pF  worst S11 in band  -11.3 dB  typical NF 2.69 dB  S21 4.98 dB  band 3.10-4.12 GHz  worst NF in band 3.35 dB
+     typical:3.10-4.12  ff:3.23-4.20  ss:3.00-3.95  fs:3.13-4.18  sf:3.08-4.07  typical85C:3.11-4.10
+L=   50 um  C_EX=0.21 pF  worst S11 in band  -10.1 dB  typical NF 2.76 dB  S21 4.97 dB  band 3.17-4.20 GHz  worst NF in band 3.36 dB
+     typical:3.17-4.20  ff:3.30-4.20  ss:3.07-4.05  fs:3.20-4.20  sf:3.14-4.15  typical85C:3.18-4.18
+L=  100 um  C_EX=0.21 pF  worst S11 in band   -9.1 dB  typical NF 2.86 dB  S21 4.93 dB  band 3.24-4.20 GHz  worst NF in band 3.42 dB
+     typical:3.24-4.20  ff:3.37-4.20  ss:3.13-4.08  fs:3.27-4.20  sf:3.21-4.18  typical85C:3.25-4.20
+L=  150 um  C_EX=0.21 pF  worst S11 in band   -8.2 dB  typical NF 2.97 dB  S21 4.87 dB  band 3.30-4.19 GHz  worst NF in band 3.51 dB
+     typical:3.30-4.19  ff:3.44-4.20  ss:3.19-4.06  fs:3.34-4.20  sf:3.27-4.16  typical85C:3.31-4.18
+L=  100 um  C_EX=0.27 pF  worst S11 in band  -11.4 dB  typical NF 2.96 dB  S21 4.51 dB  band 3.10-4.06 GHz  worst NF in band 3.71 dB
+     typical:3.10-4.06  ff:3.23-4.20  ss:3.01-3.92  fs:3.13-4.10  sf:3.08-4.02  typical85C:3.12-4.04

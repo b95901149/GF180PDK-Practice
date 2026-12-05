@@ -1,0 +1,265 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><title>第四章（綜合實戰）：從零完成一個接收機系統專案——RX-5G n78 接收前端</title><style>
+@page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+body { font-family: "Microsoft JhengHei", "Noto Sans CJK TC", sans-serif; font-size: 10.5pt; line-height: 1.6; color: #222; }
+h1 { font-size: 19pt; border-bottom: 3px solid #1f5f99; padding-bottom: 4px; color: #1f5f99; }
+h2 { font-size: 15pt; color: #1f5f99; border-bottom: 1px solid #ccd; padding-bottom: 2px; margin-top: 22px; page-break-after: avoid; }
+h3 { font-size: 12pt; color: #333; margin-top: 14px; page-break-after: avoid; }
+code { font-family: Consolas, "DejaVu Sans Mono", monospace; background: #f2f4f7; padding: 0 3px; border-radius: 3px; font-size: 9.5pt; }
+pre { background: #f5f7fa; border: 1px solid #dde3ea; border-left: 4px solid #1f5f99; padding: 8px 10px; font-size: 9pt; line-height: 1.4; white-space: pre-wrap; page-break-inside: avoid; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; margin: 8px 0; font-size: 9.5pt; page-break-inside: avoid; }
+th, td { border: 1px solid #c8d0da; padding: 3px 8px; vertical-align: top; }
+th { background: #e8eef5; }
+img { max-width: 100%; max-height: 105mm; display: block; margin: 8px auto 2px auto; border: 1px solid #ccc; box-shadow: 0 1px 4px rgba(0,0,0,.15); }
+.cap { text-align: center; font-size: 9pt; color: #555; margin-bottom: 10px; }
+.fig { page-break-inside: avoid; }
+blockquote { border-left: 4px solid #e0a800; background: #fff8e1; margin: 8px 0; padding: 6px 10px; }
+hr { border: none; border-top: 1px solid #ccd; margin: 18px 0; }
+</style></head><body><h1>第四章（綜合實戰）：從零完成一個接收機系統專案——RX-5G n78 接收前端</h1>
+<p>前三章分別練了「模擬」、「畫圖與 PDK」、「佈局與驗證」、「單一電路的設計」。這一章把它們全部串起來：<b>一個真正的系統專案是怎麼從一句規格，一步一步做到一顆完整的晶片、一份報告和一份交接文件。</b></p>
+<p>範例是 repo 裡的 <code>projects/rx5g_student</code>：一顆 5G NR n78 頻段（3.3–3.8 GHz）的接收前端，包含 LNA、Gilbert 混頻器、LC VCO、LO 緩衝器、低通濾波器、Wilkinson 分配器與偏壓電路，全部做在 GF180MCU 上，佈局 1.86 × 1.50 mm。</p>
+<blockquote><p><b>這一章怎麼來的</b>：RX-5G 是原作者的專案，數值、腳本、佈局和報告（<code>report/rx5g_system_report_v1.1.pdf</code>）都是原專案的成果。這一章把那個專案<b>當作教材</b>，整理成 12 個步驟，說明每一步要做什麼、為什麼這樣做、怎麼檢查、踩過哪些坑。</p>
+<p>為了確認教材的每個數字都站得住，本章在 WSL 裡<b>把專案從頭重跑了一次</b>：所有區塊模擬、全系統暫態、P1dB／IIP3、系統雜訊、相位雜訊、LVS-lite，以及用 PDK 官方規則檔重跑的全晶片 DRC。重跑結果和原報告的對照表在第 13 節。佈局（GDS）本身沒有重新產生，原因見第 7 節。</p></blockquote>
+<hr>
+<h2>0. 開始之前：建立自己的工作區</h2>
+<h3>0.1 專案的結構</h3>
+<p>先花 10 分鐘看懂一個系統專案「長什麼樣子」：</p>
+<table><tr><th>檔案</th><th>角色</th><th>一句話</th></tr><tr><td><code>design.py</code></td><td><b>唯一的數值來源</b></td><td>所有電晶體尺寸、電容、電阻、電感都寫在這裡；網表和佈局都讀它</td></tr><tr><td><code>blocks.py</code></td><td>區塊子電路</td><td>依 <code>design.py</code> 產生 LNA、混頻器、VCO… 的 SPICE 子電路，並能加入走線寄生</td></tr><tr><td><code>spiral.py</code></td><td>螺旋電感模型</td><td>PDK 沒有電感，自己算（第三章 4.2 節）</td></tr><tr><td><code>sim.py</code></td><td>模擬器介面</td><td>寫網表、呼叫 ngspice、讀回資料</td></tr><tr><td><code>tb_lna.py</code>、<code>tb_mixer.py</code>、<code>tb_vco.py</code>…</td><td>區塊測試平台</td><td>每個區塊單獨模擬，印出關鍵指標</td></tr><tr><td><code>system.py</code></td><td>全系統組裝</td><td>把所有區塊、焊墊、走線寄生接成一個網表，跑暫態量轉換增益</td></tr><tr><td><code>sys_meas.py</code>、<code>nf_sys.py</code>、<code>pn_vco.py</code></td><td>系統指標</td><td>P1dB／IIP3、系統雜訊指數、相位雜訊</td></tr><tr><td><code>layout_top.py</code>、<code>lay_lib.py</code>、<code>lay_fets.py</code></td><td>佈局</td><td>產生全晶片 GDS，同時記錄每段走線的 R、L、C</td></tr><tr><td><code>run_drc.py</code>、<code>lvs_lite.py</code></td><td>驗證</td><td>全晶片 DRC、連通性檢查</td></tr><tr><td><code>reference/data/</code></td><td>對照答案</td><td>報告用過的數據，<b>不要覆蓋</b></td></tr><tr><td><code>HANDOFF.md</code></td><td>交接文件</td><td>給下一個接手的人：設計決策、坑、下一步</td></tr></table>
+<blockquote><p><b>系統專案的第一個原則：每個數值只存在一個地方。</b>如果電容值同時寫在網表、佈局腳本和報告裡，改了一處忘了另一處，模擬的就不是你畫的。RX-5G 的做法是 <code>design.py</code> 一處定義，其他程式都讀它。</p></blockquote>
+<h3>0.2 建立工作副本</h3>
+<p>不要直接在 repo 裡的專案資料夾跑：模擬會覆蓋 <code>data/</code>。用腳本把專案複製到 WSL 的家目錄（Linux 檔案系統比 <code>/mnt/d</code> 快很多）：</p>
+<pre><code>cd /mnt/d/cursor/openPDK/docs/rx5g_system_tutorial
+bash tools/setup_workcopy.sh</code></pre>
+<div class="fig"><img src="img/t01_setup.png"><div class="cap">建立工作副本</div></div>
+<p>它做四件事：複製專案到 <code>/root/rx5g_work/projects/rx5g_student</code>；把 repo 的 <code>pdk/</code> 連結過去（<code>sim.py</code> 在那裡找 ngspice 模型）；把 <code>sim.py</code> 的模擬器從 Windows 的 <code>ngspice_con.exe</code> 改成 WSL 的 <code>ngspice</code>——<b>整個專案只改這一行</b>；最後在 <code>~/.spiceinit</code> 設定 ngspice 只用一個執行緒（原因見下面的提醒）。</p>
+<p>之後所有指令都在工作副本裡執行：</p>
+<pre><code>cd /root/rx5g_work/projects/rx5g_student</code></pre>
+<p>整個專案也可以一次重跑（約 25 分鐘，結果存在教學資料夾的 <code>logs/</code>）：</p>
+<pre><code>bash /mnt/d/cursor/openPDK/docs/rx5g_system_tutorial/tools/run_all.sh</code></pre>
+<blockquote><p><b>重跑時踩到的坑：CPU 超額訂閱（oversubscription）</b>。WSL 的 ngspice 45.2 預設每個行程開「CPU 核心數」個平行執行緒（本機 12 個）。專案的 <code>sys_meas.py</code>、<code>nf_sys.py</code>、<code>block_data.py</code> 會同時開好幾個 ngspice，例如 4 個 × 12 執行緒 = 48 個執行緒搶 12 個核心——結果每個模擬都慢了 10–20 倍，混頻器的一組掃描 17 分鐘都跑不完，看起來像是「模擬卡死」。<code>OMP_NUM_THREADS</code> 環境變數對這版 ngspice 無效，要在 <code>~/.spiceinit</code> 寫一行 <code>set num_threads=1</code>（<code>setup_workcopy.sh</code> 已自動加上）。改完之後，同一個系統暫態從 10 分鐘以上降到 31 秒，那組「卡死」的掃描 37 秒就跑完。</p>
+<p><b>教訓</b>：模擬「跑不完」時，先看 <code>uptime</code> 的 load average 和 <code>ps</code> 的 CPU 使用率，確認是電路真的難收斂，還是電腦在跟自己搶資源。</p></blockquote>
+<h3>0.3 整體路線圖</h3>
+<div class="fig"><img src="img/f0_roadmap.png"><div class="cap">專案路線圖：12 個步驟，佈局後除錯會回頭改數值或佈局</div></div>
+<p>系統專案<b>不是一條直線</b>。第 10 步（佈局後模擬）幾乎一定會發現問題，然後回到第 5 步改數值、或回到第 7 步改佈局，再重跑後面所有步驟。RX-5G 就來回了好幾次（第 10 節）。規劃時程時要預留這段時間。</p>
+<hr>
+<h2>步驟 1：規格與頻率規劃</h2>
+<h3>目標</h3>
+<p>把「做一個 5G 接收機」變成一張<b>可以檢查的數字表</b>。</p>
+<h3>規格表</h3>
+<table><tr><th>項目</th><th>目標</th><th>為什麼</th></tr><tr><td>RF 頻段</td><td>3.3–3.8 GHz（3GPP n78），中心 3.5 GHz</td><td>系統規格</td></tr><tr><td>LNA S11</td><td>&lt; −10 dB 涵蓋整個頻段</td><td>天線是 50 Ω</td></tr><tr><td>LNA NF</td><td>&lt; 3 dB</td><td>第一級決定整體靈敏度</td></tr><tr><td>系統轉換增益</td><td>&gt; 25 dB</td><td>把微弱訊號放大到後級（ADC 前的濾波器、放大器）能處理</td></tr><tr><td>輸入 P1dB</td><td>&gt; −30 dBm</td><td>大訊號下不能壓縮</td></tr><tr><td>IIP3</td><td>&gt; −20 dBm</td><td>鄰近的強干擾不能產生互調</td></tr><tr><td>VCO 調諧範圍</td><td>涵蓋 3.5–3.7 GHz</td><td>要能鎖在 f_LO 並涵蓋製程變異</td></tr><tr><td>LO 輸出</td><td>&gt; −20 dBm／埠，HD2、HD3 &lt; −40 dBc</td><td>供量測或下一級</td></tr><tr><td>直流功耗</td><td>&lt; 50 mW</td><td></td></tr><tr><td>面積</td><td>≤ 3 mm²</td><td>晶片成本</td></tr></table>
+<h3>頻率規劃：為什麼是 low-IF、f_LO = 3.6 GHz</h3>
+<p>接收機要把 3.5 GHz 的訊號降到低頻。三種常見架構：</p>
+<table><tr><th>架構</th><th>做法</th><th>優點</th><th>缺點</th></tr><tr><td>超外差（高 IF）</td><td>IF 幾百 MHz 以上</td><td>鏡像好濾</td><td>要晶片外的濾波器</td></tr><tr><td>零 IF（直接降頻）</td><td>f_LO = f_RF，IF = 0</td><td>沒有鏡像問題</td><td>直流偏移、閃爍雜訊、LO 洩漏直接落在訊號上</td></tr><tr><td><b>低 IF</b></td><td><b>f_LO = 3.6 GHz，IF = 100 MHz</b></td><td>避開直流與閃爍雜訊，IF 夠低好處理</td><td><b>鏡像在 3.7 GHz，就在頻段裡</b></td></tr></table>
+<p>RX-5G 選了低 IF。要特別注意它的代價：鏡像頻率 f_LO + f_IF = 3.7 GHz（或更一般地 f_IM = 2 f_LO − f_RF）<b>落在 n78 頻段內</b>，前面的 LNA 和濾波器擋不掉。原專案在系統雜訊模擬時量到，鏡像（3.72 GHz）的轉換增益只比訊號低 3.1 dB，也就是<b>幾乎沒有鏡像抑制</b>。真正的產品會用正交（I/Q）混頻器加多相濾波器來抵消鏡像——這是本設計刻意沒做、留給後續的部分（第 14 節）。</p>
+<blockquote><p><b>規格階段的教訓</b>：寫下規格時，同時寫下「這個架構<b>沒有</b>處理哪些問題」。它們不會自己消失，只會在系統模擬或量測時跳出來。</p></blockquote>
+<hr>
+<h2>步驟 2：系統預算（還沒設計任何電路之前）</h2>
+<h3>目標</h3>
+<p>把系統規格<b>分配</b>到每個區塊：LNA 要多少增益、NF，混頻器可以多吵、多線性。</p>
+<h3>學理</h3>
+<p>兩條公式管理整條接收鏈：</p>
+<pre><code>Friis（雜訊）：   F_total = F1 + (F2 − 1) / G1 + (F3 − 1) / (G1·G2) + …
+串接 IIP3：       1 / IIP3_total = 1 / IIP3_1 + G1 / IIP3_2 + (G1·G2) / IIP3_3 + …</code></pre>
+<ul><li>第一級的增益 G1 越大，後級雜訊被「除掉」越多 → <b>雜訊好</b>；</li><li>但同樣的 G1 也把訊號放大後送進後級，後級越早飽和 → <b>線性度差</b>。</li></ul>
+<h3>做法</h3>
+<p><code>tools/budget.py</code> 用<b>規劃用的典型值</b>（不是模擬結果）做這個計算：</p>
+<pre><code>cd /mnt/d/cursor/openPDK/docs/rx5g_system_tutorial
+python3 tools/budget.py</code></pre>
+<table><tr><th></th><th>增益</th><th>NF</th><th>IIP3</th></tr><tr><td>LNA（規劃值）</td><td>15 dB</td><td>2.5 dB</td><td>−5 dBm</td></tr><tr><td>混頻器（規劃值，SSB）</td><td>10 dB</td><td>12 dB</td><td>+5 dBm</td></tr><tr><td><b>串接結果</b></td><td><b>25.0 dB</b></td><td><b>3.52 dB</b></td><td><b>−11.2 dBm</b></td></tr><tr><td>系統規格</td><td>&gt; 25 dB</td><td>—</td><td>&gt; −20 dBm</td></tr></table>
+<div class="fig"><img src="img/t02_budget.png"><div class="cap">預算計算的輸出</div></div>
+<p>混頻器雖然有 12 dB 的 NF，經過 LNA 15 dB 增益後，只占總超額雜訊（F − 1）的 38 %。</p>
+<div class="fig"><img src="img/b1_budget.png"><div class="cap">LNA 增益的兩面：雜訊變好、線性度變差</div></div>
+<p>這張圖就是系統設計的核心取捨：LNA 增益從 15 dB 加到 25 dB，系統 NF 只再改善約 0.5 dB，IIP3 卻掉了將近 10 dB。</p>
+<blockquote><p><b>對照最後的結果</b>：RX-5G 最後的系統轉換增益做到 28.6 dB（比規劃高），系統 SSB NF 3.3 dB，IIP3 −16.0 dBm——比規劃的 −11 dBm 差了 5 dB。原報告自己的結論也是「增益做高之後，線性度是這顆前端的弱項」。<b>預算表在一開始就預告了這件事。</b></p></blockquote>
+<hr>
+<h2>步驟 3：架構與電源規劃</h2>
+<div class="fig"><img src="img/p_fig_sys_block.png"><div class="cap">系統方塊圖（取自原專案；圖底的晶粒尺寸是 v1.0 的 2.0 × 1.5 mm，v1.1 已縮到 1.86 × 1.50 mm）</div></div>
+<h3>六個方塊</h3>
+<table><tr><th>方塊</th><th>架構</th><th>電源</th><th>一句話</th></tr><tr><td>LNA</td><td>電感源極退化＋疊接</td><td>VDD18（1.8 V）</td><td>第三章整章</td></tr><tr><td>混頻器</td><td>雙平衡 Gilbert 單元</td><td>VDD33（3.3 V）</td><td>RF × LO → 100 MHz IF</td></tr><tr><td>VCO</td><td>NMOS 交叉耦合 LC，MOS 變容</td><td>VDDV（1.8 V）</td><td>3.45–3.92 GHz</td></tr><tr><td>LO 緩衝器</td><td>差動對，50 Ω 反向終端</td><td>VDDV</td><td>隔離 VCO、推 50 Ω</td></tr><tr><td>π 低通＋Wilkinson</td><td>集總元件</td><td>—</td><td>濾 LO 諧波、分兩路</td></tr><tr><td>偏壓</td><td>單一 100 µA 參考電流＋電流鏡＋分壓</td><td>VDD33</td><td>給所有區塊偏壓</td></tr></table>
+<h3>三組電源：為什麼要分開</h3>
+<ul><li><b>VCO 和其他電路分開</b>（VDDV）：VCO 的大振幅電流會在電源線上產生 3.6 GHz 的漣波，如果和 LNA 共用電源，會耦合進最敏感的輸入端；反過來，LNA 或混頻器的電流變化也會調變 VCO 的頻率（pulling）。</li><li><b>混頻器用 3.3 V</b>（VDD33）：Gilbert 單元是三層電晶體疊起來（尾電流、RF 對、LO 開關）再加 1 kΩ 負載，1.8 V 疊不下。</li><li><b>LNA 用 1.8 V</b>：nfet_03v3 夠用，功耗低。</li></ul>
+<h3>偏壓：一個參考電流餵所有區塊</h3>
+<p>外部給一個 100 µA 參考電流，經電流鏡產生 V_B（給 LNA）和 V_BT（給混頻器、VCO、緩衝器的尾電流，比例分別是 20、45、40 倍）；兩個共模電壓用電阻分壓（2.30 V、1.60 V）。好處是：<b>量測時只要調一個電流，就能同比例調整所有區塊</b>；製程變異時，電流鏡讓各區塊電流相對穩定（第三章第 10 節：LNA 電流在各角落只變 ±5 %）。</p>
+<hr>
+<h2>步驟 4：建立單一數值來源（design.py）</h2>
+<p>打開 <code>design.py</code>，所有數值一目了然：</p>
+<pre><code>F_RF, F_LO, F_IF = 3.5e9, 3.6e9, 100e6
+VDD_LNA, VDD_VCO, VDD_MIX = 1.8, 1.8, 3.3
+IBIAS = 100e-6
+SPIRALS = {&quot;LG&quot;: Spiral(&quot;ind_lg&quot;, 3.5, 10, 2, 223.5), ...}     # 圈數、線寬、間距、外徑
+FET = {&quot;M1&quot;: dict(w=100, nf=10, m=2, l=0.28), ...}             # 電晶體
+C = {&quot;CIN&quot;: 3.0e-12, &quot;CD&quot;: 0.21e-12, ...}                       # 電容（MIM）
+R = {&quot;RBG&quot;: 10e3, &quot;RL&quot;: 1000.0, ...}                            # 電阻（多晶矽）</code></pre>
+<p>寫法上的幾個好習慣：</p>
+<ul><li><b>註解寫為什麼</b>，不只寫是什麼。例如 <code>"CD": 0.21e-12,  # LNA drain tank trim, retuned post-layout (0.29 pF pre-layout)</code>——三個月後你自己也會忘記為什麼是 0.21。</li><li>電晶體寬度用<b>總寬</b>（BSIM4 慣例），finger 數另外寫，佈局和網表才不會差一個 nf 倍。</li><li>MIM 電容、電阻的實際尺寸由函式從數值算出（例如 <code>mim_side()</code>），<b>不手算尺寸</b>。</li></ul>
+<hr>
+<h2>步驟 5：區塊設計與測試平台</h2>
+<p>每個區塊都要有自己的<b>測試平台</b>（testbench）：一支程式、一個指令，印出這個區塊所有的關鍵指標。這樣每次改數值，30 秒內就知道有沒有變好或變壞。</p>
+<h3>5.1 LNA（第三章）</h3>
+<pre><code>python3 tb_lna.py          # 佈局前
+python3 tb_lna.py post     # 佈局後（加上走線寄生）</code></pre>
+<table><tr><th></th><th>S11</th><th>S21</th><th>NF</th><th>K</th><th>S11 &lt; −10 dB</th><th>I_DD</th></tr><tr><td>佈局前</td><td>−14.5 dB</td><td>6.5 dB</td><td>2.27 dB</td><td>16.0</td><td>3.26–4.26 GHz</td><td>3.56 mA</td></tr><tr><td>佈局後</td><td>−14.1 dB</td><td>5.6 dB</td><td>2.57 dB</td><td>17.4</td><td>3.30–4.41 GHz</td><td>3.52 mA</td></tr></table>
+<div class="fig"><img src="img/t03_blocks.png"><div class="cap">區塊測試平台：LNA 佈局前後、混頻器、VCO</div></div>
+<p>（這裡的 NF 是 <code>.sp</code> 分析的值，第三章用 <code>.noise</code> 得到 2.35 dB，兩者差 0.08 dB。）設計細節見第三章。</p>
+<h3>5.2 Gilbert 混頻器</h3>
+<div class="fig"><img src="img/p_sch_mixer.png"><div class="cap">混頻器電路（取自原專案）</div></div>
+<p><b>學理</b>：理想方波 LO 下，雙平衡 Gilbert 單元的轉換增益是</p>
+<pre><code>CG = (2/π) · gm_RF · R_L</code></pre>
+<p>RF 對的 gm = 7.78 mS、R_L = 1 kΩ → CG = 13.9 dB（上限）。</p>
+<pre><code>python3 tb_mixer.py</code></pre>
+<pre><code>Vrf(gate)=4.91 mV  Vif,diff=13.86 mV  CG=9.02 dB      電流 2.69 mA</code></pre>
+<p>模擬只有 <b>9.0 dB</b>，比公式少 4.9 dB。原因：LO 是正弦波不是方波（換相時四顆開關同時導通，電流被浪費）；3.5 GHz 下內部節點 n1、n2 的寄生電容分流了 RF 電流。<b>公式給上限，模擬給實際</b>，兩者差多少、為什麼，報告裡要寫清楚。</p>
+<div class="fig"><img src="img/p_fig_mixer.png"><div class="cap">混頻器：IF 波形與頻譜，CG 對 LO 振幅與 R_L 的掃描（取自原專案）</div></div>
+<p>兩個掃描決定了設計點：</p>
+<ul><li><b>LO 振幅</b>：超過約 0.45 V_pk 後 CG 飽和。VCO 在混頻器閘極的實際振幅是 0.52 V_pk，落在平坦區——VCO 的振幅漂移不會影響增益。</li><li><b>R_L</b>：1.0–1.3 kΩ 最好；再大時直流壓降讓 LO 開關進入三極區，CG 反而下降。</li></ul>
+<h3>5.3 LC VCO</h3>
+<div class="fig"><img src="img/p_sch_vco.png"><div class="cap">VCO 電路（取自原專案）</div></div>
+<p><b>學理</b>：</p>
+<pre><code>振盪頻率   f_osc = 1 / (2π √(2·L_T·C_diff))     → 3.6 GHz 需要 C_diff ≈ 0.76 pF
+起振條件   gm(交叉對) &gt; 1 / R_p，R_p = Q·ω·L_eff ≈ 182 Ω   → gm &gt; 5.5 mS</code></pre>
+<p>L_T 每側 1.22 nH（Q = 6.3），C_diff 由固定電容 C_T、MOS 變容、電晶體和負載電容組成。尾電流 5.21 mA 給了足夠的起振裕度。</p>
+<pre><code>python3 tb_vco.py      # 單點
+python3 sweep_vco.py   # 調諧曲線</code></pre>
+<pre><code>f=3.5975 GHz  Vdiff,pk=1.094  LOgate,pk=0.520  LO1=-18.4 dBm  HD2/HD3 at LO1=-49.0/-66.5 dBc  Itail=5.21 mA</code></pre>
+<p>調諧範圍：V_TUNE 0 → 1.5 V 時 3.454 → 3.920 GHz，涵蓋 3.6 GHz 並留有上下裕度（給製程變異和佈局後的頻偏）。</p>
+<div class="fig"><img src="img/p_fig_vco.png"><div class="cap">VCO：起振、穩態波形、調諧曲線（取自原專案）</div></div>
+<h3>5.4 LO 緩衝器、低通、Wilkinson</h3>
+<div class="fig"><img src="img/p_sch_lochain.png"><div class="cap">LO 鏈電路（取自原專案）</div></div>
+<ul><li><b>緩衝器</b>：差動對隔開 VCO 和外部 50 Ω 負載。兩側負載對稱（R_D 和假負載 R_DUM 都是 50 Ω），讓 VCO 槽路兩邊看到一樣的負載，否則頻率和振幅會失衡。代價：50 Ω 反向終端很耗電，VCO＋緩衝器占全晶片一半功耗（16.6 mW）。</li><li><p><b>Wilkinson 分配器</b>（微波課學過）：用集總 π 網路取代四分之一波長線（3.6 GHz 的 λ/4 在晶片上有好幾公釐）：</p>
+<pre><code>L_W = √2·Z0 / ω0 = 3.13 nH，   C_W = 1 / (√2·Z0·ω0) = 0.625 pF，   R_ISO = 2·Z0 = 100 Ω</code></pre></li><li><b>π 低通</b>：截止頻率放在 f_LO 和 2f_LO 之間，壓 LO 的二次、三次諧波。</li></ul>
+<p>結果（<code>block_data.py</code>）：f_LO 時 S21 = −5.4 dB（理想分配 −3 dB，其餘是電感損耗），2f_LO 時 −29.7 dB；LO 輸出 −18.4 dBm／埠，HD2／HD3 = −49／−67 dBc，達到規格。</p>
+<div class="fig"><img src="img/p_fig_lochain.png"><div class="cap">低通＋Wilkinson 的 S 參數（取自原專案）</div></div>
+<h3>5.5 偏壓</h3>
+<pre><code>V_CM,LO = 3.3 × (19.6 + 44.8) / (28 + 19.6 + 44.8) = 2.30 V
+V_CM,RF = 3.3 × 44.8 / 92.4 = 1.60 V                      分壓電流 35.7 µA</code></pre>
+<p>偏壓電路不起眼，但<b>所有區塊都依賴它</b>。測試平台要確認：每個尾電流符合設計比例、每個偏壓點的電晶體都在飽和區、參考電流 ±20 % 時各區塊還能工作。</p>
+<hr>
+<h2>步驟 6：系統組裝（佈局前）</h2>
+<p>把所有區塊、焊墊模型（0.15 pF、打線 1 nH）、去耦電容接成一個網表，跑暫態：</p>
+<pre><code>python3 system.py pads cd=0.29 vt=0.68</code></pre>
+<p>佈局前轉換增益 <b>30.08 dB</b>（RF 輸入 −40 dBm，LO 3.597 GHz）。</p>
+<div class="fig"><img src="img/t04_system.png"><div class="cap">系統暫態：佈局前（上）與佈局後（下）的 LO 頻率、IF、轉換增益與各電源電流</div></div>
+<blockquote><p><b>為什麼要加 <code>cd=0.29 vt=0.68</code>？</b><code>design.py</code> 裡的 C_D 已經是<b>佈局後</b>重調過的 0.21 pF（第 10 步）。如果直接跑 <code>python3 system.py pads</code>，佈局前的網表配上佈局後的 C_D，汲極諧振會偏掉，增益只有 27.1 dB——比正確值低 3 dB。本章重跑時就先得到了 27.1 dB，查 <code>HANDOFF.md</code> 才知道佈局前的條件是 C_D = 0.29 pF、V_TUNE = 0.68 V。<b>「單一數值來源」只存了最新的值；要重現舊的結果，必須另外記錄當時的條件。</b></p></blockquote>
+<blockquote><p><b>系統模擬的第一個檢查：交叉驗證。</b>不要只看一個數字。原專案用了三種方法互相核對：</p>
+<ol><li>LNA 的 <code>.sp</code> S21 = 5.59 dB，同一偏壓下暫態量到的電壓增益 5.58 dB；</li><li>混頻器：方波公式 13.9 dB vs. 模擬 9.0 dB，差距的方向和原因合理；</li><li>理想 LO 的全鏈增益 28.81 dB vs. 帶真實 VCO 的 28.7 dB。</li></ol>
+<p>兩種方法對得上，才相信這個網表沒有接錯。</p></blockquote>
+<hr>
+<h2>步驟 7：全晶片佈局</h2>
+<div class="fig"><img src="img/p_lay_chip.png"><div class="cap">全晶片佈局 1.86 × 1.50 mm（取自原專案，含 Metal1 接地面）</div></div>
+<div class="fig"><img src="img/p_lay_chip_nofill.png"><div class="cap">同一佈局隱藏接地面，看得到所有繞線</div></div>
+<h3>Floorplan（區塊擺放）</h3>
+<table><tr><th>位置</th><th>內容</th><th>理由</th></tr><tr><td>左側</td><td>RF GSG 焊墊＋LNA（三顆電感）</td><td>RF 輸入路徑最短</td></tr><tr><td>中央</td><td>混頻器與 VCO</td><td>VCO 同時要餵混頻器和緩衝器</td></tr><tr><td>右側</td><td>LO 緩衝器、低通、Wilkinson，LO 焊墊在上下緣</td><td>LO 輸出遠離 RF 輸入</td></tr><tr><td>左下</td><td>偏壓</td><td></td></tr><tr><td>各電源焊墊旁</td><td>去耦電容</td><td>去耦要「就近」（第 10 節）</td></tr></table>
+<h3>層別分配</h3>
+<table><tr><th>金屬</th><th>用途</th></tr><tr><td>Metal5（11 kÅ 厚）</td><td>RF／LO 訊號、螺旋電感</td></tr><tr><td>Metal4</td><td>電源、V_B</td></tr><tr><td>Metal3</td><td>V_BT、V_TUNE、I_BIAS</td></tr><tr><td>Metal2</td><td>兩個共模電壓</td></tr><tr><td>Metal1</td><td>整面接地，電感、MIM、焊墊周圍挖空</td></tr></table>
+<p><b>先定層別規則，再畫線</b>。這樣交叉的線不會撞在同一層，寄生也比較好估。</p>
+<h3>產生佈局</h3>
+<p>佈局由程式產生（和第二章同一套方法）：gLayout 產生電晶體，其餘（被動元件、繞線、接地面、焊墊）由 <code>layout_top.py</code>＋<code>lay_lib.py</code> 用 KLayout API 畫出。</p>
+<pre><code>D:\cursor\openPDK\tools\glayout-venv\python.exe layout_top.py      # 在 Windows 執行</code></pre>
+<p>它同時寫出三個檔：<code>lay/rx5g_top.gds</code>、<code>lay/routes.json</code>（每段走線的 R、C、L）、<code>lay/area.json</code>（各區塊面積）。<b>本章重跑時沒有重新產生佈局</b>：一旦重產，<code>routes.json</code> 就會改變，原報告的佈局後數字就不再是對照基準（README 也這樣提醒）。</p>
+<blockquote><p><b>原專案踩過的坑</b>：最早的版本把 MetalTop（53/0）當成頂層金屬，但那一層只存在於 6 層金屬製程；本製程是 5 層，頂層是 Metal5（81/0）。<b>佈局前先對照 PDK 的圖層表和製程選項</b>（第二章 2.2 節）。</p></blockquote>
+<hr>
+<h2>步驟 8：DRC 與 LVS-lite</h2>
+<h3>8.1 全晶片 DRC</h3>
+<p>原專案用 gLayout 附帶的規則檔副本跑全晶片 DRC，約 25 分鐘，<b>0 個違規</b>。本章在 WSL 改用 <b>ciel 安裝的 PDK 官方規則檔</b>、相同的製程選項（5LM、11 kÅ、MIM option A）重跑（約 11 分鐘）：</p>
+<pre><code>cd /mnt/d/cursor/openPDK/docs/rx5g_system_tutorial
+bash tools/chip_drc.sh main
+bash tools/chip_drc.sh density</code></pre>
+<p>結果<b>不是 0</b>：</p>
+<table><tr><th>檢查</th><th>違規</th><th>內容</th></tr><tr><td>主規則</td><td><b>MSLOT.1 × 4</b></td><td>「寬度超過 30 µm 的金屬必須開槽（slot）」。其中一處是整面 Metal1 接地面（1860 × 1500 µm 的一整片），另外三處是約 50–75 µm 寬的金屬板（去耦電容附近、焊墊區、區塊間的電源帶）</td></tr><tr><td>密度</td><td><b>7 項</b>（其中 M5.4 與 MT.3 在 5 層金屬製程是同一層 Metal5，實際是 6 個問題）</td><td>晶片沒有做填充：Metal2–5 覆蓋率只有 9–11 %（規定 &gt; 30 %）、Poly2 0.1 %（&gt; 14 %）、COMP 不足（&gt; 25 %）。Metal1 因為整面接地，覆蓋率 75 % 反而過關</td></tr></table>
+<div class="fig"><img src="img/t06_chip_drc.png"><div class="cap">全晶片 DRC 結果（PDK 官方規則檔）</div></div>
+<p>為什麼原專案沒有抓到？規則檔版本不同：gLayout 附帶的是較舊的副本，沒有包含金屬開槽規則；密度則是另外一份規則檔，原專案沒有跑。</p>
+<p>這兩項都是<b>真正下線前必須補的工作</b>：</p>
+<ul><li><b>金屬開槽</b>：大片金屬在製程中會因為應力和化學機械研磨（CMP）而變形、剝離。接地面要改成網格（mesh）或開規律的槽；寬電源帶也要開槽或拆成幾條並聯。</li><li><b>填充</b>：用第二章的 PDK 填充腳本，在空白處補上假金屬。射頻電路要在電感、MIM、傳輸線周圍畫禁止填充區。</li></ul>
+<blockquote><p><b>教訓</b>：DRC 的「0 違規」只對<b>那一份規則檔</b>有效。正式下線前，一定要用晶圓廠（或共乘服務）指定的<b>最新</b>規則檔，而且主規則、密度、天線都要跑（第二章第 9 節）。</p></blockquote>
+<h3>8.2 LVS-lite（連通性檢查）</h3>
+<p>原專案沒有做第二章那種完整的元件級 LVS，而是做了一個「LVS-lite」：從佈局抽出金屬和 Via 的連通關係，再用每個端點上的文字標籤檢查——<b>同一條網路有兩個名字就是短路，同一個名字落在兩條網路就是斷路</b>。</p>
+<pre><code>klayout -b -r tools/klayout_run.py -rd script=lvs_lite.py</code></pre>
+<div class="fig"><img src="img/t05_lvs_lite.png"><div class="cap">LVS-lite：333 個標籤、38 條網路，無短路、無斷路</div></div>
+<p>（<code>lvs_lite.py</code> 用到 <code>klayout.db</code> 這個 Python 模組；WSL 的 Python 3.14 沒有它的套件，<code>tools/klayout_run.py</code> 讓它在 KLayout 內建的 Python 裡執行，介面完全相同。）</p>
+<blockquote><p><b>LVS-lite 不等於 LVS</b>：它不檢查元件（電晶體尺寸、電容值），而且沒有打標籤的線短路或斷路它看不到。第二章的完整 LVS 會抽出每一顆元件和參數。真正下線前，應該對每個區塊做完整 LVS。</p></blockquote>
+<hr>
+<h2>步驟 9：寄生抽出</h2>
+<p>佈局上每一段金屬都是一個小電阻、小電感，再加上對地電容。<code>layout_top.py</code> 畫每段走線時，同時依長度、寬度、層別算出：</p>
+<ul><li>R = 片電阻 × 長度 ／ 寬度（片電阻取自 PDK）</li><li>C = 面積電容 + 邊緣電容（對基板）</li><li>L = Grover 直線電感公式</li></ul>
+<p>存進 <code>lay/routes.json</code>，共 53 段。影響 RF 最大的幾段：</p>
+<table><tr><th>網路</th><th>層</th><th>長度</th><th>R</th><th>C</th><th>L</th></tr><tr><td>lnaout（LNA → 混頻器）</td><td>M5</td><td>753.8 µm</td><td>8.94 Ω</td><td>73.4 fF</td><td>851 pH</td></tr><tr><td>tp_mix（VCO → 混頻器 LO+）</td><td>M5</td><td>283.0 µm</td><td>1.89 Ω</td><td>28.0 fF</td><td>277 pH</td></tr><tr><td>tp_buf（VCO → 緩衝器）</td><td>M5</td><td>491.0 µm</td><td>3.27 Ω</td><td>48.6 fF</td><td>535 pH</td></tr><tr><td>s1（M1 源極 → L_S）</td><td>M5</td><td>106.4 µm</td><td>0.53 Ω</td><td>11.9 fF</td><td>79 pH</td></tr></table>
+<p>（數值取自原專案報告。）</p>
+<p><b>放進網表的方法很重要</b>：跨區塊的長線用「串聯 R–L，兩端各 C/2 對地」；區塊內的短線只加對地電容。</p>
+<blockquote><p><b>原專案最慘痛的教訓（HANDOFF.md 稱為「血淚教訓」）</b>：同一組電源有很多分支，最早的模型把所有分支的電阻<b>串成一條</b>放進網表，等於假裝所有電流都流過全部的線——模型裡的電源阻抗被嚴重高估，LNA 增益「崩潰」。正確做法是<b>依實際拓樸分段</b>：焊墊 → 去耦電容一段、去耦電容 → 各個負載各一段。寄生模型錯了，佈局後模擬就會帶你去修一個不存在的問題。</p></blockquote>
+<hr>
+<h2>步驟 10：佈局後模擬與除錯</h2>
+<p>這是整個專案<b>最花時間、也最能學到東西</b>的一步。</p>
+<div class="fig"><img src="img/p_fig_lna_gain.png"><div class="cap">佈局前後的增益，以及逐組加入寄生、逐項修正（取自原專案）</div></div>
+<p>第一次把寄生加回去，焊墊到混頻器閘極的增益從 <b>25.8 dB 掉到 12.3 dB</b>，系統轉換增益只剩約 16 dB。除錯過程：</p>
+<table><tr><th>步驟</th><th>方法</th><th>發現</th><th>處置</th><th>增益</th></tr><tr><td>0</td><td>全部寄生</td><td>—</td><td>—</td><td>12.3 dB</td></tr><tr><td>1</td><td><b>一組一組</b>加回寄生</td><td>只加 VDD18 就掉到 14.4 dB；LNA 內部線只掉 0.6 dB；lnaout 掉 2.3 dB</td><td>鎖定電源線</td><td>—</td></tr><tr><td>2</td><td>檢查電源模型</td><td>分支電阻被串在一起（第 9 節）</td><td>依拓樸分段</td><td>改善</td></tr><tr><td>3</td><td>檢查佈局</td><td>疊接閘極經 720 µm 細線才到去耦電容，GHz 下不是交流地</td><td>就近加 7 pF 的 C_DL</td><td>20.8 dB</td></tr><tr><td>4</td><td>檢查 LNA 局部</td><td>M1 源極到 L_S 有 0.5 µm 寬的窄頸（5.6 Ω），NF 2.27 → 3.11 dB</td><td>改走 8 µm 寬 Metal5（0.53 Ω）</td><td>NF 回到 2.57 dB</td></tr><tr><td>5</td><td>看頻率響應</td><td>汲極諧振被走線電容拉到 3.28 GHz</td><td>C_D 從 0.29 重掃到 0.21 pF</td><td>23.8 dB</td></tr><tr><td>6</td><td>看 LO 頻率</td><td>佈局後 VCO 頻率下移</td><td>V_TUNE 0.68 → 0.72 V，把 IF 鎖回 100 MHz</td><td>系統 28.6 dB</td></tr></table>
+<p>驗證最後的狀態：</p>
+<pre><code>python3 system.py post vt=0.72</code></pre>
+<p>原報告：佈局後系統轉換增益 <b>28.6 dB</b>，LO 3.601 GHz。本章重跑：LO 3.602 GHz、28.1 dB（差 0.5 dB，見下方「模擬器版本」）。</p>
+<blockquote><p><b>模擬器版本也是設計條件</b>：本章把同一份佈局後網表，分別用 WSL 的 ngspice 45.2 和 Windows 上的 ngspice-41 跑，<b>LO 頻率差了 40 MHz</b>（3.602 vs. 3.562 GHz）。原報告用的是 ngspice 47，它的 LO（3.601 GHz）和 45.2 一致；剩下 0.5 dB 的增益差，推測來自 45 與 47 之間的差異（手邊沒有 47，無法確認）。LNA 這種小訊號電路在三個版本間幾乎完全一致，但<b>大訊號的振盪器對模擬器的數值方法很敏感</b>。報告每個數字都要註明模擬器版本。</p></blockquote>
+<p><b>這一步的方法論</b>：</p>
+<ol><li><b>二分法找問題</b>：寄生分組、一組一組加，比一次全加然後猜原因快得多。</li><li><b>先確認模型，再改電路</b>：第 2 步發現一半的「問題」來自模型錯誤。</li><li><b>成對調整</b>：佈局後頻率偏了，要<b>先鎖頻率</b>（V_TUNE 讓 IF = 100 MHz），<b>再比增益</b>。否則你比較的是兩個不同頻率點的增益。</li><li><b>剩下的問題要誠實寫下來</b>：lnaout 還有 754 µm，造成約 2 dB 損失；要修必須重新擺放（VCO 擋在中間），原專案沒做，寫進了「尚未完成」。</li></ol>
+<hr>
+<h2>步驟 11：系統指標</h2>
+<h3>11.1 P1dB 與 IIP3（線性度）</h3>
+<pre><code>python3 sys_meas.py           # P1dB
+python3 sys_meas.py 4 iip3    # IIP3（4 個平行行程）</code></pre>
+<ul><li><b>P1dB = −25.7 dBm</b>：轉換增益比小訊號值掉 1 dB 時的輸入功率。</li><li><b>IIP3 = −16.0 dBm</b>：雙音測試，3.500 與 3.540 GHz，在 −40 到 −35 dBm 擬合。和經驗值 P1dB + 9.6 dB 一致。</li></ul>
+<blockquote><p><b>重現時的坑：腳本裡的常數沒有跟著版本更新</b>。<code>sys_meas.py</code> 寫死 <code>VT_POST = 0.705</code>，這是 <b>v1.0 佈局</b>鎖在 3.6 GHz 的 V_TUNE；目前的 GDS 是 v1.1（縮小晶粒、修正緩衝器走線），鎖定值變成 0.72 V。原報告也寫明 P1dB、IIP3、系統 NF「仍用 v1.0 的長暫態」。所以直接重跑 <code>sys_meas.py</code>，得到的是 v1.1 佈局配上錯誤 V_TUNE 的結果：LO 3.593 GHz、小訊號 CG 27.94 dB、P1dB 約 −23.2 dBm，和報告對不上。</p>
+<p><b>教訓</b>：會隨版本改變的條件（V_TUNE、C_D、佈局版本）不要寫死在各個腳本裡，應該放在 <code>design.py</code> 這種單一來源，或至少在報告中註明每個數字是哪一版佈局、哪個條件下的結果。</p>
+<p>本章用 V_TUNE = 0.72 V 補跑了 v1.1 的線性度（<code>run_all.sh</code> 步驟 17、18）：LO 3.602 GHz、小訊號 CG 28.12 dB、<b>P1dB −26.9 dBm</b>、IIP3（報告的算法）<b>−15.9 dBm</b>。</p></blockquote>
+<blockquote><p><b>一定要檢查 IM3 的斜率</b>。三階互調產物的功率隨輸入功率以<b>每 1 dB 上升 3 dB</b> 增加；斜率不是 3，就表示量到的不是（或不只是）IM3。雙音測試會產生兩個 IM3：2f1 − f2 = 3.46 GHz（降頻後在 IF ≈ 140 MHz）與 2f2 − f1 = 3.58 GHz（IF ≈ 20 MHz）。本章把兩個分開檢查（<code>tools/linearity.py</code>）：</p>
+<table><tr><th>資料</th><th>下側 IM3（IF ≈ 140 MHz）</th><th>上側 IM3（IF ≈ 20 MHz）</th><th>報告的算法（兩者 dB 平均）</th></tr><tr><td>原報告 v1.0</td><td>斜率 1.71，IIP3 −15.2 dBm</td><td>斜率 2.16，IIP3 −16.8 dBm</td><td>−16.0 dBm</td></tr><tr><td>本章 v1.1（V_TUNE 0.72）</td><td><b>斜率 3.03，IIP3 −14.3 dBm</b></td><td>斜率 2.71，IIP3 −17.4 dBm</td><td>−15.9 dBm</td></tr><tr><td>本章 v1.1（誤用 V_TUNE 0.705）</td><td>斜率 2.96，IIP3 −14.4 dBm</td><td>斜率 1.56，IIP3 −19.3 dBm</td><td>−16.9 dBm</td></tr></table>
+<div class="fig"><img src="img/f2_iip3_slope.png"><div class="cap">雙音測試：基頻與兩個 IM3 產物對輸入功率（左：原報告資料；右：本章 v1.1 重跑）</div></div>
+<p>原報告的資料，兩個產物的斜率都不是 3（左圖低輸入功率時 IM3 卡在 −70～−80 dBm 的雜訊底），所以 −16.0 dBm 並不可靠——報告說已經修正了頻譜洩漏，但依這個檢查，修正並不完全。落在 IF 很低（約 13–20 MHz）的那個產物，最容易被直流附近的低頻成分和窗函數洩漏汙染。本章 v1.1 的下側產物斜率 3.03，可信度最高，<b>IIP3 約 −14.3 dBm</b>。</p>
+<div class="fig"><img src="img/t07_linearity.png"><div class="cap">用報告的算法與逐一檢查斜率的結果</div></div>
+<p>實驗室量測也一樣：用頻譜分析儀量 IIP3 時，至少量三個輸入功率，確認 IM3 斜率是 3、基頻斜率是 1，才在線性區做外插。</p></blockquote>
+<div class="fig"><img src="img/p_fig_sys_lin.png"><div class="cap">左：CG 對輸入功率；右：雙音基頻與 IM3（取自原專案）</div></div>
+<blockquote><p><b>量測方法的坑</b>：第一次做雙音時用 10 MHz 間距加 Hann 窗，IM3 落在主頻旁邊 2 個頻點內，量到的其實是<b>頻譜洩漏</b>（斜率 1 而不是 3）。改成 40 MHz 間距加 Blackman–Harris 窗才正確。<b>檢查方法：IM3 對輸入功率的斜率必須是 3。</b>這和實驗室用頻譜分析儀量 IIP3 時要注意 RBW、確認斜率是同一件事。</p></blockquote>
+<h3>11.2 系統雜訊指數</h3>
+<p>ngspice 的 <code>.noise</code> 是小訊號分析，<b>不能帶著大訊號 LO 一起算</b>，混頻器的雜訊要用暫態算：在每個雜訊源（通道、閘極電阻、多晶電阻、電感損耗、走線、50 Ω 源）放一個 TRNOISE 雜訊電流源，跑 1.2 µs 暫態，比較「所有雜訊源都開」與「只有 50 Ω 源」的 IF 輸出雜訊密度：</p>
+<pre><code>F = S_out,all ／ S_out,source</code></pre>
+<pre><code>python3 nf_sys.py cal            # 校正 TRNOISE 的密度
+python3 nf_sys.py lna            # 用同一方法算 LNA，對照 .sp
+python3 nf_sys.py sys 1.2e-6     # 全系統（約 10 分鐘）
+python3 nf_band.py               # 40–160 MHz 平均</code></pre>
+<p>原報告：系統 SSB NF = <b>3.3 dB</b>（1σ 約 0.6 dB），比 LNA 單級的 2.57 dB 高 0.7 dB，差的就是混頻器。本章重跑得到 <b>3.66 dB</b>（115 個頻點），在一個標準差內——暫態雜訊用的是隨機雜訊源，每次結果本來就不同。同一次的窄窗（80–120 MHz）值是 2.70 dB，正好示範了下面的坑。</p>
+<div class="fig"><img src="img/t08_noise.png"><div class="cap">LNA 暫態雜訊對照（Av 5.58 dB vs. S21 5.59 dB）、全系統暫態雜訊、40–160 MHz 平均</div></div>
+<blockquote><p><b>統計的坑</b>：<code>nf_sys.py sys</code> 會印出 80–120 MHz 窄窗的值，每次重跑會在 1–4 dB 之間跳——頻點太少，雜訊估計本身就是隨機變數。<b>要報告的是 40–160 MHz 的平均（約 115 個頻點）</b>。量測雜訊指數時，也要注意平均次數和頻寬。</p></blockquote>
+<blockquote><p><b>SSB 與 DSB</b>：本設計沒有鏡像抑制，鏡像頻段的雜訊也會降到 IF。文獻的系統 NF 常是 DSB（數值好看約 3 dB），比較時要寫清楚定義。</p></blockquote>
+<h3>11.3 VCO 相位雜訊</h3>
+<p>ngspice <b>沒有週期穩態（PSS）分析</b>，不能直接模擬振盪器的相位雜訊。原專案改用 <b>Leeson 公式</b>，所有係數都從同一份佈局後網表取得：振幅、槽路 Q、交叉對的雜訊係數 γ 與閃爍角頻率。</p>
+<pre><code>python3 pn_vco.py</code></pre>
+<p>1 MHz 偏移：只算熱雜訊 −122 dBc/Hz，加上元件閃爍角後 −104 dBc/Hz（本章重跑 −103.6 dBc/Hz；交叉對 gm = 8.94 mS、γ = 0.63）。<b>這不是 PSS 結果</b>，是有根據的估計——報告裡把方法、假設和誤差方向都寫出來了（例如差動對稱通常會壓低 1/f³ 角，所以 −104 偏保守）。</p>
+<div class="fig"><img src="img/p_fig_vco_pn.png"><div class="cap">VCO 相位雜訊的 Leeson 估計（取自原專案）</div></div>
+<blockquote><p><b>專案寫作的原則</b>：工具做不到的分析，<b>可以用合理的替代方法，但要寫明是替代方法、寫明假設</b>。不要把估計值當成模擬值報告。</p></blockquote>
+<hr>
+<h2>步驟 12：製程角、功耗面積、報告與交接</h2>
+<h3>12.1 製程角</h3>
+<p>LNA 已跑過五個角落與 85 °C（第三章第 10 節，佈局後 NF 2.38–2.86 dB）。全系統與 VCO 只有 typical、27 °C——<b>這是原專案已知的缺口</b>。完整的專案應該至少再跑：VCO 調諧範圍在 ss／ff 是否還涵蓋 3.6 GHz、系統轉換增益在各角落的變化。</p>
+<h3>12.2 功耗與面積</h3>
+<div class="fig"><img src="img/p_fig_power_area.png"><div class="cap">功耗與各區塊面積（取自原專案）</div></div>
+<p>總功耗 33.0 mW，其中 VCO＋緩衝器 16.6 mW（緩衝器的 50 Ω 終端是主要代價）。晶片 2.79 mm²，LNA 區塊（三顆電感）0.28 mm² 最大。</p>
+<h3>12.3 和文獻比較</h3>
+<p>報告最後要和同製程節點的文獻比較，<b>而且要誠實寫出比較差的地方</b>。原報告的結論：</p>
+<ul><li><b>較好</b>：轉換增益 28.6 dB 高於多數同級前端；LNA NF 2.57 dB；P1dB −25.7 dBm；功耗 33 mW。</li><li><b>較差</b>：IIP3 −16 dBm 明顯落後（增益做太高）；功耗高於部分文獻（LO 緩衝器）；面積偏大；本作是佈局後模擬，對方多為晶片量測。</li></ul>
+<h3>12.4 交接文件</h3>
+<p><code>HANDOFF.md</code> 是這個專案非常值得學的部分。一份好的交接文件包含：</p>
+<table><tr><th>章節</th><th>內容</th></tr><tr><td>目標與狀態</td><td>做到哪裡、還沒做什麼</td></tr><tr><td>怎麼重現</td><td>工具路徑、指令順序、預期數字</td></tr><tr><td>關鍵設計決策</td><td>為什麼 C_D 是 0.21、為什麼 V_TUNE 是 0.72</td></tr><tr><td><b>坑與「不要再犯」</b></td><td>5LM vs 6LM、電源寄生串聯、窄頸、IIP3 洩漏、NF 窄窗…</td></tr><tr><td>下一步建議</td><td>依優先順序</td></tr></table>
+<blockquote><p>寫交接文件的最好時機是<b>踩到坑的當下</b>，不是專案結束時。</p></blockquote>
+<hr>
+<h2>13. 本章重跑結果 vs. 原報告</h2>
+<p>本章在 WSL（ngspice 45.2、KLayout 0.30.0）把整個專案重跑一次的結果。執行紀錄在 <code>logs/</code>，摘要在 <code>logs/summary.txt</code>（每一步的執行時間；改成單執行緒後全部約 25 分鐘，其中系統雜訊暫態約 10 分鐘）：</p>
+<div class="fig"><img src="img/t09_summary.png"><div class="cap">run_all.sh 的執行摘要</div></div>
+<table><tr><th>步驟</th><th>項目</th><th>本章重跑</th><th>原報告</th><th>判定</th></tr><tr><td>5.1</td><td>LNA 佈局前：S11／NF（<code>.sp</code>）</td><td>−14.5 dB／2.27 dB</td><td>−14.5 dB／2.27 dB</td><td>✅ 相同</td></tr><tr><td>5.1</td><td>LNA 佈局後：S11／NF</td><td>−14.1 dB／2.57 dB</td><td>−14.1 dB／2.57 dB</td><td>✅ 相同</td></tr><tr><td>12.1</td><td>LNA 製程角 NF（tt／ff／ss／fs／sf／85 °C）</td><td>2.57／2.38／2.86／2.43／2.75／2.79 dB</td><td>同左</td><td>✅ 相同</td></tr><tr><td>5.2</td><td>混頻器 CG、電流</td><td>9.02 dB、2.69 mA</td><td>9.0 dB、2.69 mA</td><td>✅ 相同</td></tr><tr><td>5.2</td><td>CG 對 LO 振幅／R_L</td><td>0.45 V 以上飽和（8.2–9.2 dB）；R_L 1–1.3 kΩ 最高</td><td>同</td><td>✅ 相同</td></tr><tr><td>5.3</td><td>VCO 頻率、LO 輸出、HD2／HD3</td><td>3.5975 GHz、−18.4 dBm、−49.0／−66.5 dBc</td><td>同</td><td>✅ 相同</td></tr><tr><td>5.3</td><td>VCO 調諧範圍</td><td>3.454–3.920 GHz</td><td>3.454–3.927 GHz</td><td>✅ 相同</td></tr><tr><td>5.4</td><td>LO 鏈 S21 @ f_LO／2f_LO</td><td>−5.4／−29.8 dB</td><td>−5.4／−29.7 dB</td><td>✅ 相同</td></tr><tr><td>6</td><td>系統佈局前 CG（C_D 0.29 pF、V_TUNE 0.68 V）</td><td>30.08 dB</td><td>30.1 dB</td><td>✅ 相同</td></tr><tr><td>6</td><td>同上但用 <code>design.py</code> 目前的 C_D（0.21 pF）</td><td>27.1 dB</td><td>—</td><td>⚠️ 條件不同（見步驟 6）</td></tr><tr><td>8</td><td>LVS-lite</td><td>333 標籤、38 網路、無短路／斷路</td><td>同</td><td>✅ 相同</td></tr><tr><td>8</td><td>全晶片 DRC（PDK 官方規則檔）</td><td>MSLOT.1 × 4、密度 × 7</td><td>0 markers（gLayout 規則檔副本）</td><td>🆕 新發現（見步驟 8）</td></tr><tr><td>10</td><td>系統佈局後 CG（V_TUNE 0.72 V）</td><td>28.1 dB，LO 3.602 GHz</td><td>28.6 dB，LO 3.601 GHz</td><td>≈ 差 0.5 dB（模擬器版本，見步驟 10）</td></tr><tr><td>10</td><td>同一網表改用 ngspice-41</td><td>LO 3.562 GHz</td><td>—</td><td>🆕 版本差 40 MHz</td></tr><tr><td>11.1</td><td>P1dB</td><td>−26.9 dBm（v1.1，V_TUNE 0.72）</td><td>−25.7 dBm（v1.0）</td><td>⚠️ 佈局版本不同</td></tr><tr><td>11.1</td><td>IIP3（報告的算法）</td><td>−15.9 dBm</td><td>−16.0 dBm</td><td>✅ 相同</td></tr><tr><td>11.1</td><td>IIP3（只用斜率 ≈ 3 的 IM3）</td><td>−14.3 dBm（斜率 3.03）</td><td>—</td><td>🆕 見步驟 11.1</td></tr><tr><td>11.2</td><td>系統 SSB NF（40–160 MHz 平均）</td><td>3.66 dB</td><td>3.3 dB（1σ ≈ 0.6 dB）</td><td>✅ 一個標準差內</td></tr><tr><td>11.2</td><td>理想 LO 的 CG／鏡像 CG</td><td>28.85／25.78 dB</td><td>28.81／25.8 dB</td><td>✅ 相同</td></tr><tr><td>11.3</td><td>相位雜訊 @ 1 MHz（含閃爍角）</td><td>−103.6 dBc/Hz</td><td>−104 dBc/Hz</td><td>✅ 相同</td></tr></table>
+<p>總結：<b>所有區塊和佈局前系統都完全重現</b>；差異都找得到原因——條件沒記錄（C_D、V_TUNE）、模擬器版本、雜訊暫態的統計誤差。另外有兩項是原報告沒有發現的：PDK 官方規則檔的金屬開槽與密度違規，以及 IIP3 資料的 IM3 斜率問題。</p>
+<blockquote><p><b>重現別人的專案</b>本身就是一項重要的工程能力。「對不上」的時候，不要急著懷疑自己或懷疑原作者，先一項一項排除：條件（偏壓、調諧值、佈局版本）→ 工具版本 → 統計誤差 → 方法本身。這一節的每一列，都是照這個順序查出來的。</p></blockquote>
+<hr>
+<h2>14. 還沒完成的事：給你的專題題目</h2>
+<p>依原專案的「尚未完成」與本章的分析，按難度排列：</p>
+<ol><li><b>全系統製程角</b>：VCO 調諧範圍、系統轉換增益在 ss／ff／85 °C 下的表現（只需要跑模擬）。</li><li><b>LNA 的 ff 角頻寬</b>：S11 &lt; −10 dB 在 ff 角從 3.45 GHz 才開始，沒蓋住 n78 下緣（第三章練習 1）。</li><li><b>完整 LVS</b>：用第二章的方法，對每個區塊做元件級 LVS。</li><li><b>縮短 lnaout</b>：重新擺放，讓混頻器靠近 LNA，回收約 2 dB 增益。需要重跑步驟 7–12。</li><li><b>ESD 保護</b>：所有焊墊都還沒有 ESD。RF 輸入的 ESD 電容要一起放進 LNA 的匹配設計。</li><li><b>鏡像抑制</b>：改成 I/Q 正交混頻器加多相濾波器，處理落在頻段內的 3.7 GHz 鏡像。這是一個完整的新專案。</li><li><b>改善線性度</b>：降低 LNA 到混頻器的增益、或改善混頻器的線性度，把 IIP3 推到 −10 dBm 以上（回到第 2 步的預算表重新分配）。</li></ol>
+<hr>
+<h2>附錄 A：建議的專題時程（一學期）</h2>
+<table><tr><th>週</th><th>步驟</th><th>產出</th></tr><tr><td>1–2</td><td>1–3 規格、預算、架構</td><td>規格表、預算表、方塊圖</td></tr><tr><td>3–6</td><td>4–5 區塊設計</td><td><code>design.py</code>、每個區塊的測試平台與結果</td></tr><tr><td>7</td><td>6 系統組裝</td><td>佈局前系統模擬</td></tr><tr><td>8–10</td><td>7–9 佈局、DRC、LVS、寄生</td><td>GDS、0 違規、連通無誤</td></tr><tr><td>11–13</td><td>10 佈局後除錯</td><td>修正紀錄、佈局後結果</td></tr><tr><td>14–15</td><td>11–12 系統指標、角落、報告</td><td>報告 PDF、HANDOFF.md</td></tr><tr><td>16</td><td>口頭報告</td><td></td></tr></table>
+<p><b>佈局後除錯（第 11–13 週）一定會比你想的久</b>，原專案的增益崩潰就花了好幾輪。</p>
+<h2>附錄 B：本章工具</h2>
+<table><tr><th>檔案</th><th>用途</th></tr><tr><td><code>tools/setup_workcopy.sh</code></td><td>建立 WSL 工作副本（只改 <code>sim.py</code> 一行）</td></tr><tr><td><code>tools/run_all.sh</code></td><td>依 README 順序重跑整個專案，記錄到 <code>logs/</code></td></tr><tr><td><code>tools/budget.py</code></td><td>系統預算：Friis NF、串接 IIP3、增益取捨圖</td></tr><tr><td><code>tools/chip_drc.sh</code></td><td>用 PDK 官方規則檔跑全晶片 DRC（主規則、密度）</td></tr><tr><td><code>tools/klayout_run.py</code></td><td>在 KLayout 內建 Python 裡執行專案的 <code>lvs_lite.py</code></td></tr><tr><td><code>tools/roadmap.py</code></td><td>路線圖</td></tr></table></body></html>

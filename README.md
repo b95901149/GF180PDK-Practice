@@ -1,0 +1,85 @@
+# GF180PDK 實作練習
+
+> 用開源工具鏈（**Xschem · ngspice · KLayout · Magic/Netgen**）和 GlobalFoundries 0.18 µm **GF180MCU 開源 PDK**，從電路圖一路做到 DRC／LVS 都通過的 GDS。
+> 6 份圖文教材、6 支配音影片、可重跑的腳本。
+> 🌐 課程網頁：**https://b95901149.github.io/GF180PDK-Practice/**
+
+## ⚠️ 先說清楚：這是怎麼做出來的
+
+- 整個專案（環境建置、電路設計、佈局、模擬、教材、影片）是由 **Claude Code（Claude Opus 5.5，Medium 推理強度）** 協助建置與自動開發。
+- repo 作者**沒有太多佈局與電路設計經驗**，工作是**審核 AI 產出的東西**，再決定下一步。
+- 所以目標是**熟悉整套工具鏈**，以及展示「開源 PDK ＋ AI 助手」讓入門變得多容易；**不是**要做高性能的晶片。書中的 LNA、混頻器等規格與數據是學習範例，不保證可量產、也未經過實際流片與量測。
+- 教學對象：修過基礎微波系統導論、但沒有太多量測與 EDA 經驗的學生。
+
+## PDK 到底有多好上手？
+
+| | |
+|---|---|
+| ![sweep](assets/img/c1_sweep.png) | ![tb](assets/img/c1_tb.png) |
+| **一行指令查電晶體參數**（ch1）：從 60 個元件的目錄挑出 `nfet_03v3`，直接掃 Id–Vgs。 | **畫圖即模擬**（ch1）：Xschem 內建 PDK 元件符號，畫完就能網表、跑 ngspice。 |
+| ![layout](assets/img/c2_layout.png) | ![lvs](assets/img/c2_lvs.png) |
+| **參數化元件佈局**（ch2）：用腳本產生電晶體，加 GSG pad 與 MIM 電容。 | **DRC／LVS 自動檢查**（ch2）：規則檔現成，LVS 一行比對通過。 |
+
+## 一路走到整顆晶片
+
+| | |
+|---|---|
+| ![block](assets/img/c4_block.png) | ![chip4](assets/img/c4_chip.png) |
+| **接收前端系統**（ch4）：LNA → 混頻器 ← VCO／LO 緩衝器，1.86 × 1.50 mm。 | **全晶片佈局**（ch4）：含 seal ring 與金屬填充。 |
+| ![gain](assets/img/c3_gain.png) | ![corners](assets/img/c5_corners.png) |
+| **LNA 設計**（ch3）：手算起點 → 最佳化 → 佈局後修正。 | **v2 改善**（ch5）：15 個製程角的佈局後模擬。 |
+| ![esd](assets/img/c5_esd.png) | ![chip5](assets/img/c5_chip.png) |
+| **RF 輸入 ESD 保護**（ch5）。 | **v2 全晶片**（ch5）：全晶片 LVS match。 |
+
+## 課程內容
+
+| 章 | 主題 | 教材 | 影片 |
+|---|---|---|---|
+| ch0 | 起點報告：ngspice 模擬 ↔ ADS 一致性比對 | [md](chapters/00-ngspice-ads-report/GUIDE_ngspice_LNA.md) · [pdf](chapters/00-ngspice-ads-report/GUIDE_ngspice_LNA.pdf) · [比對報告](chapters/00-ngspice-ads-report/ads_consistency/report.pdf) | [▶ YouTube](https://youtu.be/Z3XDuYYxHmo) |
+| ch1 | PDK 元件導覽與 Xschem 繪圖 | [md](chapters/01-pdk-xschem/GUIDE_PDK_Xschem_WSL.md) · [pdf](chapters/01-pdk-xschem/GUIDE_PDK_Xschem_WSL.pdf) | [▶ YouTube](https://youtu.be/1cRDTIwkcOw) |
+| ch2 | 佈局、DRC 與 LVS，到送廠 GDS | [md](chapters/02-layout-drc-lvs/GUIDE_Layout_DRC_WSL.md) · [pdf](chapters/02-layout-drc-lvs/GUIDE_Layout_DRC_WSL.pdf) | [▶ YouTube](https://youtu.be/N-MNAevWBaY) |
+| ch3 | RX-5G LNA 設計實戰 | [md](chapters/03-lna-design/GUIDE_LNA_Design.md) · [pdf](chapters/03-lna-design/GUIDE_LNA_Design.pdf) | [▶ YouTube](https://youtu.be/4gvlmiyZvYQ) |
+| ch4 | RX-5G 接收前端系統專案（12 步） | [md](chapters/04-rx5g-system/GUIDE_RX5G_System.md) · [pdf](chapters/04-rx5g-system/GUIDE_RX5G_System.pdf) | [▶ YouTube](https://youtu.be/UiMsoICPFAQ) |
+| ch5 | 改善計畫：七個問題到 v2 晶片 | [md](chapters/05-rx5g-improve/GUIDE_RX5G_Improve.md) · [pdf](chapters/05-rx5g-improve/GUIDE_RX5G_Improve.pdf) | [▶ YouTube](https://youtu.be/5IbNAnoHK3Y) |
+
+建議順序 ch1 → ch2 → ch3 → ch4 → ch5；ch0 是整件事的起點，想先確認「開源模擬可不可信」可先讀。
+
+## Claude 資源耗用
+
+ch1–ch5 教材由一個連續的 Claude Opus 5.5 對話完成（2026-12-04 20:14 → 12-05 10:57，UTC+8）：
+
+| 章 | 呼叫次數 | 輸出 tokens | 寫入快取 | 讀取快取 |
+|---|--:|--:|--:|--:|
+| ch1 | 112 | 129,994 | 316,381 | 26,016,005 |
+| ch2 | 106 | 148,536 | 260,314 | 50,997,732 |
+| ch3 | 33 | 64,287 | 118,922 | 22,541,957 |
+| ch4 | 113 | 123,436 | 316,433 | 82,252,733 |
+| ch5 | 407 | 394,594 | 901,230 | 92,309,650 |
+| **合計** | **771** | **860,847** | **1,913,280** | **274,118,077** |
+
+ch0 與更早的 RX-5G 設計是在另一台電腦完成，沒有對話紀錄可統計。方法、欄位意義與限制見 [docs/USAGE.md](docs/USAGE.md)；統計腳本 [tools/claude_usage.py](tools/claude_usage.py)。
+
+## 自己動手
+
+1. 安裝 WSL Ubuntu 與工具：[docs/INSTALL.md](docs/INSTALL.md)。
+2. PDK 說明：[docs/GF180-ngspice-models.md](docs/GF180-ngspice-models.md)。
+3. 從 [ch1](chapters/01-pdk-xschem/GUIDE_PDK_Xschem_WSL.md) 開始。各章 `tools/` 有產圖與資料的腳本。
+
+## Repo 結構
+
+```
+index.html, site-data.js     課程網頁（GitHub Pages）
+chapters/00..05-*/           各章教材（md/pdf/html）、img、data、tools、字幕 srt
+assets/img/                  README 與網頁用的精選圖
+docs/                        INSTALL、PDK 筆記、USAGE、PLAN、交接包說明
+youtube/                     上傳輔助頁與準備腳本（mp4 不進版控）
+tools/                       claude_usage.py、build_site_data.py
+```
+
+影片檔（mp4）放在 YouTube，不放在 repo；網頁用內嵌播放。
+
+## 授權與免責
+
+- 本 repo 的文字、圖與腳本：見 [LICENSE](LICENSE)。
+- GF180MCU PDK、Xschem、ngspice、KLayout 等屬各自作者與授權，這裡只引用與示範。
+- 內容由 AI 產生並經作者審核，可能有錯；請以實際製程文件與規則為準。

@@ -1,0 +1,14 @@
+# xschemrc for the PDK / Xschem tutorial (WSL Ubuntu)
+# 1) load the PDK's own xschemrc: symbol library path + $180MCU_MODELS (ngspice model folder)
+if {![info exists env(PDK_ROOT)] || $env(PDK_ROOT) eq {}} { set env(PDK_ROOT) /root/.ciel }
+if {![info exists env(PDK)] || $env(PDK) eq {}} { set env(PDK) gf180mcuD }
+source $env(PDK_ROOT)/$env(PDK)/libs.tech/xschem/xschemrc
+
+# 2) tutorial folder + the PDK symbols folder itself (so "symbols/nfet_03v3.sym" resolves)
+append XSCHEM_LIBRARY_PATH :$env(PDK_ROOT)/$env(PDK)/libs.tech/xschem/symbols
+append XSCHEM_LIBRARY_PATH :[pwd]
+
+# 3) open our testbench at start, netlists/simulation results go to ./simulations
+set XSCHEM_START_WINDOW {tb_nfet_char.sch}
+set netlist_dir [file normalize [pwd]/simulations]
+set local_netlist_dir 0

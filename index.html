@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GF180PDK 實作練習：用開源工具鏈走完 RF 晶片流程</title>
+<meta name="description" content="GF180MCU 開源 PDK 實作練習：Xschem、ngspice、KLayout，由 Claude Code 協助完成的 6 份圖文教材與影片。">
+<style>
+:root{--bg:#0f1419;--card:#18202a;--fg:#e6edf3;--mut:#9aa7b4;--ac:#4fc3f7;--ok:#7bd88f;--warn:#ffb86b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 "Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif}
+a{color:var(--ac)}main{max-width:1080px;margin:0 auto;padding:0 20px 60px}
+header.hero{padding:56px 20px 36px;text-align:center;background:linear-gradient(160deg,#16222f,#0f1419)}
+header h1{margin:0 0 8px;font-size:2.1rem}header p{color:var(--mut);margin:4px auto;max-width:760px}
+nav{position:sticky;top:0;background:#0f1419ee;backdrop-filter:blur(6px);padding:10px 20px;text-align:center;z-index:5;border-bottom:1px solid #222c38}
+nav a{margin:0 10px;text-decoration:none;font-size:.95rem}
+h2{margin:48px 0 14px;border-left:4px solid var(--ac);padding-left:10px}
+.note{background:#2a2113;border:1px solid #5c4720;border-radius:10px;padding:14px 18px;color:#ffd9a3}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(480px,1fr));gap:20px}
+.card{background:var(--card);border-radius:12px;padding:16px;border:1px solid #232e3b}
+.card h3{margin:.2em 0}.card p{color:var(--mut);margin:.4em 0 .8em}
+.tabbar a.on{background:#1f3a52;border-radius:6px}.pl{opacity:.45}.btns a{display:inline-block;margin:6px 8px 6px 0;padding:6px 14px;border-radius:20px;background:#1f3a52;text-decoration:none}.btns a.yt{background:#7a1f1f}iframe.art{width:100%;height:85vh;border:1px solid #2a3644;border-radius:8px;background:#fff}.vid{aspect-ratio:16/9;background:#0b0f13;border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--mut);overflow:hidden}
+.vid iframe{width:100%;height:100%;border:0}
+.links a{display:inline-block;margin:8px 8px 0 0;padding:4px 12px;border:1px solid #2f3e4e;border-radius:20px;text-decoration:none;font-size:.9rem}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
+.gal figure{margin:0;background:var(--card);border-radius:10px;overflow:hidden}.gal img{width:100%;height:210px;object-fit:contain;background:#fff;display:block}
+.gal figcaption{padding:8px 12px;font-size:.88rem;color:var(--mut)}
+table{border-collapse:collapse;width:100%;font-size:.93rem}th,td{padding:7px 10px;border-bottom:1px solid #222c38;text-align:right}th:first-child,td:first-child{text-align:left}
+th{color:var(--mut)}footer{color:var(--mut);text-align:center;padding:30px}
+</style></head><body>
+<header class="hero"><h1>GF180PDK 實作練習</h1>
+<p>用開源工具鏈 <b>Xschem · ngspice · KLayout · Magic/Netgen</b> 與 GlobalFoundries 0.18 µm（GF180MCU）開源 PDK，從電路圖走到 DRC／LVS 通過的 GDS。</p>
+<p>6 份圖文教材 ＋ 6 支影片，全程由 Claude Code 協助建置。</p></header>
+<nav id="tabs"></nav>
+<main>
+<div id="chap" hidden></div>
+<div id="home">
+<h2 id="about">這個專案是什麼？</h2>
+<div class="note"><b>請先讀這段：</b>整份內容是用 <b>Claude Code（Claude Opus 5.5，Medium 推理強度）</b>協助架設環境並自動開發。作者<b>沒有太多佈局與電路設計經驗</b>，角色是審核 AI 的產出。目的是<b>熟悉整套工具鏈</b>、示範開源 PDK 對教學有多好用，不是做出高性能晶片——書中的規格與數據是學習範例，不代表可量產的設計。</div>
+<p>教學對象是修過基礎微波系統導論、但沒有太多量測與 EDA 經驗的學生。每一章都有逐步操作、截圖、可重跑的腳本與配音影片。</p>
+
+<h2 id="courses">課程（點「在本頁閱讀」直接看文章）</h2><div class="grid" id="cards"></div>
+
+<h2 id="gallery">成果一覽</h2><div class="gal" id="gal"></div>
+
+<h2 id="usage">Claude 資源耗用</h2>
+<p>ch1–ch5 教材由一個連續的 Claude Opus 5.5 對話產出。下表是從對話紀錄統計的 token 數（不換算金額）。ch0 與更早的 RX-5G 設計是另一台電腦完成，沒有紀錄。</p>
+<div style="overflow:auto"><table id="ut"></table></div>
+<p><a id="usagelink" href="docs/USAGE.md">完整說明與統計方法 →</a></p>
+
+<h2 id="how">自己做一遍</h2>
+<ol><li>安裝 WSL Ubuntu，照 <a href="docs/INSTALL.md">INSTALL.md</a> 裝好 PDK 與工具。</li>
+<li>依序讀 ch1 → ch5；每章的 <code>tools/</code> 有產生圖與資料的腳本。</li>
+<li>把 PDK 元件目錄當索引：<a href="chapters/01-pdk-xschem/pdk_catalog.md">pdk_catalog.md</a>。</li></ol>
+</div></main>
+<footer>內容授權與免責見 <a href="LICENSE">LICENSE</a>／README。GF180MCU PDK 屬其原作者與授權條款。</footer>
+<script src="site-data.js"></script>
+<script>
+const S=window.SITE;
+const cards=document.getElementById('cards'),tabs=document.getElementById('tabs'),chap=document.getElementById('chap'),home=document.getElementById('home');
+const ytLink=c=>c.yt?`https://youtu.be/${c.yt}`:'';
+function player(c){return c.yt?`<div class="vid"><iframe src="https://www.youtube-nocookie.com/embed/${c.yt}" allowfullscreen title="${c.title}"></iframe></div>`:'<div class="vid">影片即將上架（YouTube 連結待補）</div>'}
+S.chapters.forEach(c=>{cards.insertAdjacentHTML('beforeend',`<div class="card"><div class="vid">${c.yt?`<iframe src="https://www.youtube-nocookie.com/embed/${c.yt}" allowfullscreen loading="lazy"></iframe>`:'影片即將上架'}</div><h3>${c.title}</h3><p>${c.short}</p><div class="links"><a href="#ch${c.n}">在本頁閱讀</a><a href="${c.pdf}" download>下載 PDF</a>${c.yt?`<a href="${ytLink(c)}" target="_blank" rel="noopener">在 YouTube 開啟</a>`:''}</div></div>`)});
+tabs.innerHTML='<a href="#home" data-k="home">首頁</a>'+S.chapters.map(c=>`<a href="#ch${c.n}" data-k="ch${c.n}">ch${+c.n}</a>`).join('')+(S.planned||[]).map(c=>`<a class="pl" href="#ch${c.n}" data-k="ch${c.n}">ch${+c.n}</a>`).join('')+`<a href="${S.repo}" target="_blank" rel="noopener">GitHub</a>`;
+function route(){const k=(location.hash||'#home').slice(1);tabs.querySelectorAll('a').forEach(a=>a.classList.toggle('on',a.dataset.k===k));
+ const c=S.chapters.find(x=>'ch'+x.n===k),pl=(S.planned||[]).find(x=>'ch'+x.n===k);
+ home.hidden=!!(c||pl);chap.hidden=!(c||pl);
+ if(c){chap.innerHTML=`<h2>${c.title}</h2><p>${c.short}</p>${player(c)}<div class="btns"><a href="${c.pdf}" download>⬇ 下載原始 PDF</a>${c.yt?`<a class="yt" href="${ytLink(c)}" target="_blank" rel="noopener">▶ 在 YouTube 開啟</a>`:''}<a href="${c.folder}" target="_blank" rel="noopener">GitHub 原始檔</a><a href="${c.html}" target="_blank">單獨開啟文章</a></div><iframe class="art" src="${c.html}" title="${c.title}"></iframe>`}
+ else if(pl){chap.innerHTML=`<h2>${pl.title}</h2><p>這一章預留給後續內容，尚未上線。新增章節的方法：把資料夾放進 <code>chapters/</code>，在 <code>tools/build_site_data.py</code> 的 <code>CH</code> 加一筆，重新執行即可。</p>`}
+ window.scrollTo(0,0)}
+addEventListener('hashchange',route);route();
+const G=[['c1_sweep','ch1 查電晶體參數：一行指令掃出 Id–Vgs'],['c1_tb','ch1 在 Xschem 畫完的測試平台'],['c1_waves','ch1 ngspice 模擬波形'],
+['c2_layout','ch2 共源極放大級佈局（KLayout）'],['c2_chip','ch2 含 seal ring 與金屬填充的整顆晶片'],['c2_lvs','ch2 LVS 比對通過'],
+['c3_gain','ch3 LNA 增益與匹配'],['c3_layout','ch3 LNA 佈局'],['c4_block','ch4 接收前端系統方塊圖'],['c4_chip','ch4 全晶片佈局 1.86×1.50 mm'],
+['c4_spec','ch4 系統規格達成情形'],['c5_corners','ch5 v2 在 15 個製程角的模擬'],['c5_esd','ch5 RF 輸入 ESD 保護'],['c5_chip','ch5 v2 全晶片']];
+document.getElementById('gal').innerHTML=G.map(g=>`<figure><img loading="lazy" src="assets/img/${g[0]}.png" alt=""><figcaption>${g[1]}</figcaption></figure>`).join('');
+const f=n=>n.toLocaleString('en-US');
+const rows=S.chapters.filter(c=>c.usage).map(c=>`<tr><td>ch${c.n}</td><td>${f(c.usage.calls)}</td><td>${f(c.usage.out)}</td><td>${f(c.usage.cache_write)}</td><td>${f(c.usage.cache_read)}</td></tr>`).join('');
+const t=S.usage.total_opus;
+document.getElementById('ut').innerHTML=`<tr><th>章</th><th>呼叫次數</th><th>輸出 tokens</th><th>寫入快取</th><th>讀取快取</th></tr>${rows}<tr><td><b>合計</b></td><td><b>${f(t.calls)}</b></td><td><b>${f(t.out)}</b></td><td><b>${f(t.cache_write)}</b></td><td><b>${f(t.cache_read)}</b></td></tr>`;
+</script></body></html>

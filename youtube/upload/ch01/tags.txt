@@ -1,0 +1,1 @@
+Xschem, PDK, GF180MCU, ngspice, GF180MCU, open source EDA, Claude Code, analog IC, tutorial

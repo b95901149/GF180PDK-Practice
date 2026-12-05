@@ -1,0 +1,83 @@
+.SUBCKT rx5g_top rfin ifp ifn lo1 vdd18 vddv vdd33 vtune ibias gnd
+Rbias_rdiv1 vdd33 vcmlo gnd ppolyf_u_1k r=2.783e+04 l=27.830u w=1.000u
+Rbias_rdiv2 vcmlo vcmrf gnd ppolyf_u_1k r=1.943e+04 l=19.430u w=1.000u
+Rbias_rdiv3 vcmrf gnd gnd ppolyf_u_1k r=4.463e+04 l=44.630u w=1.000u
+Cbias_ccml gnd vcmlo cap_mim_2f0_m2m3_noshield c=1.98005e-11 w=99.500u l=99.500u
+Cbias_ccmr gnd vcmrf cap_mim_2f0_m2m3_noshield c=1.98005e-11 w=99.500u l=99.500u
+Mbias_mr1 ibias ibias gnd gnd nfet_03v3 W=5u L=0.28u
+Rbias_rvb ibias vb gnd ppolyf_u_1k r=1802 l=2.000u w=1.110u
+Cbias_cvb gnd vb cap_mim_2f0_m2m3_noshield c=1.98005e-11 w=99.500u l=99.500u
+Mbias_mc pg ibias gnd gnd nfet_03v3 W=5u L=0.28u
+Mbias_mp1 pg pg vdd33 vdd33 pfet_03v3 W=10u L=1u
+Mbias_mp2 vbt pg vdd33 vdd33 pfet_03v3 W=10u L=1u
+Mbias_mr2 vbt vbt gnd gnd nfet_03v3 W=4u L=1u
+Cbias_cvbt gnd vbt cap_mim_2f0_m2m3_noshield c=1.98005e-11 w=99.500u l=99.500u
+Dlna_esdp rfin vdd18 diode_pd2nw_03v3 A=100p P=202u
+Dlna_esdn gnd rfin diode_nd2ps_03v3 A=100p P=202u
+Clna_cin n1 rfin cap_mim_2f0_m2m3_noshield c=3.00003e-12 w=38.730u l=38.730u
+Rlna_rbg vb n1 gnd ppolyf_u_1k r=9830 l=9.830u w=1.000u
+Clna_cex gnd n1 cap_mim_2f0_m2m3_noshield c=2.70049e-13 w=11.620u l=11.620u
+Mlna_m1 d1 n1 gnd gnd nfet_03v3 W=200u L=0.28u
+Clna_cdl gnd vdd18 cap_mim_2f0_m2m3_noshield c=6.99981e-12 w=59.160u l=59.160u
+Mlna_m2 vdd18 vdd18 d1 gnd nfet_03v3 W=100u L=0.28u
+Clna_cd gnd vdd18 cap_mim_2f0_m2m3_noshield c=1.70017e-13 w=9.220u l=9.220u
+Clna_cc lnaout vdd18 cap_mim_2f0_m2m3_noshield c=7.00128e-13 w=18.710u l=18.710u
+Rmixer_rbp vcmrf lnaout gnd ppolyf_u_1k r=9830 l=9.830u w=1.000u
+Rmixer_rbn vcmrf rfn gnd ppolyf_u_1k r=9830 l=9.830u w=1.000u
+Cmixer_crfn gnd rfn cap_mim_2f0_m2m3_noshield c=3.99976e-12 w=44.720u l=44.720u
+Mmixer_mrf1 mx_n1 lnaout tail gnd nfet_03v3 W=80u L=0.28u
+Mmixer_mrf2 mx_n2 rfn tailb gnd nfet_03v3 W=80u L=0.28u
+Mmixer_mtma tail vbt gnd gnd nfet_03v3 W=40u L=1u
+Mmixer_mtmb tailb vbt gnd gnd nfet_03v3 W=40u L=1u
+Rmixer_rdeg tail tailb gnd ppolyf_u_1k r=179.5 l=2.000u w=11.140u
+Rmixer_rlp lopi vcmlo gnd ppolyf_u_1k r=9830 l=9.830u w=1.000u
+Rmixer_rln loni vcmlo gnd ppolyf_u_1k r=9830 l=9.830u w=1.000u
+Cmixer_clop lopi vddv cap_mim_2f0_m2m3_noshield c=9.99939e-13 w=22.360u l=22.360u
+Cmixer_clon loni vddv cap_mim_2f0_m2m3_noshield c=9.99939e-13 w=22.360u l=22.360u
+Mmixer_mlo1 ifp lopi mx_n1 gnd nfet_03v3 W=20u L=0.28u
+Mmixer_mlo2 ifn loni mx_n1 gnd nfet_03v3 W=20u L=0.28u
+Mmixer_mlo3 ifn lopi mx_n2 gnd nfet_03v3 W=20u L=0.28u
+Mmixer_mlo4 ifp loni mx_n2 gnd nfet_03v3 W=20u L=0.28u
+Rmixer_rlp1 vdd33 ifp gnd ppolyf_u_1k r=896.9 l=2.000u w=2.230u
+Rmixer_rln1 vdd33 ifn gnd ppolyf_u_1k r=896.9 l=2.000u w=2.230u
+Cmixer_clp gnd ifp cap_mim_2f0_m2m3_noshield c=4.99912e-13 w=15.810u l=15.810u
+Cmixer_cln gnd ifn cap_mim_2f0_m2m3_noshield c=4.99912e-13 w=15.810u l=15.810u
+Cvco_ct vddv vddv cap_mim_2f0_m2m3_noshield c=3.69920e-13 w=13.600u l=13.600u
+Mvco_mx1 vddv vddv vtail gnd nfet_03v3 W=60u L=0.28u
+Mvco_mx2 vddv vddv vtail gnd nfet_03v3 W=60u L=0.28u
+Mvco_mtv vtail vbt gnd gnd nfet_03v3 W=180u L=1u
+Mvco_mv1 vtune vddv vtune gnd nfet_03v3 W=240u L=0.5u
+Mvco_mv2 vtune vddv vtune gnd nfet_03v3 W=240u L=0.5u
+Clobuf_cbip gp vddv cap_mim_2f0_m2m3_noshield c=4.99912e-13 w=15.810u l=15.810u
+Clobuf_cbin gn vddv cap_mim_2f0_m2m3_noshield c=4.99912e-13 w=15.810u l=15.810u
+Rlobuf_rbbp vcmrf gp gnd ppolyf_u_1k r=9830 l=9.830u w=1.000u
+Rlobuf_rbbn vcmrf gn gnd ppolyf_u_1k r=9830 l=9.830u w=1.000u
+Mlobuf_mbp dp gp bs gnd nfet_03v3 W=60u L=0.28u
+Mlobuf_mbn dn gn bs gnd nfet_03v3 W=60u L=0.28u
+Mlobuf_mtb bs vbt gnd gnd nfet_03v3 W=160u L=1u
+Rlobuf_rdp vddv dp gnd ppolyf_u_1k r=44.86 l=2.000u w=44.580u
+Rlobuf_rdn vddv dn gnd ppolyf_u_1k r=44.86 l=2.000u w=44.580u
+Clobuf_cbo lo1 dp cap_mim_2f0_m2m3_noshield c=2.00028e-12 w=31.625u l=31.625u
+Clpf_cf1 gnd lo1 cap_mim_2f0_m2m3_noshield c=7.00128e-13 w=18.710u l=18.710u
+Clpf_cf2 gnd lo1 cap_mim_2f0_m2m3_noshield c=7.00128e-13 w=18.710u l=18.710u
+Cwilk_cwa gnd lo1 cap_mim_2f0_m2m3_noshield c=1.28018e-12 w=25.300u l=25.300u
+Cwilk_cwb gnd lo1 cap_mim_2f0_m2m3_noshield c=6.40104e-13 w=17.890u l=17.890u
+Cwilk_cwc gnd lo1 cap_mim_2f0_m2m3_noshield c=6.40104e-13 w=17.890u l=17.890u
+Rwilk_riso lo1 lo1 gnd ppolyf_u_1k r=89.73 l=2.000u w=22.290u
+Cdec_vdd180 gnd vdd18 cap_mim_2f0_m2m3_noshield c=1.98005e-11 w=99.500u l=99.500u
+Cdec_vdd181 gnd vdd18 cap_mim_2f0_m2m3_noshield c=1.98005e-11 w=99.500u l=99.500u
+Cdec_vdd182 gnd vdd18 cap_mim_2f0_m2m3_noshield c=1.98005e-11 w=99.500u l=99.500u
+Cdec_vdd183 gnd vdd18 cap_mim_2f0_m2m3_noshield c=1.98005e-11 w=99.500u l=99.500u
+Cdec_vddv0 gnd vddv cap_mim_2f0_m2m3_noshield c=1.98005e-11 w=99.500u l=99.500u
+Cdec_vddv1 gnd vddv cap_mim_2f0_m2m3_noshield c=1.98005e-11 w=99.500u l=99.500u
+Cdec_vddv2 gnd vddv cap_mim_2f0_m2m3_noshield c=1.98005e-11 w=99.500u l=99.500u
+Cdec_vddv3 gnd vddv cap_mim_2f0_m2m3_noshield c=1.98005e-11 w=99.500u l=99.500u
+Cdec_vdd330 gnd vdd33 cap_mim_2f0_m2m3_noshield c=1.98005e-11 w=99.500u l=99.500u
+Cdec_vdd331 gnd vdd33 cap_mim_2f0_m2m3_noshield c=1.98005e-11 w=99.500u l=99.500u
+Cdec_vdd332 gnd vdd33 cap_mim_2f0_m2m3_noshield c=1.98005e-11 w=99.500u l=99.500u
+Cdec_vdd333 gnd vdd33 cap_mim_2f0_m2m3_noshield c=1.98005e-11 w=99.500u l=99.500u
+Mdum_n028 gnd gnd gnd gnd nfet_03v3 W=240u L=0.28u
+Mdum_n05 gnd gnd gnd gnd nfet_03v3 W=120u L=0.5u
+Mdum_n1 gnd gnd gnd gnd nfet_03v3 W=148u L=1u
+Mdum_p1 vdd33 vdd33 vdd33 vdd33 pfet_03v3 W=40u L=1u
+.ENDS

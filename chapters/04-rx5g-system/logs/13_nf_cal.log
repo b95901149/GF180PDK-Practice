@@ -1,0 +1,6 @@
+numpy PSD check  mean/expect=0.958  robust/expect=0.968
+TRNOISE current  C_low=2.243  (S = C * NA^2 * NT)
+TRNOISE voltage  C_v=1.997
+TRNOISE at 3.5 GHz  C_rf=1.722  (NT=2e-11)
+resistor .noise 4.0714e-09  4kTR 1.6576e-17  ratio 245617390.902
+thermal loop  measured/target=0.919

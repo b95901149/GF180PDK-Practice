@@ -1,0 +1,9 @@
+* Extracted by KLayout with GF180MCU LVS runset on : 04/12/2026 22:04
+
+.SUBCKT rf_cs_stage vg gnd vd rfout rfin
+D$1 gnd vg diode_nd2ps_03v3 A=2P P=6U
+C$2 vg rfin 2e-13 cap_mim_2f0_m4m5_noshield A=100P P=40U
+C$3 vd rfout 2e-13 cap_mim_2f0_m4m5_noshield A=100P P=40U
+M$4 vd vg gnd gnd nfet_03v3 L=0.28U W=10U AS=5.1P AD=5.1P PS=16.58U PD=16.58U
+M$8 gnd gnd gnd gnd nfet_03v3 L=0.28U W=5U AS=3.65P AD=3.65P PS=12.92U PD=12.92U
+.ENDS rf_cs_stage

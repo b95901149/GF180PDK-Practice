@@ -1,0 +1,10 @@
+f=3.5784 GHz  Vdiff,pk=1.082  LOgate,pk=0.507  LO1=-19.5 dBm  HD2/HD3 at LO1=-48.2/-65.9 dBc  (buffer -24.0/-25.0)  Itail=5.21 mA  IDDv=9.64 mA
+MX Vgs=1.176 Vds=1.176 Vbs=-0.613 gm=8.94 mS gamma=0.63 fc=6.510e+07
+      10.0 kHz    -43.7 dBc/Hz
+      30.0 kHz    -58.0 dBc/Hz
+     100.0 kHz    -73.7 dBc/Hz
+     300.0 kHz    -88.0 dBc/Hz
+    1000.0 kHz   -103.6 dBc/Hz
+    3000.0 kHz   -117.8 dBc/Hz
+   10000.0 kHz   -133.1 dBc/Hz
+wrote /root/rx5g_work/projects/rx5g_student/data/vco_pn.json

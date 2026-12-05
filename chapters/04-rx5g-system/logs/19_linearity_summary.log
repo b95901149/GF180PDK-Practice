@@ -1,0 +1,6 @@
+reference v1.0             LO=3.6006 GHz  CG0=28.74 dB  P1dB=-25.7 dBm  IIP3=-16.0 dBm  IM3 slope=1.93
+rerun v1.1, VT=0.72        LO=3.6017 GHz  CG0=28.12 dB  P1dB=-26.9 dBm  IIP3=-15.9 dBm  IM3 slope=2.87
+reference v1.0             im3_a: IF=140624609.60808325  slope=1.71  IIP3 from this product = -15.2 dBm
+reference v1.0             im3_b: IF=20624609.60808325  slope=2.16  IIP3 from this product = -16.8 dBm
+rerun v1.1, VT=0.72        im3_a: IF=141701002.3507042  slope=3.03  IIP3 from this product = -14.3 dBm
+rerun v1.1, VT=0.72        im3_b: IF=21701002.350704193  slope=2.71  IIP3 from this product = -17.4 dBm

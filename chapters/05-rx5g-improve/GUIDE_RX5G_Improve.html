@@ -1,0 +1,256 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><title>第五章（延伸實戰）：RX-5G 改善計畫——從七個問題到 v2 晶片</title><style>
+@page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+body { font-family: "Microsoft JhengHei", "Noto Sans CJK TC", sans-serif; font-size: 10.5pt; line-height: 1.6; color: #222; }
+h1 { font-size: 19pt; border-bottom: 3px solid #1f5f99; padding-bottom: 4px; color: #1f5f99; }
+h2 { font-size: 15pt; color: #1f5f99; border-bottom: 1px solid #ccd; padding-bottom: 2px; margin-top: 22px; page-break-after: avoid; }
+h3 { font-size: 12pt; color: #333; margin-top: 14px; page-break-after: avoid; }
+code { font-family: Consolas, "DejaVu Sans Mono", monospace; background: #f2f4f7; padding: 0 3px; border-radius: 3px; font-size: 9.5pt; }
+pre { background: #f5f7fa; border: 1px solid #dde3ea; border-left: 4px solid #1f5f99; padding: 8px 10px; font-size: 9pt; line-height: 1.4; white-space: pre-wrap; page-break-inside: avoid; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; margin: 8px 0; font-size: 9.5pt; page-break-inside: avoid; }
+th, td { border: 1px solid #c8d0da; padding: 3px 8px; vertical-align: top; }
+th { background: #e8eef5; }
+img { max-width: 100%; max-height: 105mm; display: block; margin: 8px auto 2px auto; border: 1px solid #ccc; box-shadow: 0 1px 4px rgba(0,0,0,.15); }
+.cap { text-align: center; font-size: 9pt; color: #555; margin-bottom: 10px; }
+.fig { page-break-inside: avoid; }
+blockquote { border-left: 4px solid #e0a800; background: #fff8e1; margin: 8px 0; padding: 6px 10px; }
+hr { border: none; border-top: 1px solid #ccd; margin: 18px 0; }
+</style></head><body><h1>第五章（延伸實戰）：RX-5G 改善計畫——從七個問題到 v2 晶片</h1>
+<p>第四章最後（第 14 節）列出了 RX-5G 接收前端還沒做、或做得不夠好的七件事，再加上第四章交接文件（HANDOFF）裡的一條：<b>螺旋電感的 Q 只有 4.7–7.8</b>。這一章把它們當成一份<b>完整的改善計畫</b>來執行：</p>
+<ol><li><b>找問題、量大小</b>：每個題目先量出問題有多大。</li><li><b>找原因</b>：用電路圖和原理說清楚為什麼。</li><li><b>提修正、驗證</b>：先在電路模擬裡證明修正有效，並量出代價。</li><li><b>整合成 v2</b>：把所有修正寫回專案，重新產生 GDS。</li><li><b>最終驗證</b>：全晶片 DRC、LVS、佈局後模擬，和第四章並排比較。</li></ol>
+<table><tr><th>#</th><th>題目</th><th>原因</th><th>改善</th><th>v2 是否採用</th></tr><tr><td>1</td><td>全系統製程角</td><td>負載電阻用了矽化多晶矽，角落變化 15 倍</td><td>換成非矽化高阻多晶矽 ppolyf_u_1k</td><td>✔</td></tr><tr><td>2</td><td>LNA 在 ff 角的頻寬</td><td>匹配頻段隨角落移動</td><td>C_EX 0.13 → 0.21 pF</td><td>✔（再因題目 5 改成 0.27）</td></tr><tr><td>3</td><td>完整 LVS</td><td>佈局少了 MIM 標記層、官方規則檔有缺口</td><td>補標記層、修規則檔</td><td>✔</td></tr><tr><td>4</td><td>縮短 lnaout 走線</td><td>—</td><td>量化後效益 &lt; 0.5 dB</td><td>✘ 不做</td></tr><tr><td>5</td><td>RF 輸入 ESD</td><td>沒有 ESD</td><td>雙二極體 100×1 µm＋C_EX 0.27 pF</td><td>✔</td></tr><tr><td>6</td><td>鏡像抑制</td><td>單一混頻器分不出鏡像</td><td>I/Q 混頻器</td><td>電路驗證；架構改變，留給 v3</td></tr><tr><td>7</td><td>線性度</td><td>混頻器先飽和</td><td>拆 tail＋源極退化 200 Ω</td><td>✔</td></tr><tr><td>8</td><td>電感 Q</td><td>六顆螺旋都用 w = 10 µm</td><td>同電感值重新選圈數、線寬</td><td>✔</td></tr></table>
+<p><b>最終產出</b>（第 10 節）：</p>
+<ul><li><code>gds/rx5g_top_v2.gds</code>：包含所有修正的新佈局。</li><li>全晶片 LVS：<b>Netlists match</b>，65 組元件全部對上。</li><li>全晶片 DRC 報告。</li><li>佈局後模擬：15 個角落／溫度的鎖頻系統增益、LNA 的 S11 與 NF、IIP3。</li><li>和第四章的規格比較表。</li></ul>
+<blockquote><p><b>讀這一章的方法</b>：第 1–7 節是七個題目，每節都有<b>電路圖或原理圖</b>說明問題出在哪裡，再用數據驗證。第 8 節是電感最佳化。第 9 節把所有修正整合成 v2，並記錄整合時踩到的六個佈局錯誤。第 10 節是最終結果。</p></blockquote>
+<hr>
+<h2>0. 開始之前</h2>
+<h3>0.1 另開一份工作副本</h3>
+<p>第四章的工作副本在 <code>/root/rx5g_work</code>，裡面有第四章的參考結果。本章會<b>修改設計</b>，所以另外開一份，不要弄髒第四章：</p>
+<pre><code>cd /mnt/d/cursor/openPDK/docs/rx5g_improve_tutorial
+RX5G_WORK=/root/rx5g_ch5 bash tools/setup_workcopy.sh
+cd /root/rx5g_ch5/projects/rx5g_student      # 本章所有工具都在這個資料夾執行</code></pre>
+<h3>0.2 本章的工具</h3>
+<table><tr><th>檔案</th><th>題目</th><th>做什麼</th></tr><tr><td><code>tools/corner_sys.py</code>、<code>tools/run_corners.sh</code></td><td>1、4</td><td>全系統佈局後模擬，LO 用割線法鎖在 3.600 GHz（模擬 PLL），15 個角落／溫度平行跑</td></tr><tr><td><code>tools/mixer_op.py</code></td><td>1</td><td>混頻器＋偏壓的直流工作點，看每顆電晶體分到多少電壓</td></tr><tr><td><code>tools/res_char.py</code></td><td>1</td><td>兩種多晶矽電阻在各角落的實際電阻值</td></tr><tr><td><code>tools/patch_project.py</code></td><td>1</td><td>把電阻材料的修正套用到工作副本</td></tr><tr><td><code>tools/lna_ff_fix.py</code></td><td>2</td><td>掃 C_EX，每個值跑六個角落的 LNA S 參數與 NF</td></tr><tr><td><code>tools/run_lvs.sh</code>、<code>lvs_netlist.py</code>、<code>patch_lvs_deck.py</code>、<code>add_mim_mark.py</code></td><td>3</td><td>全晶片 LVS</td></tr><tr><td><code>tools/esd_lna.py</code></td><td>5</td><td>加 ESD 二極體後的 LNA 匹配與 NF</td></tr><tr><td><code>tools/iq_tb.py</code></td><td>6</td><td>I/Q 混頻器的鏡像抑制</td></tr><tr><td><code>tools/lin_tb.py</code></td><td>7</td><td>LNA＋混頻器＋理想 LO 的快速雙音 IIP3 測試平台</td></tr><tr><td><code>tools/spiral_opt.py</code></td><td>8</td><td>六顆螺旋電感：同電感值下找 Q 最高的圈數／線寬／間距</td></tr><tr><td><code>tools/patch_v2.py</code></td><td>9</td><td>把題目 2、5、7、8 的修正寫進工作副本（design／blocks／sim／lay_lib／layout_top）</td></tr><tr><td><code>tools/make_esd_cells.py</code></td><td>9</td><td>用 PDK 的二極體產生器畫 ESD 二極體單元</td></tr><tr><td><code>tools/v2_build.sh</code></td><td>9</td><td>重新產生 GDS（Windows 的 gLayout 環境）並跑 LVS</td></tr><tr><td><code>tools/spiral_bisect.sh</code></td><td>9</td><td>一次只換一顆螺旋，找出是哪一顆讓佈局短路</td></tr><tr><td><code>tools/chip_drc.sh</code></td><td>10</td><td>全晶片 DRC</td></tr><tr><td><code>tools/v2_checks.sh</code></td><td>10</td><td>v2 的 LNA（六角落 S11／NF）與 IIP3</td></tr><tr><td><code>tools/figs_ch5.py</code></td><td>—</td><td>本章的數據圖</td></tr><tr><td><code>tools/schem_ch5.py</code></td><td>—</td><td>本章的電路圖與原理圖（只用 matplotlib）</td></tr><tr><td><code>tools/layout_png.py</code>、<code>tools/layout_figs.sh</code></td><td>—</td><td>佈局截圖（第四章 vs v2）</td></tr></table>
+<blockquote><p><b>記得第四章的設定</b>：<code>~/.spiceinit</code> 要有 <code>set num_threads=1</code>。本章常常十幾個 ngspice 同時跑，不設的話會互搶 CPU，慢十倍以上。</p></blockquote>
+<hr>
+<h2>1. 題目 1：全系統製程角</h2>
+<h3>1.1 為什麼要做全系統角落</h3>
+<p>第四章只對 <b>LNA 單獨</b>做了製程角（corner）。但真正的晶片是整條鏈一起變：電晶體變快或變慢、電阻電容變大或變小、溫度從 −40 到 85 °C。一個區塊的小偏移，傳到下一級可能就被放大。</p>
+<p>這裡有一個系統特有的問題：<b>VCO 的頻率會隨角落改變</b>。如果所有角落都用同一個 V_TUNE，ss 角的 LO 可能跑到 3.55 GHz，IF 就不是 100 MHz，量到的增益根本不能比。真實晶片有 PLL 會把 LO 鎖住，所以模擬也要「鎖頻」：每個角落都先找到讓 LO = 3.600 GHz 的 V_TUNE。</p>
+<h3>1.2 鎖頻：割線法</h3>
+<pre><code>python3 &lt;tutorial&gt;/tools/corner_sys.py ss 85 lock 1.20 1.30   # 從兩個 V_TUNE 開始迭代
+bash &lt;tutorial&gt;/tools/run_corners.sh                           # 15 個條件一起跑（約 30 分鐘）</code></pre>
+<p><code>corner_sys.py</code> 從兩個 V_TUNE 出發，用割線法 V₃ = V₂ + (f_目標 − f₂)·(V₂ − V₁)/(f₂ − f₁) 迭代，直到 |f_LO − 3.6 GHz| &lt; 3 MHz。</p>
+<blockquote><p><b>坑：V_TUNE 對頻率很不線性</b>。第一次只用兩點做線性內插，LO 差了 40–80 MHz。調諧曲線在兩端會變平，一定要迭代。起始點如果剛好落在平坦區，割線法也可能收斂很慢（本章 ss 27 °C 停在 3.6097 GHz，差 9.7 MHz）。</p></blockquote>
+<p>每一次模擬都把增益拆成兩段：<b>LNA 部分</b>（LNA 輸出節點電壓／輸入）和<b>混頻器部分</b>（其餘，含走線）。這個拆法是除錯的關鍵。</p>
+<h3>1.3 結果：ss 與 ff 角增益崩掉</h3>
+<div class="fig"><img src="img/f1_corner_cg.png"><div class="cap">題目 1：全系統製程角，修正前後</div></div>
+<p>看灰色長條（原設計）：typical、fs、sf 都正常，但 <b>ff 角少了約 10 dB，ss 角在 27 °C 只剩 9 dB、85 °C 甚至變成 −8 dB</b>。</p>
+<p>把增益拆開看：</p>
+<table><tr><th>角落（27 °C）</th><th>LNA 部分</th><th>混頻器部分</th></tr><tr><td>typical</td><td>22.9 dB</td><td>5.9 dB</td></tr><tr><td>ff</td><td>23.6 dB</td><td><b>−4.3 dB</b></td></tr><tr><td>ss</td><td>21.4 dB</td><td><b>−12.3 dB</b></td></tr></table>
+<p>LNA 在各角落只變 ±2.5 dB，<b>問題全部在混頻器</b>。</p>
+<h3>1.4 找原因：先看直流工作點</h3>
+<p>交流增益掉了，第一件事是看<b>直流工作點</b>。先看電路（左圖是第四章的原設計，右圖是本章最後的 v2，紅色是改過的地方）：</p>
+<div class="fig"><img src="img/s_mixer.png"><div class="cap">Gilbert 混頻器：第四章原設計與 v2</div></div>
+<p>混頻器是 3.3 V 上疊了四層：負載電阻 R_L、LO 開關（四顆）、RF 對管、tail 電流源。四層共用 3.3 V，只要其中一層分不到足夠的電壓，電晶體就會掉進 triode，增益就沒了。轉換增益大約是 CG ≈ (2/π)·g_m·R_L，所以 R_L 不只決定增益，也決定 IF 端的直流電壓 V_IF = 3.3 V − I·R_L。</p>
+<pre><code>python3 &lt;tutorial&gt;/tools/mixer_op.py</code></pre>
+<table><tr><th>角落</th><th>IF 端直流</th><th>RL 上的壓降</th><th>LO 開關 V_DS</th><th>RF 對管 V_DS</th></tr><tr><td>typical 27 °C</td><td>2.09 V</td><td>1.21 V</td><td>0.95 V</td><td>0.53 V</td></tr><tr><td>ff 27 °C</td><td>3.09 V</td><td><b>0.21 V</b></td><td>1.80 V</td><td>0.57 V</td></tr><tr><td>ss 27 °C</td><td>1.08 V</td><td><b>2.22 V</b></td><td><b>0.18 V</b></td><td>0.38 V</td></tr><tr><td>ss 85 °C</td><td>0.83 V</td><td><b>2.47 V</b></td><td><b>0.12 V</b></td><td><b>0.19 V</b></td></tr></table>
+<p>總電流在各角落幾乎一樣（2.3–2.9 mA，電流鏡做得很好），但 <b>RL 上的壓降從 0.2 V 變到 2.5 V</b>。電流不變、壓降變十倍，代表<b>電阻本身變了十倍</b>。</p>
+<h3>1.5 真正的原因：電阻材料</h3>
+<p>RL 用的是 <code>ppolyf_s</code>，也就是<b>矽化物多晶矽</b>（silicided poly）。查 PDK 的角落模型：</p>
+<table><tr><th>電阻</th><th>ff</th><th>typical</th><th>ss</th></tr><tr><td>ppolyf_s 片電阻</td><td><b>1 Ω/sq</b></td><td>7.3 Ω/sq</td><td><b>15 Ω/sq</b></td></tr><tr><td>ppolyf_u_1k 片電阻</td><td>800 Ω/sq</td><td>1000 Ω/sq</td><td>1200 Ω/sq</td></tr></table>
+<div class="fig"><img src="img/f1_res_corner.png"><div class="cap">兩種電阻在三個角落的實際值</div></div>
+<p>兩種電阻的差別在結構（剖面示意圖）：</p>
+<div class="fig"><img src="img/s_poly.png"><div class="cap">矽化多晶矽與非矽化高阻多晶矽的剖面</div></div>
+<p>矽化物（silicide）是多晶矽表面和金屬（鈷、鈦）反應形成的一層很薄的合金。它的電阻率比多晶矽低一千倍，所以電流幾乎全走這一層。這層很薄，厚度和晶粒的一點變化，電阻就差好幾倍。非矽化電阻在本體上蓋一層<b>矽化阻擋層（SAB）</b>，只在兩端接觸窗下面留矽化物。電流走摻雜過的多晶矽本體，阻值由摻雜濃度決定，控制得準得多。</p>
+<p>矽化物多晶矽是拿來<b>當導線</b>的：電阻低，但製程控制的是「夠低」，不是「準」。拿它做 1 kΩ 的精密負載，ff 角只剩約 150 Ω（增益少 16 dB），ss 角變成約 2 kΩ（IF 端直流被拉到 0.8 V，開關管進 triode）。</p>
+<blockquote><p><b>這是教科書等級的教訓</b>：選電阻不只看片電阻方不方便，還要看<b>它在角落裡的變化</b>。精密電阻要用非矽化（unsalicided）的高阻多晶矽。同一個問題也出現在 LO 緩衝器的 50 Ω 負載和 Wilkinson 的 100 Ω 隔離電阻上，它們也是 ppolyf_s。</p></blockquote>
+<h3>1.6 修正與驗證</h3>
+<p><code>tools/patch_project.py</code> 把 RL、RD、RDUM、RISO 全部改成 <code>ppolyf_u_1k</code>。短電阻（長度不到最小 2 µm）改成「長度固定 2 µm、加寬」。寬度用 <code>tools/res_char.py</code> 從 PDK 模型擬合出的公式 R ≈ (1028·l + 173)/w 算：</p>
+<pre><code>python3 &lt;tutorial&gt;/tools/patch_project.py      # 改 blocks.py 與 layout_top.py（保留 Windows 換行）
+python3 &lt;tutorial&gt;/tools/mixer_op.py           # 11 個角落的 IF 端直流：1.87–2.38 V
+CEX=0.21 TAG=fix bash &lt;tutorial&gt;/tools/run_corners.sh</code></pre>
+<p>圖中藍色長條是修正後的結果：ff 角回到 26–33 dB，<b>ss 85 °C 從 −8.4 回到 19.7 dB</b>，鎖定電壓也從 1.30 V 降到 1.00 V，離調諧上限更遠。</p>
+<p>剩下的溫度變化（85 °C 比 −40 °C 低 7–10 dB）來自混頻器部分，以及 LO 振幅隨溫度下降（0.63 → 0.37 V），屬於 LO 鏈的餘裕問題，不再是設計錯誤。</p>
+<hr>
+<h2>2. 題目 2：LNA 在 ff 角的頻寬</h2>
+<p>第四章的 LNA 在 ff 角的輸入匹配往上偏：S11 &lt; −10 dB 的頻段從 3.45 GHz 才開始，n78 的低端 3.3 GHz 沒涵蓋到。</p>
+<p>LNA 是源極電感退化的疊接（cascode）架構，電路見第 5 節的圖（那張圖已經加上題目 5 的 ESD）。輸入看進去是一個串聯 RLC：</p>
+<ul><li>電感 L_G + L_S；</li><li>電容 C_gs + C_EX（閘極到源極）；</li><li>實部 R_in = g_m·L_S / (C_gs + C_EX)，設計成 50 Ω。</li></ul>
+<p>共振頻率 f₀ = 1 / (2π·√((L_G + L_S)(C_gs + C_EX)))。ff 角的 C_gs 比較小，f₀ 就往上跑。最便宜的旋鈕是 <b>C_EX</b>：M1 閘極到源極的外加 MIM 電容。它只是一顆電容的尺寸，不用動任何電感。C_EX 佔總電容的比例越大，C_gs 的角落變化影響就越小，代價是 g_m/(C_gs + C_EX) 變小，NF 會稍微變差。</p>
+<pre><code>python3 &lt;tutorial&gt;/tools/lna_ff_fix.py            # 掃 C_EX 0.13–0.31 pF，每個值跑六個角落</code></pre>
+<table><tr><th>C_EX</th><th>六角落最差 S11（3.3–3.8 GHz）</th><th>typical NF</th><th>typical S21</th></tr><tr><td>0.13 pF（原設計）</td><td>&gt; −10 dB（ff 不涵蓋）</td><td>2.57 dB</td><td>5.59 dB</td></tr><tr><td><b>0.21 pF</b></td><td><b>−11.3 dB</b></td><td>2.69 dB</td><td>4.98 dB</td></tr></table>
+<p>C_EX 加大讓匹配頻段整體往下移，代價是 NF 多 0.12 dB、S21 少 0.6 dB。後面的題目都以 C_EX = 0.21 pF 為基準。</p>
+<hr>
+<h2>3. 題目 3：完整 LVS</h2>
+<h3>3.1 從 LVS-lite 到真正的 LVS</h3>
+<p>第四章只做了 LVS-lite：檢查幾個重要節點有沒有接對。真正的 LVS 要<b>逐顆元件、逐條網路</b>比對佈局和電路圖，這一章用 PDK 官方的 KLayout LVS 規則檔來做。</p>
+<pre><code>bash &lt;tutorial&gt;/tools/run_lvs.sh /root/rx5g_ch5/rx5g_top_mk.gds</code></pre>
+<p>它做了三件事：</p>
+<ol><li><code>patch_lvs_deck.py</code>：複製一份規則檔，修補缺口（不改 PDK 本身）。</li><li><code>lvs_netlist.py</code>：從模擬用的同一份 <code>blocks.py</code> 產生 CDL 電路圖。LVS 比的就是<b>實際被模擬過的電路</b>。</li><li>跑 KLayout LVS，再用第二章的 <code>lvs_report.py</code> 整理成中文報告。</li></ol>
+<h3>3.2 一步一步收斂</h3>
+<div class="fig"><img src="img/f3_lvs_steps.png"><div class="cap">全晶片 LVS 一步一步收斂</div></div>
+<p>第一次跑，一顆電容都配對不到。每一步修掉一個問題：</p>
+<table><tr><th>問題</th><th>屬於</th><th>怎麼處理</th></tr><tr><td>佈局沒畫 MIM 的長度標記層 MIM_L_MK（117/10），規則檔認不出任何 MIM</td><td><b>佈局缺陷</b></td><td><code>add_mim_mark.py</code> 先補在 LVS 用的副本；以後要從產生器修</td></tr><tr><td><code>poly_res</code> 參數要小寫 <code>1k</code>；傳 <code>1K</code> 會讓 ppolyf_u_1k 完全不被抽出，而且不報錯</td><td>腳本錯誤</td><td>改成小寫</td></tr><tr><td>MIM option A 時，規則檔沒把電容上下極板接到繞線層（via2_cap、metal2_con、via3/4_cap）</td><td><b>規則檔缺口</b></td><td>本地副本補上連線</td></tr><tr><td>接地網路同時帶 <code>gnd</code>、<code>s1</code> 兩個標籤（L_S 讓 M1 源極直流接地），無法和基板合併</td><td>LVS 設定</td><td>拿掉 <code>s1</code> 除錯標籤</td></tr><tr><td>gLayout 在每個電晶體陣列兩端放了假元件（dummy finger）</td><td>一般實務</td><td>電路圖補上假元件</td></tr><tr><td>差動電路兩半完全對稱（電感當短路後更明顯），比對器分不出誰是誰</td><td>一般實務</td><td>內部網路用佈局標籤的名字命名</td></tr><tr><td>抽出的值和畫的值差 0.05 %（電阻量到接觸頭之間、MIM 對齊 0.005 µm 格點）</td><td>一般實務</td><td>參數加 1 % 容差</td></tr><tr><td>元件全配對了，還有 5 條網路「不符」</td><td>LVS 設定</td><td>見下</td></tr></table>
+<h3>3.3 最後一個坑：MIM 的周長</h3>
+<p>元件 60 顆全部配對，卻還有 dp、gnd、lo1、vdd18、vddv 五條網路不符。這五條網路有一個共同點：<b>每一條都接到一顆被標成「相符（警告）」的 MIM</b>。</p>
+<p>警告代表「拓樸對了，但參數不同」。這三顆 MIM 的 C 和 A 都在 1 % 容差內，那差在哪裡？去看規則檔裡 MIM 的元件類別：</p>
+<pre><code>class MIMCap &lt; RBA::DeviceClassCapacitor
+  def initialize
+    super
+    enable_parameter(&#x27;C&#x27;, false)
+    enable_parameter(&#x27;A&#x27;, true)
+    enable_parameter(&#x27;P&#x27;, true)     # 周長也比！</code></pre>
+<p><b>周長 P 也會被比對</b>，而容差只設了 C 和 A。三顆 MIM 的 P 差了 0.02–0.05 %，就被判參數不符，連帶相鄰的網路也不符。補上 P 的容差後：</p>
+<pre><code>Congratulations! Netlists match.
+matched: 61   not matched: 0</code></pre>
+<blockquote><p><b>LVS 除錯的方法</b>：別只看「哪些不符」，要找<b>不符的東西之間的共同點</b>。這裡五條網路都碰到同一類「相符（警告）」的元件，問題就鎖定在元件參數上。</p></blockquote>
+<h3>3.4 LVS 檢查不到的東西</h3>
+<p>螺旋電感是一條連續的金屬，抽出時兩端就是同一條網路。所以 LVS 只能把電感當成短路，<b>檢查不了電感值本身</b>。電感要靠 EM 模擬或第四章的寄生抽出來確認，這是 RF 電路做 LVS 時要知道的限制。</p>
+<hr>
+<h2>4. 題目 4：縮短 LNA 到混頻器的走線</h2>
+<p>第四章發現 lnaout（LNA 輸出到混頻器 RF 閘極）走線長 754 µm，帶了 0.85 nH 和 73 fF 的寄生。原本的想法是重新擺放，把它縮短。</p>
+<p><b>動手之前先量化效益。</b> 兩個端點的 Manhattan 距離已經是 695 µm，光改繞線縮不了多少，要縮就得搬整個區塊，代價很大。所以先在模擬裡把這段走線的 R、L、C 等比例縮小，看系統增益會變多少：</p>
+<pre><code>LNAOUT_SCALE=0.3 CEX=0.21 TAG=lnaout python3 &lt;tutorial&gt;/tools/corner_sys.py typical 27 0.716</code></pre>
+<div class="fig"><img src="img/f4_lnaout.png"><div class="cap">縮短 lnaout 走線的效益</div></div>
+<table><tr><th>走線長度</th><th>系統 CG</th></tr><tr><td>754 µm（原長）</td><td>28.17 dB</td></tr><tr><td>377 µm</td><td>28.20 dB</td></tr><tr><td>226 µm</td><td>28.00 dB</td></tr><tr><td>75 µm</td><td>27.70 dB</td></tr></table>
+<p>差異小於 0.5 dB，而且<b>走線越短增益沒有越好</b>。原因是第四章佈局後把 C_D 從 0.29 重調到 0.21 pF，已經把這段走線的電容吸收進 LNA 的負載諧振腔了。走線變短，諧振腔反而偏掉。</p>
+<p><b>結論：為了增益重新擺放不值得。</b></p>
+<blockquote><p><b>工程判斷</b>：不是每個看起來不漂亮的地方都要改。先花一個模擬量出效益，再決定要不要花一週重畫佈局。</p></blockquote>
+<hr>
+<h2>5. 題目 5：RF 輸入的 ESD 保護</h2>
+<h3>5.1 為什麼 RF 輸入特別難</h3>
+<p>所有焊墊都需要 ESD 保護，否則人手一摸就可能打壞閘極氧化層。但 RF 輸入的 ESD 元件會帶<b>寄生電容</b>，它直接並在 50 Ω 匹配網路的最前面。所以 ESD 必須和 LNA 的輸入匹配<b>一起設計</b>。</p>
+<h3>5.2 雙二極體</h3>
+<p>最常見的 RF ESD 是雙二極體，接在焊墊和 C_IN 之間：</p>
+<div class="fig"><img src="img/s_lna_esd.png"><div class="cap">LNA 輸入：雙二極體 ESD、C_EX 與三顆螺旋電感</div></div>
+<ul><li><code>diode_pd2nw_03v3</code>（N-well 裡的 P+）：從焊墊接到 VDD18，正向的靜電脈衝往電源洩放。</li><li><code>diode_nd2ps_03v3</code>（P 基板上的 N+）：從 GND 接到焊墊，負向的脈衝從地洩放。</li></ul>
+<p>正常工作時兩顆都是逆偏，只剩接面電容（約 0.1 pF／顆）並在焊墊上。從 50 Ω 看進去，這顆並聯電容和 L_G 形成一個 L 型網路，把匹配的頻率往上推（下面的結果）。</p>
+<p>二極體越大越耐打，HBM 耐受度大致和周長成正比，但電容也越大。<code>tools/esd_lna.py</code> 把兩顆二極體（各寬 1 µm、長 L）加在 RF 焊墊上，掃 L，每個值跑六個角落：</p>
+<pre><code>python3 &lt;tutorial&gt;/tools/esd_lna.py 0 50 100 150          # C_EX = 0.21 pF
+python3 &lt;tutorial&gt;/tools/esd_lna.py 100 cex=0.27          # 重調</code></pre>
+<p>注意：二極體的模型在 PDK 的 <code>diode_typical</code>／<code>diode_ss</code>／<code>diode_ff</code> 庫裡，專案原本的模擬沒有載入，腳本會自動加上。</p>
+<h3>5.3 結果</h3>
+<div class="fig"><img src="img/f5_esd.png"><div class="cap">ESD 二極體的代價</div></div>
+<table><tr><th>L（µm）</th><th>C_EX（pF）</th><th>最差 S11</th><th>typical NF</th><th>ff 頻段起點</th></tr><tr><td>0（無 ESD）</td><td>0.21</td><td>−11.3 dB</td><td>2.69 dB</td><td>3.23 GHz</td></tr><tr><td>100</td><td>0.21</td><td><b>−9.1 dB</b></td><td>2.86 dB</td><td>3.37 GHz</td></tr><tr><td><b>100</b></td><td><b>0.27</b></td><td><b>−11.4 dB</b></td><td><b>2.96 dB</b></td><td><b>3.23 GHz</b></td></tr></table>
+<p>ESD 電容讓匹配頻段<b>往上移</b>，ff 角又沒涵蓋 3.3 GHz 了。解法和題目 2 一樣：再把 C_EX 加大到 0.27 pF，頻段就移回來。</p>
+<p>L = 100 µm 大約是 3.3 V 製程 2 kV HBM 的量級（真正的數字要看代工廠的 ESD 設計手冊）。總代價：<b>NF +0.27 dB（2.69 → 2.96）、S21 −0.5 dB</b>。</p>
+<blockquote><p><b>坑：平行跑的模擬互相覆蓋</b>。第一次同時跑 C_EX 0.27 和 0.31，兩組結果的 NF、S21 一模一樣，因為兩個行程用了同一個 ngspice 檔名。<b>結果完全相同就要懷疑</b>。腳本已經把 C_EX 放進檔名。</p>
+<p><b>還沒做的</b>：電源軌之間的箝位電路（rail clamp）。ESD 的佈局在第 9 節畫進 v2。</p></blockquote>
+<hr>
+<h2>6. 題目 6：鏡像抑制（I/Q 混頻器）</h2>
+<h3>6.1 問題</h3>
+<p>RX-5G 是低中頻架構：LO 3.6 GHz、IF 100 MHz。訊號在 3.5 GHz，但 <b>3.7 GHz 的訊號也會降到 100 MHz</b>，這就是鏡像，而且它就在 n78 頻段裡，前面的濾波器擋不掉。單顆混頻器分不出 3.5 和 3.7 GHz，鏡像只比訊號低約 1–3 dB。</p>
+<h3>6.2 I/Q 混頻器的原理</h3>
+<p>用兩顆混頻器，一顆的 LO 是 cos、另一顆是 sin（差 90°）。輸出合成<b>複數訊號</b> z = I + jQ：</p>
+<ul><li>訊號（f_LO − 100 MHz）落在<b>正</b>的 IF 頻率；</li><li>鏡像（f_LO + 100 MHz）落在<b>負</b>的 IF 頻率。</li></ul>
+<p>兩者在複數頻譜上分開了，只取一邊就把鏡像擋掉。實際電路用 IF 多相濾波器（polyphase filter）或數位 Hilbert 轉換來做 I + jQ。</p>
+<div class="fig"><img src="img/s_iq.png"><div class="cap">I/Q 接收架構與複數 IF 頻譜</div></div>
+<p>用數學說：RF 訊號 cos((ω_LO − ω_IF)t) 乘上 cos(ω_LO t) 和 sin(ω_LO t)，濾掉高頻後 I = ½cos(ω_IF t)、Q = ½sin(ω_IF t)，所以 z = ½e^{+jω_IF t}。鏡像 cos((ω_LO + ω_IF)t) 得到 I = ½cos(ω_IF t)、Q = −½sin(ω_IF t)，z = ½e^{−jω_IF t}。只有 Q 的正負號不同，所以 LO 的 90° 一定要準，這就是下面相位誤差主導 IRR 的原因。</p>
+<h3>6.3 電路模擬</h3>
+<p><code>tools/iq_tb.py</code> 用專案<b>原本的混頻器</b>做兩顆，共用 LNA 輸出。LO 是理想訊號源，可以加相位誤差和振幅誤差；IF 端在後處理做 z = I + jQ：</p>
+<pre><code>python3 &lt;tutorial&gt;/tools/iq_tb.py</code></pre>
+<div class="fig"><img src="img/f6_iq.png"><div class="cap">I/Q 混頻器的鏡像抑制</div></div>
+<table><tr><th>Q 路 LO 誤差</th><th>IRR（I + jQ）</th><th>理論 4/(ε² + θ²)</th></tr><tr><td>無</td><td>109 dB</td><td>∞</td></tr><tr><td>相位 1°</td><td>42.8 dB</td><td>41.2 dB</td></tr><tr><td>相位 3°</td><td>33.2 dB</td><td>31.6 dB</td></tr><tr><td>振幅 5 %</td><td>42.5 dB</td><td>32.0 dB</td></tr><tr><td>相位 3°、振幅 5 %</td><td>31.1 dB</td><td>28.8 dB</td></tr><tr><td>單顆混頻器</td><td>1.3 dB</td><td>—</td></tr></table>
+<p>兩個重點：</p>
+<ol><li><b>相位誤差</b>和理論吻合，差約 1.5 dB。產品一般要 30–40 dB 的 IRR，所以 LO 的正交相位要控制在 1–3° 以內。</li><li><b>振幅誤差的影響比理論小很多</b>。理論公式假設 LO 振幅誤差會一比一變成增益誤差，但 Gilbert 混頻器的 LO 開關是<b>硬切換</b>的，增益幾乎不隨 LO 振幅變化，所以 5 % 的振幅誤差只造成很小的增益差。</li></ol>
+<blockquote><p><b>還沒做的</b>：真正產生 I/Q LO 的電路（例如 2 倍頻 VCO 加除二電路，或 RC 多相網路）、IF 多相濾波器，以及兩顆混頻器的佈局匹配。佈局不對稱造成的相位誤差，往往才是 IRR 的真正上限。</p></blockquote>
+<hr>
+<h2>7. 題目 7：改善線性度</h2>
+<h3>7.1 問題</h3>
+<p>第四章量到系統 IIP3 約 −15 dBm，比預算的 −11 dBm 差。第四章第 2 節的預算表已經預告了原因：LNA 增益高，把訊號放大後送進混頻器，混頻器先飽和。</p>
+<h3>7.2 快速測試平台</h3>
+<p>全系統的雙音模擬含 VCO、要跑十幾分鐘，不適合拿來比較方案。<code>tools/lin_tb.py</code> 只放 LNA＋混頻器＋偏壓，LO 用理想訊號源，一個方案不到一分鐘：</p>
+<pre><code>python3 &lt;tutorial&gt;/tools/lin_tb.py base
+python3 &lt;tutorial&gt;/tools/lin_tb.py rdeg200 rdeg=200                # 混頻器源極退化
+python3 &lt;tutorial&gt;/tools/lin_tb.py rsh300 rsh=300                  # lnaout 分流，降 LNA 增益
+python3 &lt;tutorial&gt;/tools/lin_tb.py rdeg200ss85 rdeg=200 corner=ss temp=85</code></pre>
+<p>腳本會印出 IM3 的斜率。照第四章 11.1 節的教訓，<b>斜率必須接近 3</b>，IIP3 才可信。本章每個點的斜率都在 3.00 ± 0.02。</p>
+<h3>7.3 兩個方案</h3>
+<ul><li><b>源極退化</b>（第 1 節混頻器圖的右半邊）：把混頻器的 tail 電流源拆成兩半（每邊一個），兩個 RF 對管的源極之間接一顆電阻 R_deg。對差動訊號來說，R_deg 的中點是虛接地，每一邊的源極各串了 R_deg/2；電晶體的非線性（I_D 對 V_GS 的平方律）被負回授壓低。差動 gm 變成 gm/(1 + gm·R_deg/2)，線性度變好。拆 tail 的好處是直流電流不經過 R_deg，<b>不吃電壓餘裕</b>，而 3.3 V 疊四層正好最缺餘裕（題目 1）。</li><li><b>降 LNA 增益</b>：在 lnaout 接一顆分流電阻到 AC 地。</li></ul>
+<div class="fig"><img src="img/f7_lin.png"><div class="cap">增益與線性度的取捨</div></div>
+<table><tr><th>方案</th><th>CG</th><th>IIP3</th></tr><tr><td>原設計</td><td>28.6 dB</td><td>−14.8 dBm</td></tr><tr><td>R_deg 100 Ω</td><td>25.2 dB</td><td>−11.2 dBm</td></tr><tr><td><b>R_deg 200 Ω（採用）</b></td><td><b>22.9 dB</b></td><td><b>−9.0 dBm</b></td></tr><tr><td>R_deg 300 Ω</td><td>21.1 dB</td><td>−7.6 dBm</td></tr><tr><td>lnaout 分流 300 Ω</td><td>23.4 dB</td><td>−9.4 dBm</td></tr></table>
+<p>兩個方案效果相近，<b>採用源極退化</b>：它不動 LNA，題目 2、5 好不容易調好的輸入匹配和 NF 不受影響。在極端角落也成立：ss 85 °C 是 −8.8 dBm，ff −40 °C 是 −10.0 dBm。</p>
+<p>增益掉了 5.7 dB，但仍高於 25 dB 的規格嗎？<b>沒有</b>，22.9 dB 低於規格。這正是預算表說的取捨：要同時滿足增益和 IIP3，就得回到第四章第 2 步重新分配，例如混頻器後面的 IF 放大器補回增益，它在 IF 很容易做得線性。v2 先採用 R_deg 200 Ω，第 10 節會看佈局後的實際數字。</p>
+<hr>
+<h2>8. 電感最佳化：同樣的電感值，更高的 Q</h2>
+<h3>8.1 問題</h3>
+<p>第四章的六顆螺旋電感（L_G、L_S、L_D、L_T、L_F、L_W）全部用同一組幾何：線寬 w = 10 µm、間距 s = 2 µm，只改圈數和外徑。在 3.5 GHz 的 Q 只有 4.7–7.8。電感的串聯電阻直接變成雜訊（L_G 在 LNA 輸入、雜訊直接加到 NF 上）和損耗（L_D、L_T 的 Q 決定增益和 VCO 的振幅）。</p>
+<h3>8.2 原理：Q 由什麼決定</h3>
+<p>方形螺旋的幾何有四個參數：</p>
+<ul><li>圈數 n；</li><li>線寬 w；</li><li>間距 s；</li><li>外徑 d_out（內徑 d_in 由前三個參數和 d_out 決定）。</li></ul>
+<div class="fig"><img src="img/s_spiral.png"><div class="cap">螺旋電感的幾何與 Q 的取捨（以 L_S 為例）</div></div>
+<p>專案的 <code>spiral.py</code> 用兩個模型：電感值用修正 Wheeler 公式，損耗與寄生用 Yue–Wong 集總模型。從這兩個模型可以看出幾個趨勢：</p>
+<ul><li><b>電感值</b> L ≈ K₁·μ₀·n²·d_avg / (1 + K₂·ρ)，其中 ρ = (d_out − d_in)/(d_out + d_in) 是填充率。圈數多，每單位線長得到的電感多（互感），同樣的 L 線可以比較短。</li><li><b>串聯電阻</b> R_s ≈ ρ_metal·ℓ / (w·t_eff)：線長 ℓ 越短、線寬 w 越寬，電阻越小。高頻時電流擠到表面（集膚效應），t_eff 會比金屬實際厚度小。</li><li><b>寄生電容</b> C_p ∝ ℓ·w：線寬變寬，對基板的電容變大。這會帶來兩個問題：一是自振頻率 SRF 下降；二是電流經過基板產生損耗。</li><li>所以 Q = ωL/R_s 不會隨 w 無限上升。而且<b>C_p 會吃掉 LC 共振腔的調諧電容</b>：線寬變寬之後，L_D、L_T 那兩個共振腔裡的固定電容要減掉同樣的量，頻率才不會偏。</li></ul>
+<h3>8.3 搜尋</h3>
+<p><code>tools/spiral_opt.py</code> 對每顆電感掃 n、w、s。對每組 (n, w, s) 用 <code>solve_dout</code> 解出讓 L <b>保持不變</b>的外徑，再算 Q 和 SRF。限制條件：</p>
+<table><tr><th>限制</th><th>理由</th></tr><tr><td>d_out ≤ 1.15 × 原本</td><td>平面圖幾乎沒有空間</td></tr><tr><td>d_in ≥ 0.3·d_out</td><td>中心要讓磁通通過；內圈太滿只會增加電阻</td></tr><tr><td>SRF ≥ 2·f₀</td><td>留餘裕</td></tr><tr><td>s ≥ 2 µm</td><td>DRC 有餘裕</td></tr><tr><td>圈數的小數部分不變（x.5 還是 x.5）</td><td>兩端的引線方向不變，原本的繞線還接得到</td></tr><tr><td>額外的 C_p 不超過該共振腔可以吸收的量</td><td>L_D：C_D 從 0.21 減到 0.17 pF；L_T：C_T 0.38 → 0.37 pF</td></tr></table>
+<pre><code>mkdir -p /root/rx5g_ch5/orig &amp;&amp; cp design.py spiral.py /root/rx5g_ch5/orig/    # 在 patch_v2 之前備份原始設計
+cd /root/rx5g_ch5/orig &amp;&amp; python3 &lt;tutorial&gt;/tools/spiral_opt.py      # 用原始設計的電感值當目標</code></pre>
+<blockquote><p><b>兩個走過的錯路</b>：第一版允許圈數變成整數，結果引線跑到另一邊，平面圖接不上，所以加了「小數部分不變」。第二版要求 SRF 不低於原本的 0.95 倍，結果<b>沒有任何一顆能改善</b>：Q 提高本來就要靠加寬線，而加寬一定會讓 SRF 下降。真正該限制的是「多出來的 C_p 能不能被共振腔吸收」，這才改成上表最後一條。</p></blockquote>
+<h3>8.4 結果</h3>
+<table><tr><th>電感</th><th>L（nH）</th><th>原本 n / w / s / d_out</th><th>新 n / w / s / d_out</th><th>Q（原 → 新）</th><th>SRF（GHz，原 → 新）</th><th>多出的 C_p</th></tr><tr><td>L_G</td><td>4.13</td><td>3.5 / 10 / 2 / 223.5</td><td>4.5 / 12 / 2 / 209</td><td>7.76 → <b>8.36</b></td><td>8.6 → 7.5</td><td>25 fF</td></tr><tr><td>L_S</td><td>0.56</td><td>1.5 / 10 / 2 / 132.5</td><td>2.5 / 14 / 2 / 111.5</td><td>4.71 → <b>6.22</b></td><td>43.7 → 33.4</td><td>17 fF</td></tr><tr><td>L_D</td><td>3.63</td><td>3.5 / 10 / 2 / 207</td><td>3.5 / 14 / 2 / 236.5</td><td>7.81 → <b>8.97</b></td><td>9.6 → 7.6</td><td>44 fF</td></tr><tr><td>L_T</td><td>1.22</td><td>2.5 / 10 / 2 / 140</td><td>2.5 / 14 / 2 / 161</td><td>6.44 → <b>8.09</b></td><td>23.3 → 18.4</td><td>23 fF</td></tr><tr><td>L_F</td><td>2.54</td><td>3.5 / 10 / 2 / 170</td><td>3.5 / 12 / 2 / 184</td><td>7.71 → <b>8.54</b></td><td>12.8 → 11.3</td><td>17 fF</td></tr><tr><td>L_W</td><td>2.82</td><td>3.5 / 10 / 2 / 180</td><td>3.5 / 12 / 2 / 194</td><td>7.83 → <b>8.63</b></td><td>11.8 → 10.4</td><td>18 fF</td></tr></table>
+<p>Q 平均提高約 17%，L_S 提高最多（+32%）。L_S 只有 0.56 nH，原本 1.5 圈、線很長，換成 2.5 圈後同樣的電感只要更短的線。</p>
+<p>在 LNA 測試平台上（含 ESD、C_EX 0.27 pF）：</p>
+<table><tr><th></th><th>NF @ 3.5 GHz</th><th>S21 @ 3.5 GHz</th></tr><tr><td>原本的螺旋</td><td>2.62 dB</td><td>5.35 dB</td></tr><tr><td>最佳化後</td><td><b>2.45 dB</b></td><td>5.29 dB</td></tr></table>
+<p>NF 改善 0.17 dB，主要來自 L_G 和 L_S：它們的串聯電阻就在輸入端，雜訊直接加到 NF 上。</p>
+<blockquote><p><b>模型的限制</b>：Q 來自集總模型，不是電磁場模擬。實際下線前，至少要對 L_G、L_D、L_T 跑一次 EM 模擬，例如 FastHenry 算電感和電阻、openEMS 算全波，確認 Q 和 SRF。</p></blockquote>
+<hr>
+<h2>9. 整合：v2 設計</h2>
+<h3>9.1 寫回專案</h3>
+<p>到目前為止，題目 2、5、7 和電感最佳化都只在測試平台裡。<code>tools/patch_v2.py</code> 把它們寫進工作副本。它可以重複執行，而且會保留檔案原本的 Windows 換行和 BOM：</p>
+<table><tr><th>檔案</th><th>修改</th></tr><tr><td><code>design.py</code></td><td>六顆新螺旋；C_EX 0.27 pF；R_DEG 200 Ω；半尺寸 tail 電晶體 MTMH；C_D 0.17、C_T 0.37 pF；ESD_L = 100 µm</td></tr><tr><td><code>blocks.py</code></td><td>LNA 加兩顆 ESD 二極體；混頻器拆 tail（mtma／mtmb）＋ R_DEG</td></tr><tr><td><code>sim.py</code></td><td>載入二極體模型庫（<code>diode_typical</code>／<code>diode_ss</code>／<code>diode_ff</code>）</td></tr><tr><td><code>lay_lib.py</code></td><td>MIM_L_MK 標記層（題目 3）；LVPWELL 圖層</td></tr><tr><td><code>layout_top.py</code></td><td>拆 tail 的佈局、R_DEG、寬的 50 Ω 電阻改成橫放、ESD 單元，以及 9.3 節的平面圖修正</td></tr></table>
+<p>ESD 二極體用 PDK 自己的產生器畫（<code>draw_diode_nd2ps</code>／<code>draw_diode_pd2nw</code>），每顆是 100 × 1 µm 的長條，放在 RF 焊墊旁邊：</p>
+<pre><code>klayout -b -r &lt;tutorial&gt;/tools/make_esd_cells.py -rd out=lay/fets     # esd_n.gds、esd_p.gds
+python3 &lt;tutorial&gt;/tools/patch_v2.py
+bash &lt;tutorial&gt;/tools/v2_build.sh                                       # 產生 GDS（約 30 秒）＋ LVS（約 75 秒）</code></pre>
+<div class="fig"><img src="img/l_esd.png"><div class="cap">RF 焊墊旁的 ESD 二極體（v2）</div></div>
+<h3>9.2 第一次 LVS：23 組對上、100 組不符</h3>
+<p>第一次產生的 v2 跑 LVS，結果是 <b>23 組相符、100 組不符</b>，報告裡有三組短路：<code>d1,vdd18</code>、<code>gnd,n1</code>、<code>vddv,vtune</code>。</p>
+<p>這麼多不符，不要一筆一筆看。改了好幾樣東西，就<b>一次只改一樣</b>，看是哪一樣造成的。<code>tools/spiral_bisect.sh</code> 每次只換一顆螺旋（其他五顆還原成原本的），重新產生佈局、跑 LVS：</p>
+<pre><code>bash &lt;tutorial&gt;/tools/spiral_bisect.sh NONE LG LS LD LT LF LW</code></pre>
+<table><tr><th>只換這一顆</th><th>短路</th></tr><tr><td>都不換</td><td>無（但還是不符：見下面第 6、7 項）</td></tr><tr><td>L_G</td><td><code>d1,vdd18</code></td></tr><tr><td>L_S</td><td><code>gnd,n1</code></td></tr><tr><td>L_D</td><td>無（但 DRC 有斜線）</td></tr><tr><td>L_T</td><td><code>vddv,vtune</code></td></tr><tr><td>L_F、L_W</td><td>無</td></tr></table>
+<p>一顆電感對應一個短路，問題就縮小到幾條走線。</p>
+<h3>9.3 找到的八個錯誤</h3>
+<table><tr><th>#</th><th>現象</th><th>原因</th><th>修正</th></tr><tr><td>1</td><td><code>d1,vdd18</code> 短路</td><td>L_G 圈數變多，內端引線往左移，M1／M2 跟著左移；疊接閘極的 Metal3 橫線（往右接到 x = 392）就橫跨了 d1 的 Metal3 直線</td><td>閘極直接往下打到 Metal4 電源線，不走 Metal3 橫線</td></tr><tr><td>2</td><td><code>gnd,n1</code> 短路</td><td>L_S 變小，它的引線和 s1 的 MetalTop 走線往下移了 12.5 µm，碰到 L_G 內端的引線堆疊（g1）</td><td>L_S 的中心照新尺寸算，讓引線留在原本的 y = 881.25</td></tr><tr><td>3</td><td>VCO 一邊的共振腔斷開</td><td>L_T 變大，引線位置變了；共振腔的走線還停在舊的引線位置</td><td>用「引線位置＋(d_out − w)/2」反推中心，引線固定</td></tr><tr><td>4</td><td><code>vddv,vtune</code> 短路</td><td>L_T 的內端堆疊（14 µm 寬）壓到 vtune 的 Metal3 直線</td><td>vtune 在 L_T 下方往左繞到 x = 630 再上去</td></tr><tr><td>5</td><td>DRC：Metal4 斜線、不在格點上</td><td>L_D 的中心寫死 <code>dd[0] − 98.5</code>（98.5 =（207 − 10）/2，只對舊尺寸成立），引線和汲極對不齊，兩點連成斜線</td><td>同第 3 項，用公式算中心；L_D 變大會碰到 vdd18 電源線，電源線外移</td></tr><tr><td>6</td><td><code>lo1,lo2</code> 短路、DRC 的 Via 錯誤</td><td>100 Ω 的 ppolyf_u_1k 只有 2 µm 長，兩端 6 µm 的導孔堆疊互相重疊（題目 1 改材料留下的）</td><td>堆疊離開電阻頭 5 µm，用 Metal2 接過去</td></tr><tr><td>7</td><td>ESD 的 nd2ps 沒有被抽出來</td><td>官方 LVS 規則檔取 nd2ps 的 P 端時用 LVPWELL 圖層，PDK 的二極體產生器沒有畫這一層</td><td>在二極體周圍補一塊 LVPWELL</td></tr><tr><td>8</td><td>全部元件對上，只剩 GND 網路不符</td><td>gLayout 在每組電晶體兩端放的假元件（dummy）多了一組（tail 從一組變兩組），LVS 網表還是舊的數量</td><td><code>lvs_netlist.py</code> 依設計自動加上</td></tr></table>
+<p>另外，DRC 抓到一個 HRES.4：2000 Ω 的短電阻寬度是 1.115 µm。電阻以中心畫 ±w/2，0.5575 µm 不在 5 nm 格點上，四捨五入後 RESISTOR 層的包覆只剩 0.399 µm。修正是把寬度取到 10 nm。</p>
+<blockquote><p><b>這一節的教訓</b>：佈局產生器裡<b>寫死的座標都隱含了某個元件的尺寸</b>。像 98.5、x = 392、y = 800 這些數字，元件一改就默默失效。好的產生器應該用元件的實際端點（引線、bbox）來算位置。這次修正都改成公式，下次再換電感尺寸就不會再踩到。</p></blockquote>
+<p>修完之後：</p>
+<pre><code>Congratulations! Netlists match.
+matched: 65   not matched: 0</code></pre>
+<h3>9.4 v2 的佈局</h3>
+<div class="fig"><img src="img/l_chip.png"><div class="cap">全晶片：第四章與 v2</div></div>
+<div class="fig"><img src="img/l_lna.png"><div class="cap">LNA 區：L_G 變成 4.5 圈、L_S 變成 2.5 圈，焊墊旁多了 ESD</div></div>
+<div class="fig"><img src="img/l_mix.png"><div class="cap">混頻器尾端：一顆 tail 變兩顆，中間是 R_DEG</div></div>
+<p>（截圖隱藏了 Metal1 的接地鋪銅，否則整片都是 Metal1。）</p>
+<hr>
+<h2>10. 最終驗證：v2 的產出</h2>
+<h3>10.1 實體驗證</h3>
+<pre><code>bash &lt;tutorial&gt;/tools/v2_build.sh                 # GDS + LVS
+TAG=v2 bash &lt;tutorial&gt;/tools/chip_drc.sh main     # 全晶片 DRC（約 7 分鐘）</code></pre>
+<table><tr><th>項目</th><th>第四章</th><th>v2</th></tr><tr><td>LVS（官方規則檔、元件層級）</td><td>第五章題目 3 才做到 match</td><td><b>Netlists match，65 組全部相符</b></td></tr><tr><td>DRC main（661 條規則）</td><td>4 處 MSLOT.1</td><td><b>4 處 MSLOT.1</b>（同樣的大片金屬，沒有新增）</td></tr></table>
+<p>MSLOT.1 是「寬度超過 30 µm 的金屬要開槽」，四處都是第四章就有的大面積電源／接地金屬，第四章已經說明過，屬於下線前用填充工具處理的項目。v2 的所有新東西都沒有帶來新的 DRC 錯誤。第 9 節修正前，同一份 DRC 抓到 289 處錯誤（Via 堆疊重疊、Metal4 斜線、HRES.4）。</p>
+<h3>10.2 佈局後系統模擬：15 個角落都鎖得住</h3>
+<pre><code>TAG=v2 bash &lt;tutorial&gt;/tools/run_corners.sh       # 用 v2 的 routes.json，15 個條件</code></pre>
+<div class="fig"><img src="img/f10_v2_corners.png"><div class="cap">v2 的全系統角落增益：第四章修正版（題目 1）與 v2</div></div>
+<table><tr><th>角落</th><th>題目 1 修正後 CG（−40 / 27 / 85 °C）</th><th>v2 CG（−40 / 27 / 85 °C）</th><th>v2 LO 振幅（27 °C）</th></tr><tr><td>typical</td><td>31.9 / 28.1 / 24.4</td><td>27.0 / <b>24.8</b> / 22.4</td><td>0.67 V（原 0.52）</td></tr><tr><td>ff</td><td>33.2 / 29.0 / 26.3</td><td>27.9 / 25.5 / 23.5</td><td>0.72 V</td></tr><tr><td>ss</td><td>29.2 / 24.6* / 19.7</td><td>24.1 / 22.0 / 19.4</td><td>0.63 V</td></tr><tr><td>fs</td><td>32.6 / 29.3 / 26.2</td><td>27.2 / 25.5 / 23.4</td><td>0.68 V</td></tr><tr><td>sf</td><td>30.1 / 26.5 / 22.2</td><td>26.3 / 23.6 / 21.0</td><td>0.65 V</td></tr></table>
+<p>\* 題目 1 的 ss 27 °C 沒有完全鎖住；v2 的 15 個條件<b>全部鎖定</b>（|f_LO − 3.6 GHz| &lt; 3 MHz）。</p>
+<p>把增益拆開來看（typical 27 °C）：</p>
+<table><tr><th></th><th>題目 1 修正後</th><th>v2</th><th>原因</th></tr><tr><td>LNA 部分</td><td>22.3 dB</td><td><b>23.8 dB</b></td><td>L_G、L_S、L_D 的 Q 提高</td></tr><tr><td>混頻器部分</td><td>5.8 dB</td><td>1.0 dB</td><td>R_DEG 200 Ω（換線性度）</td></tr><tr><td>LO 振幅</td><td>0.52 V</td><td><b>0.67 V</b></td><td>L_T 的 Q 提高，VCO 振幅變大</td></tr><tr><td>系統 CG</td><td>28.1 dB</td><td>24.8 dB</td><td></td></tr></table>
+<p>三個觀察：</p>
+<ol><li><b>電感最佳化的效果在系統裡看得到</b>：LNA 多了 1.5 dB，VCO 振幅大了 30%。</li><li><b>角落的分散變小了</b>：最高與最低 CG 的差從 13.5 dB 變成 8.5 dB。源極退化讓混頻器的增益由 R_DEG 決定，比較不受 g_m 的角落影響；LO 振幅變大，開關比較完整。</li><li><b>typical CG 24.8 dB，差規格 0.2 dB</b>。這是第 7 節預告的取捨，電感最佳化補回了大部分。</li></ol>
+<h3>10.3 LNA 與線性度</h3>
+<pre><code>bash &lt;tutorial&gt;/tools/v2_checks.sh</code></pre>
+<table><tr><th>項目</th><th>題目 5 結束時（舊電感、佈局前的寄生）</th><th>v2 佈局後</th></tr><tr><td>typical NF @ 3.5 GHz</td><td>2.96 dB</td><td><b>2.80 dB</b></td></tr><tr><td>六角落最差 S11（3.3–3.8 GHz）</td><td>−11.4 dB</td><td>−10.7 dB</td></tr><tr><td>六角落 S11 &lt; −10 dB 的頻段</td><td>—</td><td>3.00–3.84 GHz（ss）到 3.17–4.13 GHz（ff），全部涵蓋 n78</td></tr><tr><td>IIP3（typical）</td><td>−14.8 dBm（原設計）</td><td><b>−9.1 dBm</b></td></tr><tr><td>IIP3（ss 85 °C／ff −40 °C）</td><td>—</td><td>−8.6／−10.5 dBm</td></tr></table>
+<p>IIP3 用第 7 節的快速測試平台，IM3 斜率三個點都是 3.01。</p>
+<h3>10.4 規格總表</h3>
+<table><tr><th>規格</th><th>目標</th><th>第四章</th><th>v2</th><th></th></tr><tr><td>頻段 S11 &lt; −10 dB（3.3–3.8 GHz，六角落）</td><td>全部涵蓋</td><td>ff 角不涵蓋 3.3 GHz</td><td>全部涵蓋，最差 −10.7 dB</td><td>✔</td></tr><tr><td>LNA NF（typical）</td><td>—</td><td>2.57 dB（沒有 ESD）</td><td>2.80 dB（含 ESD）</td><td>ESD 的代價被電感最佳化抵銷一半</td></tr><tr><td>系統 CG（typical 27 °C）</td><td>≥ 25 dB</td><td>28.8 dB</td><td>24.8 dB</td><td>✘ 差 0.2 dB</td></tr><tr><td>系統 CG（15 角落最差）</td><td>—</td><td><b>−8.4 dB</b>（ss 85 °C）</td><td>19.4 dB</td><td>✔ 大幅改善</td></tr><tr><td>IIP3</td><td>≥ −11 dBm</td><td>−14.8 dBm</td><td>−9.1 dBm</td><td>✔</td></tr><tr><td>LO 鎖定（15 角落）</td><td>全部</td><td>—</td><td>全部</td><td>✔</td></tr><tr><td>ESD</td><td>有</td><td>無</td><td>雙二極體 100 µm</td><td>✔（無電源箝位）</td></tr><tr><td>LVS／DRC</td><td>clean</td><td>LVS-lite</td><td>match／只剩 MSLOT</td><td>✔</td></tr></table>
+<hr>
+<h2>11. 總結：這一章學到的事</h2>
+<table><tr><th>題目</th><th>學到的</th></tr><tr><td>1</td><td>角落要跑<b>整條鏈</b>、而且要<b>鎖頻</b>；增益掉了先拆成各級，再看<b>直流工作點</b>；選電阻要看<b>角落變化</b>，矽化多晶矽是導線不是精密電阻</td></tr><tr><td>2</td><td>先找<b>最便宜的旋鈕</b>（一顆電容的尺寸）</td></tr><tr><td>3</td><td>LVS 除錯要找不符項目的<b>共同點</b>；官方規則檔也可能有缺口；RF 電路的電感 LVS 檢查不到</td></tr><tr><td>4</td><td>改之前<b>先量化效益</b>；寄生已經被重調吸收時，縮短反而會偏掉</td></tr><tr><td>5</td><td>ESD 是匹配網路的一部分，要<b>一起設計</b></td></tr><tr><td>6</td><td>I/Q 的 IRR 由 <b>LO 相位誤差</b>主導；硬切換混頻器對振幅誤差不敏感</td></tr><tr><td>7</td><td>增益與線性度的取捨要回到<b>系統預算</b>，不能只在單一區塊裡解</td></tr><tr><td>8</td><td>電感的 Q 要在<b>同樣電感值</b>下比；真正的限制是寄生電容能不能被共振腔吸收</td></tr><tr><td>9</td><td>很多修改一起進來時，<b>一次只改一樣</b>來定位錯誤；產生器裡寫死的座標是隱藏的相依</td></tr></table>
+<hr>
+<h2>12. 還沒做的（v3 的題目）</h2>
+<ol><li><b>系統增益差 0.2 dB</b>：在 IF 加一級放大器（IF 頻率低，很容易做得線性），或把 R_DEG 降到 150 Ω，用第 7 節的平台重新取捨。</li><li><b>I/Q 混頻器</b>（題目 6）：需要第二顆混頻器、90° LO 產生（除二或多相濾波器）和 IF 合成，是架構改變。</li><li><b>電源箝位</b>（rail clamp）：ESD 二極體把電流洩到 VDD18，還需要 VDD18 到 GND 的箝位電路才完整。</li><li><b>系統 NF</b> 沒有用 v2 重跑；LNA 的 NF 已經量了，混頻器增益變低會讓後級雜訊多貢獻一些。</li><li><b>電感的電磁模擬</b>：Q 來自集總模型。</li><li><b>金屬開槽與密度</b>（MSLOT、density）：下線前的填充步驟。</li></ol>
+<hr>
+<h2>附錄：本章的模擬紀錄</h2>
+<table><tr><th>紀錄</th><th>內容</th></tr><tr><td><code>logs/corners_v11.log</code>、<code>logs/corners_fix.log</code></td><td>題目 1 修正前後的 15 個鎖頻結果</td></tr><tr><td><code>logs/mixer_op_fix.log</code></td><td>題目 1 修正後的混頻器工作點</td></tr><tr><td><code>logs/lna_ff_fix.log</code></td><td>題目 2 的 C_EX 掃描</td></tr><tr><td><code>lvs/report_final.txt</code></td><td>題目 3 的最終 LVS 報告（第四章的佈局）</td></tr><tr><td><code>logs/esd_lna.log</code></td><td>題目 5</td></tr><tr><td><code>logs/iq_tb.log</code></td><td>題目 6</td></tr><tr><td><code>logs/spiral_opt.log</code>、<code>data/spiral_opt.json</code></td><td>第 8 節的電感最佳化</td></tr><tr><td><code>lvs/report_v2.txt</code></td><td>v2 的 LVS 報告（65 組全部相符）</td></tr><tr><td><code>logs/chip_drc_v2_main.log</code>、<code>.lyrdb</code></td><td>v2 的全晶片 DRC</td></tr><tr><td><code>logs/corners_v2.log</code></td><td>v2 的 15 個鎖頻結果</td></tr><tr><td><code>logs/lna_v2.log</code>、<code>logs/lin_v2.log</code></td><td>v2 的 LNA 六角落與 IIP3</td></tr><tr><td><code>data/*.json*</code></td><td>所有數據（<code>tools/figs_ch5.py</code> 由此畫圖）</td></tr></table></body></html>

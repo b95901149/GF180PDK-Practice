@@ -1,0 +1,166 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><title>ngspice 操作教學：用 GF180 PDK 模擬 RX-5G LNA（Windows 版）</title><style>
+@page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+body { font-family: "Microsoft JhengHei", "Noto Sans CJK TC", sans-serif; font-size: 10.5pt; line-height: 1.6; color: #222; }
+h1 { font-size: 19pt; border-bottom: 3px solid #1f5f99; padding-bottom: 4px; color: #1f5f99; }
+h2 { font-size: 15pt; color: #1f5f99; border-bottom: 1px solid #ccd; padding-bottom: 2px; margin-top: 22px; page-break-after: avoid; }
+h3 { font-size: 12pt; color: #333; margin-top: 14px; page-break-after: avoid; }
+code { font-family: Consolas, monospace; background: #f2f4f7; padding: 0 3px; border-radius: 3px; font-size: 9.5pt; }
+pre { background: #f5f7fa; border: 1px solid #dde3ea; border-left: 4px solid #1f5f99; padding: 8px 10px; font-size: 9pt; line-height: 1.4; white-space: pre-wrap; page-break-inside: avoid; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; margin: 8px 0; font-size: 9.5pt; page-break-inside: avoid; }
+th, td { border: 1px solid #c8d0da; padding: 3px 8px; vertical-align: top; }
+th { background: #e8eef5; }
+img { max-width: 100%; max-height: 105mm; display: block; margin: 8px auto 2px auto; border: 1px solid #ccc; box-shadow: 0 1px 4px rgba(0,0,0,.15); }
+.cap { text-align: center; font-size: 9pt; color: #555; margin-bottom: 10px; }
+.fig { page-break-inside: avoid; }
+blockquote { border-left: 4px solid #e0a800; background: #fff8e1; margin: 8px 0; padding: 6px 10px; }
+hr { border: none; border-top: 1px solid #ccd; margin: 18px 0; }
+</style></head><body><h1>ngspice 操作教學：用 GF180 PDK 模擬 RX-5G LNA（Windows 版）</h1>
+<p>這份教學帶你在 Windows 上用 ngspice 跑一顆 3.5 GHz 低雜訊放大器（LNA）。你會依序做三件事：</p>
+<ol><li>直流工作點（<code>op</code>）：確認電晶體偏壓是否正確。</li><li>S 參數（<code>sp</code>）：看輸入匹配 S11、增益 S21、輸出匹配 S22。</li><li>雜訊指數（<code>.noise</code>）：算出 LNA 的 NF。</li></ol>
+<p>最後再學批次模式，把結果存成文字檔，讓 Python 或 Excel 畫圖。</p>
+<p>做完之後，你在 3.5 GHz 應該得到下表的數字。和這張表對得上，就表示環境與操作都正確。</p>
+<table><tr><th>項目</th><th>預期值</th></tr><tr><td>M1 汲極電流 Id</td><td>3.563 mA</td></tr><tr><td>M1 轉導 gm</td><td>21.51 mS</td></tr><tr><td>S11</td><td>−14.51 dB</td></tr><tr><td>S21</td><td>6.51 dB</td></tr><tr><td>S22</td><td>−2.18 dB</td></tr><tr><td>NF</td><td>2.35 dB</td></tr></table>
+<hr>
+<h2>1. 準備環境</h2>
+<h3>1.1 需要的軟體與檔案</h3>
+<table><tr><th>項目</th><th>位置（以專案根目錄 <code>openPDK\</code> 為準）</th></tr><tr><td>ngspice-41（有視窗的版本）</td><td><code>tools\Spice64\bin\ngspice.exe</code></td></tr><tr><td>ngspice-41（命令列版本）</td><td><code>tools\Spice64\bin\ngspice_con.exe</code></td></tr><tr><td>GF180MCU 的 ngspice 模型</td><td><code>pdk\Chipathon2025\models_updated_2025.07.19\ngspice\</code></td></tr><tr><td>本教學的網表</td><td><code>docs\ngspice_tutorial\</code></td></tr></table>
+<p>ngspice 有兩個執行檔：</p>
+<ul><li><code>ngspice.exe</code>：有自己的視窗，可以打指令、畫圖，適合學習與除錯。</li><li><code>ngspice_con.exe</code>：在終端機（PowerShell）裡執行，適合一次跑很多網表（批次模式）。</li></ul>
+<p>先打開 PowerShell，確認 ngspice 可以執行。下面的指令會列出 ngspice 的檔案並印出版本：</p>
+<pre><code>cd D:\clin\openPDK\openPDK
+dir tools\Spice64\bin\ngspice*
+tools\Spice64\bin\ngspice_con.exe -v</code></pre>
+<p>看到 <code>ngspice-41 : Circuit level simulation program</code> 就表示可以用了。</p>
+<div class="fig"><img src="img/s01_spice64_bin.png"><div class="cap">檢查 ngspice 版本</div></div>
+<blockquote><p>你的專案若放在別的磁碟或資料夾，把 <code>D:\clin\openPDK\openPDK</code> 換成你自己的路徑即可。本教學所有網表的 PDK 路徑都是「相對路徑」，只要資料夾結構不變，搬到哪裡都能跑。</p></blockquote>
+<h3>1.2 教學資料夾內容</h3>
+<p>打開 <code>docs\ngspice_tutorial\</code>，裡面有三份網表，一份對應一個步驟：</p>
+<table><tr><th>檔案</th><th>內容</th></tr><tr><td><code>lna_1_op.cir</code></td><td>步驟一：直流工作點</td></tr><tr><td><code>lna_2_sp.cir</code></td><td>步驟二：S 參數</td></tr><tr><td><code>lna_3_noise.cir</code></td><td>步驟三：雜訊指數</td></tr></table>
+<div class="fig"><img src="img/s02_tutorial_folder.png"><div class="cap">教學資料夾</div></div>
+<p>三份網表的電路完全一樣，只有最後的 <code>.control</code> 區段（要做什麼分析）不同。</p>
+<h3>1.3 要模擬的電路</h3>
+<p>這是一顆電感源極退化（inductive source degeneration）的疊接（cascode）LNA：</p>
+<ul><li>輸入經 CIN、LG 到 M1 的閘極；LS 接在 M1 源極，和 LG、CEX 一起決定 50 Ω 輸入匹配。</li><li>M2 疊在 M1 上面（cascode），提高增益與反向隔離。</li><li>LD、CD、CC 組成輸出匹配；RBG 從 VB 給 M1 閘極偏壓。</li></ul>
+<div class="fig"><img src="img/lna_schematic.png"><div class="cap">LNA 電路（xschem 繪製）</div></div>
+<p>網表裡的電感不是理想電感，而是螺旋電感的等效模型（串聯 L、R，再加上對基板的電容與電阻）。電容是 PDK 的 MIM 電容 <code>cap_mim_2f0_m2m3_noshield</code>，RBG 是多晶矽電阻 <code>ppolyf_u_1k</code>，電晶體是 <code>nfet_03v3</code>（3.3 V NMOS，BSIM4 模型）。</p>
+<hr>
+<h2>2. 認識網表</h2>
+<p>用記事本打開 <code>lna_2_sp.cir</code>（在檔案上按右鍵 →「開啟檔案」→ 記事本）。一份 ngspice 網表由上到下分成四部分。</p>
+<h3>2.1 標題與 PDK 模型</h3>
+<div class="fig"><img src="img/s03_notepad_top.png"><div class="cap">網表開頭：標題、PDK 模型</div></div>
+<ul><li>第一行一定是標題。ngspice 會把第一行當成電路名稱，不會當成元件。</li><li><code>*</code> 開頭的是註解。</li><li><code>.include</code> 讀入 <code>design.ngspice</code>，這個檔案設定 PDK 的全域參數（例如關閉 mismatch）。</li><li><p><code>.lib 檔名 段落名</code> 只讀入檔案裡的某一段：</p>
+<ul><li><code>typical</code>：電晶體 typical corner（另有 <code>ff</code>、<code>ss</code>、<code>fs</code>、<code>sf</code>）</li><li><code>mimcap_typical</code>：MIM 電容</li><li><code>res_typical</code>：電阻</li></ul></li><li>接著是螺旋電感的子電路 <code>.subckt ind_lg p1 p2 sub</code> … <code>.ends</code>。<code>Ls</code>、<code>Rs</code> 是串聯電感與電阻，<code>Cox</code>、<code>Rsi</code>、<code>Csi</code> 是對基板的寄生。</li></ul>
+<h3>2.2 LNA 子電路</h3>
+<div class="fig"><img src="img/s04_notepad_lna_subckt.png"><div class="cap">LNA 子電路</div></div>
+<p><code>.subckt lna rfin out vdd vb gnd</code> 定義 LNA 本體，接腳依序是輸入、輸出、電源、偏壓、地。裡面的元件名稱第一個字母決定元件種類：</p>
+<table><tr><th>開頭</th><th>元件</th><th>例子</th></tr><tr><td><code>R</code></td><td>電阻</td><td><code>Rm1g g1l m1_gi 4.345</code></td></tr><tr><td><code>C</code></td><td>電容</td><td><code>Ccinbp n1 gnd 2.5500e-14</code></td></tr><tr><td><code>L</code></td><td>電感</td><td><code>Ls p1 m 4.13262e-09</code></td></tr><tr><td><code>V</code> / <code>I</code></td><td>電壓源／電流源</td><td><code>Vdd vdd 0 1.8</code></td></tr><tr><td><code>X</code></td><td>子電路（PDK 元件都是子電路）</td><td><code>Xm1 d1 m1_gi s1 gnd nfet_03v3 w=100u l=0.28u nf=10 m=2 ...</code></td></tr></table>
+<p><code>Xm1</code> 這一行的意思：M1 的汲極、閘極、源極、基極分別接到 <code>d1</code>、<code>m1_gi</code>、<code>s1</code>、<code>gnd</code>；寬 100 µm、長 0.28 µm、10 根 finger、並聯 2 顆（m=2）。</p>
+<p>後面的 <code>.subckt bias</code> 是偏壓電路，用電流鏡產生 LNA 需要的 VB。</p>
+<h3>2.3 電源、埠與分析指令</h3>
+<div class="fig"><img src="img/s05_notepad_bottom.png"><div class="cap">網表結尾：電源、埠與 .control</div></div>
+<ul><li><code>Vdd vdd 0 1.8</code>：1.8 V 電源，<code>0</code> 是地。</li><li><code>Xlna rfin out vdd vb 0 lna</code>：把 LNA 子電路放進來。</li><li><code>V1 rfin 0 dc 0 ac 1 portnum 1 z0 50</code>：第 1 個 50 Ω 埠（輸入）。<code>portnum</code> 是 ngspice 做 S 參數時的埠編號，<code>z0</code> 是參考阻抗。</li><li><code>V2 out 0 ... portnum 2 z0 50</code>：第 2 個埠（輸出）。</li><li><code>.control</code> … <code>.endc</code> 之間是 ngspice 的指令稿：要跑哪種分析、要畫什麼、要印什麼。</li><li>最後一定要有 <code>.end</code>。</li></ul>
+<hr>
+<h2>3. 啟動 ngspice</h2>
+<ol><li><p>到 <code>tools\Spice64\bin\</code>，雙擊 <code>ngspice.exe</code>。會出現下面的視窗：上面是輸出區，下面一行是指令輸入框，<code>ngspice 1 -&gt;</code> 是提示符號。</p>
+<div class="fig"><img src="img/s06_ngspice_start.png"><div class="cap">ngspice 剛啟動</div></div></li><li><p>在輸入框打 <code>cd</code>，切換到教學資料夾（注意：ngspice 裡路徑用斜線 <code>/</code>），按 Enter：</p>
+<pre><code>cd D:/clin/openPDK/openPDK/docs/ngspice_tutorial</code></pre>
+<div class="fig"><img src="img/s07_type_cd.png"><div class="cap">輸入 cd 指令</div></div></li></ol>
+<blockquote><p>為什麼要 <code>cd</code>？網表裡的 PDK 路徑是相對路徑（<code>../../pdk/...</code>），ngspice 會以「網表檔案所在的資料夾」為起點去找，所以模型本身不受目前資料夾影響。但 <code>source</code> 後面的檔名、以及 <code>wrdata</code> 存出來的檔案，都是相對於「目前資料夾」。先 <code>cd</code> 到教學資料夾，檔名可以打得短，輸出的資料也會留在教學資料夾裡。</p></blockquote>
+<hr>
+<h2>4. 步驟一：直流工作點（op）</h2>
+<p>在輸入框打：</p>
+<pre><code>source lna_1_op.cir</code></pre>
+<p><code>source</code> 會讀入網表，並自動執行 <code>.control</code> 區段。這份網表的 <code>.control</code> 是：</p>
+<pre><code>op
+print v(vb) v(xlna.g1l) v(xlna.s1) v(xlna.d1) v(xlna.d2)
+print @m.xlna.xm1.m0[id] @m.xlna.xm1.m0[gm]
+print @m.xlna.xm2.m0[id] @m.xlna.xm2.m0[gm]</code></pre>
+<div class="fig"><img src="img/s08_op_result.png"><div class="cap">工作點結果</div></div>
+<p>怎麼讀這些名稱：</p>
+<ul><li><code>v(xlna.g1l)</code>：子電路 <code>xlna</code> 裡節點 <code>g1l</code> 的電壓。子電路裡的節點要用「實例名.節點名」指定。</li><li><code>@m.xlna.xm1.m0[id]</code>：元件內部參數。PDK 的 <code>nfet_03v3</code> 子電路裡，真正的 BSIM4 電晶體叫 <code>m0</code>，所以 M1 的完整名稱是 <code>m.xlna.xm1.m0</code>；<code>[id]</code> 是汲極電流，<code>[gm]</code> 是轉導。</li></ul>
+<table><tr><th>量</th><th>結果</th><th>意義</th></tr><tr><td>v(vb) = v(xlna.g1l)</td><td>0.901 V</td><td>M1 閘極偏壓（RBG 上沒有直流電流，所以兩者相等）</td></tr><tr><td>v(xlna.s1)</td><td>9.2 mV</td><td>M1 源極，經 LS 的小電阻接地</td></tr><tr><td>v(xlna.d1)</td><td>0.667 V</td><td>M1 汲極／M2 源極</td></tr><tr><td>v(xlna.d2)</td><td>1.769 V</td><td>M2 汲極，經 LD 接到 1.8 V</td></tr><tr><td>M1 Id</td><td>3.563 mA</td><td>整顆 LNA 的電流</td></tr><tr><td>M1 gm</td><td>21.51 mS</td><td>決定增益與輸入匹配的實部</td></tr></table>
+<p>M1、M2 是疊接，所以電流相同。工作點先對了，後面的 S 參數和雜訊才有意義。</p>
+<hr>
+<h2>5. 步驟二：S 參數（sp）</h2>
+<pre><code>source lna_2_sp.cir</code></pre>
+<p>這份網表的 <code>.control</code>：</p>
+<pre><code>sp lin 201 2.5g 4.5g
+let s11db = db(S_1_1)
+let s21db = db(S_2_1)
+let s22db = db(S_2_2)
+plot s11db s21db s22db ylabel &#x27;dB&#x27; xlabel &#x27;frequency (Hz)&#x27;
+print frequency[100] s11db[100] s21db[100] s22db[100]
+wrdata lna_sp.txt s11db s21db s22db</code></pre>
+<ul><li><code>sp lin 201 2.5g 4.5g</code>：2.5～4.5 GHz 線性掃 201 點（每 10 MHz 一點）。</li><li><code>S_1_1</code>、<code>S_2_1</code>… 是 sp 分析產生的複數向量；<code>db()</code> 取 20·log10|S|。</li><li><code>print 向量[100]</code> 印出第 100 點（索引從 0 開始）。</li><li><code>wrdata</code> 把向量存成文字檔（第 7 節）。</li></ul>
+<p>執行後，ngspice 輸出區印出 3.5 GHz 的值（第 100 點 = 2.5 GHz + 100 × 10 MHz）：</p>
+<div class="fig"><img src="img/s09_sp_text.png"><div class="cap">S 參數文字結果</div></div>
+<p>同時會跳出一個圖形視窗：</p>
+<div class="fig"><img src="img/s10_sp_plot.png"><div class="cap">S 參數曲線</div></div>
+<p>怎麼看：</p>
+<ul><li><b>S11</b>（輸入反射）：越低越好。3.5 GHz 為 −14.5 dB，表示只有約 3.5 % 的功率被反射；最低點約在 3.7 GHz。一般 LNA 要求 S11 &lt; −10 dB。</li><li><b>S21</b>（增益）：3.5 GHz 為 6.5 dB。低頻較高、隨頻率下降。</li><li><b>S22</b>（輸出反射）：−2.2 dB，輸出匹配較弱；這顆 LNA 的輸出接的是混頻器而不是 50 Ω，所以設計上沒有把 S22 壓低。</li></ul>
+<p>圖形視窗的小技巧：</p>
+<ul><li>在圖上按住滑鼠左鍵拖一個框，可以放大那一塊；</li><li>在圖上按一下左鍵，輸出區會印出游標位置的座標。</li></ul>
+<hr>
+<h2>6. 步驟三：雜訊指數（noise）</h2>
+<pre><code>source lna_3_noise.cir</code></pre>
+<p>這份網表把兩個埠換成雜訊分析用的接法：</p>
+<pre><code>Vs src 0 dc 0 ac 1
+Rs src rfin 50
+RL out 0 50 noisy=0</code></pre>
+<ul><li><code>Vs</code>：輸入訊號源。</li><li><code>Rs</code>：50 Ω 源阻，它的熱雜訊就是 NF 定義裡的「參考雜訊」。</li><li><code>RL</code>：50 Ω 負載；<code>noisy=0</code> 表示負載不計雜訊（NF 只算 LNA 本身加進來的雜訊）。</li></ul>
+<p><code>.control</code>：</p>
+<pre><code>noise v(out) Vs lin 201 2.5g 4.5g
+setplot noise1
+let k = 1.380649e-23
+let nf = 10*log10(1 + (inoise_spectrum^2 - 4*k*300.15*50) / (4*k*290*50))
+plot nf ylabel &#x27;NF (dB)&#x27; xlabel &#x27;frequency (Hz)&#x27;
+print frequency[100] nf[100]
+wrdata lna_nf.txt nf</code></pre>
+<ul><li><code>noise v(out) Vs ...</code>：以 <code>v(out)</code> 為輸出、<code>Vs</code> 為輸入做雜訊分析。</li><li>ngspice 會產生兩組結果：<code>noise1</code>（隨頻率變化的雜訊頻譜）和 <code>noise2</code>（積分值）。<code>setplot noise1</code> 切到頻譜那一組。</li><li><code>inoise_spectrum</code> 是「等效到輸入端」的雜訊電壓（V/√Hz），裡面包含源阻 Rs 本身的熱雜訊 4kTRs。</li><li><p>NF 的定義以 T0 = 290 K 的源阻為參考；電路溫度是 27 °C（300.15 K），所以公式寫成：</p>
+<p>NF = 10·log10( 1 + (inoise² − 4kT·Rs) / (4kT0·Rs) )</p></li></ul>
+<div class="fig"><img src="img/s11_noise_text.png"><div class="cap">雜訊文字結果</div></div>
+<div class="fig"><img src="img/s12_nf_plot.png"><div class="cap">NF 曲線</div></div>
+<p>3.5 GHz 的 NF 為 2.35 dB；NF 最低點約在 3.45 GHz，往高頻逐漸變差。</p>
+<blockquote><p><b>注意</b>：ngspice 的 <code>sp</code> 分析也可以加 <code>donoise</code> 參數直接算 NF，但在本專案使用的 ngspice-41 上，<code>sp</code> 算出的 NF（約 4.3 dB）和 <code>.noise</code> 不一致，經 ADS 交叉比對確認 <code>.noise</code> 才是對的（ADS 為 2.39 dB）。請用本節 <code>.noise</code> 的方法算 NF。</p></blockquote>
+<hr>
+<h2>7. 批次模式與匯出資料</h2>
+<p>當你要改參數重跑很多次時，一直開視窗很慢。這時改用命令列版本 <code>ngspice_con.exe</code> 的批次模式（<code>-b</code>）：</p>
+<pre><code>cd D:\clin\openPDK\openPDK\docs\ngspice_tutorial
+chcp 65001
+D:\clin\openPDK\openPDK\tools\Spice64\bin\ngspice_con.exe -b lna_2_sp.cir</code></pre>
+<ul><li><code>chcp 65001</code> 把終端機切成 UTF-8，網表裡的中文註解才不會變亂碼。</li><li>批次模式不能畫圖，<code>plot</code> 會被略過（出現 <code>Warning: command 'plot' is not available during batch simulation</code>，這是正常的），但 <code>print</code> 和 <code>wrdata</code> 照常執行。</li><li>加上 <code>-o run.log</code> 可以把所有輸出存到檔案：<code>ngspice_con.exe -b -o run.log lna_2_sp.cir</code>。</li></ul>
+<div class="fig"><img src="img/s14_batch_mode.png"><div class="cap">批次模式</div></div>
+<p><code>wrdata lna_sp.txt s11db s21db s22db</code> 會在教學資料夾產生 <code>lna_sp.txt</code>。用記事本打開：</p>
+<div class="fig"><img src="img/s13_wrdata_txt.png"><div class="cap">wrdata 匯出的資料</div></div>
+<p>每一行是一個頻率點，欄位是「頻率、s11db、頻率、s21db、頻率、s22db」：每個向量前面都會重複一次頻率欄。用 Python 讀取的例子：</p>
+<pre><code>import numpy as np
+import matplotlib.pyplot as plt
+
+d = np.loadtxt(&quot;lna_sp.txt&quot;)
+f = d[:, 0] / 1e9
+plt.plot(f, d[:, 1], label=&quot;S11&quot;)
+plt.plot(f, d[:, 3], label=&quot;S21&quot;)
+plt.plot(f, d[:, 5], label=&quot;S22&quot;)
+plt.xlabel(&quot;GHz&quot;); plt.ylabel(&quot;dB&quot;); plt.grid(); plt.legend(); plt.show()</code></pre>
+<p>Excel 也可以直接開：「資料 → 從文字/CSV」，分隔符號選「空格」。</p>
+<hr>
+<h2>8. 常用互動指令</h2>
+<p>在 ngspice 視窗的輸入框可以直接打這些指令（跑完網表後最常用）：</p>
+<table><tr><th>指令</th><th>作用</th></tr><tr><td><code>source 檔名.cir</code></td><td>讀入並執行網表</td></tr><tr><td><code>display</code></td><td>列出目前這組結果裡有哪些向量</td></tr><tr><td><code>setplot</code></td><td>列出所有結果組（op1、sp1、noise1…），<code>setplot sp1</code> 切換</td></tr><tr><td><code>plot 向量 …</code></td><td>畫圖，例如 <code>plot db(S_1_1)</code></td></tr><tr><td><code>print 向量 …</code></td><td>印數值，例如 <code>print s21db[100]</code></td></tr><tr><td><code>let 新向量 = 運算式</code></td><td>計算新向量，例如 <code>let mag = mag(S_2_1)</code></td></tr><tr><td><code>wrdata 檔名 向量 …</code></td><td>把向量存成文字檔</td></tr><tr><td><code>show m.xlna.xm1.m0</code></td><td>列出 M1 的所有工作點參數（Vth、gds、Cgs…）</td></tr><tr><td><code>listing</code></td><td>列出 ngspice 實際讀到的網表（檢查 .include 有沒有讀到）</td></tr><tr><td><code>reset</code></td><td>清除上一次的分析結果</td></tr><tr><td><code>quit</code></td><td>離開</td></tr></table>
+<hr>
+<h2>9. 練習</h2>
+<p>每做完一題，對照 3.5 GHz 的 S11、S21、NF，想想為什麼會這樣變化。</p>
+<ol><li><b>改源極電感</b>：在 <code>.subckt ind_ls</code> 裡把 <code>Ls p1 m 5.59481e-10</code> 改成 <code>7e-10</code>，重跑步驟二。S11 的最低點往哪邊移？輸入阻抗的實部 ≈ gm·LS/Cgs，LS 變大會讓實部變大。</li><li><b>改偏壓</b>：把 <code>Ib vdd33 ibias 0.0001</code>（100 µA）改成 <code>0.00008</code>，重跑步驟一到三。Id、gm、S21、NF 怎麼變？</li><li><b>改 corner</b>：把 <code>.lib ... typical</code> 改成 <code>.lib ... ss</code>（慢速電晶體），看 S21 與 NF 的變化。</li><li><b>改溫度</b>：在 <code>.control</code> 第一行加 <code>option temp=85</code>（並把 NF 公式裡的 300.15 改成 358.15），看 Id 與 NF 變多少。85 °C 時 M1 的 Id 約 3.62 mA。</li></ol>
+<hr>
+<h2>10. 常見錯誤</h2>
+<table><tr><th>訊息</th><th>原因與解法</th></tr><tr><td>找不到 <code>design.ngspice</code> 或 <code>sm141064.ngspice</code></td><td>網表被搬離 <code>docs\ngspice_tutorial\</code>，<code>../../pdk/...</code> 對不上。把網表放回原處，或把 <code>.include</code>／<code>.lib</code> 改成 PDK 的完整路徑。</td></tr><tr><td><code>lna_1_op.cir: No such file or directory</code></td><td>目前資料夾不對，或檔名打錯。用 <code>cd</code> 確認。</td></tr><tr><td><code>cd: too many args</code></td><td>路徑裡有空白。把路徑改成沒有空白的資料夾，或用引號包起來。</td></tr><tr><td>終端機中文變成亂碼</td><td>先執行 <code>chcp 65001</code>。</td></tr><tr><td><code>Warning: command 'plot' is not available during batch simulation</code></td><td>批次模式不能畫圖，正常現象；改看 <code>wrdata</code> 的輸出。</td></tr><tr><td>用 <code>meas sp ...</code> 時 ngspice 直接關閉</td><td>這版 Windows ngspice-41 在 sp 結果上做 <code>meas</code> 會當掉。改用 <code>print 向量[索引]</code> 取單點值。</td></tr><tr><td><code>unknown subckt: nfet_03v3</code></td><td><code>.lib ... typical</code> 那一行沒讀到。檢查路徑與段落名稱。</td></tr></table>
+<hr>
+<h2>附錄 A：Xschem（Windows）安裝</h2>
+<blockquote><p>狀態：<b>整理中</b>。Xschem 官方沒有提供 Windows 安裝檔，只提供 Linux 原始碼。Windows 上的做法是先安裝 MSYS2，再用 MSYS2 的 MinGW 編譯器與 Tcl/Tk 編譯 Xschem。下面的 A.1 已確認；A.2 之後要在本機實際編譯成功後才會補齊。</p></blockquote>
+<h3>A.1 安裝 MSYS2</h3>
+<ol><li>下載安裝檔 <code>msys2-x86_64-20261120.exe</code>（約 81 MB），來源：<a href="https://www.msys2.org/">https://www.msys2.org/</a>（GitHub <code>msys2/msys2-installer</code> 的 2026-11-20 release）。</li><li>雙擊執行，安裝路徑使用預設的 <code>C:\msys64</code>（路徑不要有空白或中文）。</li><li><p>安裝完成後會開啟 <b>MSYS2 UCRT64</b> 終端機。先更新套件：</p>
+<pre><code>pacman -Suy</code></pre>
+<p>若提示要關閉終端機，關掉後從開始功能表重新開啟「MSYS2 UCRT64」，再執行一次 <code>pacman -Suy</code>。</p></li></ol>
+<h3>A.2 編譯 Xschem（待補）</h3>
+<p>待本機編譯驗證後補上：需要的套件（gcc、make、tcl、tk、cairo 等）、取得原始碼、<code>./configure</code>、<code>make</code>、<code>make install</code>，以及在 Xschem 裡設定 ngspice 路徑（Simulation → Configure simulators and tools）。</p></body></html>

@@ -1,0 +1,12 @@
+LNA beta fit=0.749 used=1.000
+  m1     f=3.50 GHz gamma=0.51 Sid=1.787e-22 x1.00
+  m2     f=3.50 GHz gamma=0.51 Sid=1.165e-22 x1.00
+  mrf1   f=3.50 GHz gamma=0.54 Sid=6.876e-23 x1.00
+  mrf2   f=3.50 GHz gamma=0.54 Sid=6.877e-23 x1.00
+  mtm    f=0.10 GHz gamma=0.76 Sid=7.523e-23 x1.00
+  mlo1   f=0.10 GHz gamma=0.66 Sid=4.164e-23 x1.00
+  mlo2   f=0.10 GHz gamma=0.66 Sid=4.164e-23 x1.00
+  mlo3   f=0.10 GHz gamma=0.66 Sid=4.165e-23 x1.00
+  mlo4   f=0.10 GHz gamma=0.66 Sid=4.165e-23 x1.00
+CG=28.85 dB  image CG=25.78 dB  (LO 1.082 Vpk diff)
+SSB NF=2.70 dB  stderr all=18.92% src=17.73%

@@ -1,0 +1,212 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><title>GF180 PDK 元件導覽與 Xschem 繪圖教學（WSL／Linux 版）</title><style>
+@page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+body { font-family: "Microsoft JhengHei", "Noto Sans CJK TC", sans-serif; font-size: 10.5pt; line-height: 1.6; color: #222; }
+h1 { font-size: 19pt; border-bottom: 3px solid #1f5f99; padding-bottom: 4px; color: #1f5f99; }
+h2 { font-size: 15pt; color: #1f5f99; border-bottom: 1px solid #ccd; padding-bottom: 2px; margin-top: 22px; page-break-after: avoid; }
+h3 { font-size: 12pt; color: #333; margin-top: 14px; page-break-after: avoid; }
+code { font-family: Consolas, "DejaVu Sans Mono", monospace; background: #f2f4f7; padding: 0 3px; border-radius: 3px; font-size: 9.5pt; }
+pre { background: #f5f7fa; border: 1px solid #dde3ea; border-left: 4px solid #1f5f99; padding: 8px 10px; font-size: 9pt; line-height: 1.4; white-space: pre-wrap; page-break-inside: avoid; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; margin: 8px 0; font-size: 9.5pt; page-break-inside: avoid; }
+th, td { border: 1px solid #c8d0da; padding: 3px 8px; vertical-align: top; }
+th { background: #e8eef5; }
+img { max-width: 100%; max-height: 105mm; display: block; margin: 8px auto 2px auto; border: 1px solid #ccc; box-shadow: 0 1px 4px rgba(0,0,0,.15); }
+.cap { text-align: center; font-size: 9pt; color: #555; margin-bottom: 10px; }
+.fig { page-break-inside: avoid; }
+blockquote { border-left: 4px solid #e0a800; background: #fff8e1; margin: 8px 0; padding: 6px 10px; }
+hr { border: none; border-top: 1px solid #ccd; margin: 18px 0; }
+</style></head><body><h1>GF180 PDK 元件導覽與 Xschem 繪圖教學（WSL／Linux 版）</h1>
+<p>這份教學給<b>修過「微波系統導論」、但還沒有太多量測與晶片設計經驗</b>的同學。你會在 Windows 的 WSL Ubuntu 裡，用一整套開源軟體（ciel PDK、Xschem、ngspice、Python）完成下面四件事：</p>
+<ol><li>認識 GF180MCU PDK 裡有哪些現成元件，以及元件名稱怎麼讀。</li><li>用一行指令從元件列表裡<b>快速找到</b>你要的元件。</li><li>不畫電路圖，用一行指令<b>快速查電晶體的小訊號參數</b>（gm、gds、Cgs、fT…）。</li><li>用 Xschem 從空白頁開始畫一張電晶體測試電路、產生網表、跑 ngspice、看波形。</li></ol>
+<p>做完之後，你應該得到下表的數字。對得上，就表示環境與操作都正確。</p>
+<table><tr><th>項目（nfet_03v3，W=10 µm、L=0.28 µm，VGS=0.9 V、VDS=1.65 V）</th><th>預期值</th></tr><tr><td>PDK 元件總數（Xschem 符號）</td><td>60 個</td></tr><tr><td>汲極電流 Id</td><td>233.4 µA</td></tr><tr><td>臨界電壓 Vth</td><td>0.623 V</td></tr><tr><td>轉導 gm</td><td>1.232 mS</td></tr><tr><td>輸出電導 gds</td><td>43.97 µS</td></tr><tr><td>fT（AC 模擬，電流增益 h21 降到 1 的頻率）</td><td>16.9 GHz</td></tr></table>
+<blockquote><p>前一份教學《ngspice 操作教學：用 GF180 PDK 模擬 RX-5G LNA》（<code>docs/ngspice_tutorial/</code>）教的是「拿到網表後怎麼模擬」。這一份往前一步：<b>網表裡的元件從哪裡來、怎麼挑、怎麼畫出來</b>。兩份可以分開讀。</p></blockquote>
+<hr>
+<h2>1. 準備環境</h2>
+<h3>1.1 需要的軟體</h3>
+<p>全部都在 WSL 的 Ubuntu 裡（本機已安裝好）：</p>
+<table><tr><th>軟體</th><th>用途</th><th>本機版本</th></tr><tr><td>ciel + GF180MCU PDK</td><td>製程資料：元件符號、SPICE 模型、佈局規則</td><td><code>gf180mcuD</code>（<code>PDK_ROOT=/root/.ciel</code>）</td></tr><tr><td>Xschem</td><td>畫電路圖、產生網表</td><td>3.4.4</td></tr><tr><td>ngspice</td><td>電路模擬</td><td>45.2</td></tr><tr><td>Python 3</td><td>本教學的兩支小工具</td><td>3.x（另需 numpy、matplotlib）</td></tr></table>
+<p>本教學的檔案都在 <code>docs/xschem_pdk_tutorial/</code>：</p>
+<table><tr><th>檔案</th><th>內容</th></tr><tr><td><code>tools/pdk_catalog.py</code></td><td>PDK 元件目錄與搜尋工具（第 3 節）</td></tr><tr><td><code>tools/mos_quick.py</code></td><td>電晶體參數快速查詢工具（第 4 節）</td></tr><tr><td><code>xschem/xschemrc</code></td><td>Xschem 設定檔：載入 PDK 符號庫與模型路徑</td></tr><tr><td><code>xschem/tb_nfet_char.sch</code></td><td>第 5 節畫好的測試電路（可直接開來對照）</td></tr><tr><td><code>pdk_catalog.csv</code>、<code>pdk_catalog.md</code></td><td>元件目錄的輸出（Excel 可以直接開 CSV）</td></tr></table>
+<h3>1.2 打開 WSL 終端機</h3>
+<p>在 Windows 開始功能表打「Ubuntu」，或在 PowerShell 輸入 <code>wsl -d Ubuntu</code>，就會進到 Linux 的終端機。Windows 的 D 槽在 WSL 裡叫做 <code>/mnt/d</code>，所以專案路徑是：</p>
+<pre><code>cd /mnt/d/cursor/openPDK/docs/xschem_pdk_tutorial</code></pre>
+<p>接著設定 PDK 的位置。這兩個環境變數告訴所有工具「PDK 裝在哪、用哪一版」：</p>
+<pre><code>export PDK_ROOT=/root/.ciel
+export PDK=gf180mcuD</code></pre>
+<blockquote><p>每次開新的終端機都要重設一次。懶得打的話，把這兩行加到 <code>~/.bashrc</code> 的最後面（本機已經有 <code>/root/.bashrc.openpdk</code>，可以用 <code>source /root/.bashrc.openpdk</code> 一次載入）。</p></blockquote>
+<p>確認工具都找得到：</p>
+<pre><code>echo $PDK_ROOT $PDK
+which xschem ngspice klayout magic
+ngspice -v | grep ngspice-
+xschem --version | head -1</code></pre>
+<div class="fig"><img src="img/t01_env_check.png"><div class="cap">確認環境</div></div>
+<p>看到四個程式的路徑、ngspice-45.2 與 XSCHEM V3.4.4，就可以往下做。</p>
+<blockquote><p><b>WSL 的視窗怎麼出現？</b> Windows 11 內建 WSLg，Linux 的圖形程式（Xschem、ngspice 的 plot 視窗）會直接以一般 Windows 視窗的樣子跳出來，不需要另外裝 X server。如果打 <code>xschem</code> 出現 <code>cannot open display</code>，請看第 9 節。</p></blockquote>
+<hr>
+<h2>2. PDK 裡有什麼</h2>
+<h3>2.1 PDK 是什麼？</h3>
+<p>PDK（Process Design Kit，製程設計套件）是晶圓廠提供給設計者的「說明書＋零件庫」。對我們來說最重要的是三樣東西：</p>
+<table><tr><th>內容</th><th>在哪裡</th><th>用途</th></tr><tr><td><b>符號</b>（symbol）</td><td><code>libs.tech/xschem/symbols/*.sym</code></td><td>在 Xschem 畫電路圖時放的圖示</td></tr><tr><td><b>SPICE 模型</b></td><td><code>libs.tech/ngspice/sm141064.ngspice</code> 等</td><td>告訴 ngspice 每個元件的電氣行為</td></tr><tr><td>佈局規則與圖層</td><td><code>libs.tech/klayout</code>、<code>magic</code> 等</td><td>畫佈局（layout）、跑 DRC／LVS 時用</td></tr></table>
+<p>可以直接用 <code>ls</code> 看：</p>
+<pre><code>ls $PDK_ROOT/$PDK/libs.tech
+ls $PDK_ROOT/$PDK/libs.tech/xschem/symbols | column -c 150
+ls $PDK_ROOT/$PDK/libs.tech/ngspice</code></pre>
+<div class="fig"><img src="img/t02_pdk_tree.png"><div class="cap">PDK 資料夾與符號列表</div></div>
+<p>微波課學過的被動元件（電阻、電容、傳輸線）和主動元件（電晶體、二極體），在晶片上都要用 PDK 提供的元件來做。</p>
+<h3>2.2 元件名稱怎麼讀</h3>
+<p>PDK 的元件名稱看起來像亂碼，其實有規則。以 <code>nfet_03v3</code> 為例：<code>n</code> = N 型、<code>fet</code> = 場效電晶體、<code>03v3</code> = 額定 3.3 V。</p>
+<table><tr><th>名稱片段</th><th>意思</th><th>例子</th></tr><tr><td><code>nfet_</code> / <code>pfet_</code></td><td>NMOS／PMOS 電晶體</td><td><code>nfet_03v3</code>、<code>pfet_06v0</code></td></tr><tr><td><code>03v3</code>、<code>05v0</code>、<code>06v0</code>、<code>10v0</code></td><td>額定電壓 3.3／5／6／10 V（<code>v</code> 當小數點）</td><td><code>nfet_05v0</code> = 5 V NMOS</td></tr><tr><td><code>_dss</code></td><td>汲／源極加 salicide block，比較耐靜電，I/O 用</td><td><code>nfet_03v3_dss</code></td></tr><tr><td><code>_nvt</code></td><td>native（原生）電晶體，臨界電壓接近 0 V</td><td><code>nfet_06v0_nvt</code></td></tr><tr><td><code>cap_mim_1f5fF</code></td><td>MIM 電容，每平方微米 1.5 fF（<code>f</code> 當小數點）</td><td><code>cap_mim_2f0fF</code> = 2.0 fF/µm²</td></tr><tr><td><code>cap_nmos_</code>、<code>cap_pmos_</code></td><td>MOS 電容（閘極電容），可以當可變電容 varactor</td><td><code>cap_nmos_03v3</code></td></tr><tr><td><code>ppolyf_u_1k</code></td><td>P+ 多晶矽電阻、無 salicide（<code>_u</code>）、約 1 kΩ/□</td><td><code>ppolyf_u_3k</code> = 約 3 kΩ/□</td></tr><tr><td><code>_s</code> / <code>_u</code></td><td>有／無 salicide；<code>_s</code> 阻值很低、<code>_u</code> 阻值較高較準</td><td><code>npolyf_s</code>、<code>npolyf_u</code></td></tr><tr><td><code>diode_nd2ps</code></td><td>二極體：N+ 擴散 → P 基板（nd2ps = n-diffusion to p-substrate）</td><td><code>diode_pd2nw_03v3</code> = P+ → N 井</td></tr><tr><td><code>npn_00p54x02p00</code></td><td>寄生 NPN，射極 0.54 µm × 2.00 µm（<code>p</code> 當小數點）</td><td><code>pnp_10p00x10p00</code></td></tr><tr><td><code>rm1</code>、<code>rm2</code>、<code>rm3</code></td><td>第 1／2／3 層金屬的線電阻</td><td></td></tr></table>
+<blockquote><p><b>電壓等級要先選對。</b><code>nfet_03v3</code> 的閘極氧化層只能承受約 3.3 V，超過就可能永久擊穿。模擬軟體<b>不會</b>因為你加了 5 V 就報錯，它會照樣算出一個數字，但真的晶片會壞掉。這和量測時要先設定電源供應器的限流（compliance）一樣，是保護元件的第一步。</p></blockquote>
+<h3>2.3 全部 60 個元件分成五大類</h3>
+<p>用第 3 節的工具整理後，GF180 PDK 的 Xschem 符號庫共有 60 個元件：</p>
+<table><tr><th>大類</th><th>數量</th><th>代表元件</th><th>射頻電路常見用途</th></tr><tr><td>MOSFET</td><td>13</td><td><code>nfet_03v3</code>、<code>pfet_03v3</code>、<code>nfet_06v0</code></td><td>LNA、混頻器、VCO 的主動元件；開關</td></tr><tr><td>電容</td><td>13</td><td><code>cap_mim_2f0fF</code>、<code>cap_nmos_03v3</code></td><td>MIM：隔直流、匹配網路、旁路；MOS 電容：VCO 的 varactor</td></tr><tr><td>電阻</td><td>15</td><td><code>ppolyf_u_1k</code>、<code>ppolyf_u_3k</code>、<code>nplus_u</code></td><td>偏壓電阻（高阻 poly，阻擋 RF 漏到偏壓端）、回授電阻</td></tr><tr><td>二極體</td><td>9</td><td><code>diode_nd2ps_03v3</code>、<code>diode_pd2nw_03v3</code></td><td>ESD 保護、接面電容</td></tr><tr><td>BJT</td><td>10</td><td><code>npn_00p54x02p00</code>、<code>pnp_10p00x10p00</code></td><td>能隙參考電壓、溫度感測（不是高頻用的 HBT）</td></tr></table>
+<blockquote><p><b>PDK 裡沒有電感！</b>微波電路常用的螺旋電感（spiral inductor）和傳輸線，這個 PDK 沒有現成的元件，要自己用金屬層畫，再用電磁模擬（EM）萃取等效電路。前一份 LNA 教學網表裡的 <code>ind_lg</code>、<code>ind_ls</code>、<code>ind_ld</code> 子電路，就是這樣得到的等效模型（串聯 L、R，加上對基板的 C、R）。</p></blockquote>
+<p>完整的 60 個元件、L／W 範圍與說明在 <code>pdk_catalog.md</code>；用 Excel 開 <code>pdk_catalog.csv</code> 可以排序、篩選。</p>
+<hr>
+<h2>3. 快速找到你要的元件</h2>
+<p>元件有 60 個，一個一個開來看太慢。這裡介紹三種找法：</p>
+<table><tr><th>方法</th><th>適合什麼時候</th></tr><tr><td>3.1 <code>pdk_catalog.py</code> 關鍵字搜尋</td><td>知道大概要什麼（例如「3.3 V 的 NMOS」「poly 電阻」），要馬上知道名稱和參數範圍</td></tr><tr><td>3.2 PDK 內建的測試電路總表</td><td>想「看看」每個元件長什麼樣子、怎麼接</td></tr><tr><td>3.3 Xschem 插入元件的對話框</td><td>已經在畫圖，直接挑</td></tr></table>
+<h3>3.1 用 <code>pdk_catalog.py</code> 搜尋</h3>
+<p><code>pdk_catalog.py</code> 直接讀本機 PDK 的符號檔和 SPICE 模型檔，整理成一張表。第一次執行時不加參數，會列出全部元件，並寫出 <code>pdk_catalog.csv</code> 與 <code>pdk_catalog.md</code>：</p>
+<pre><code>cd /mnt/d/cursor/openPDK/docs/xschem_pdk_tutorial
+python3 tools/pdk_catalog.py | tail -3</code></pre>
+<div class="fig"><img src="img/t03_catalog_summary.png"><div class="cap">產生元件目錄</div></div>
+<p>接著用 <code>find</code> 加關鍵字搜尋。關鍵字可以是英文或中文，<b>全部都要符合</b>才會列出，不分大小寫：</p>
+<pre><code>python3 tools/pdk_catalog.py find nmos 3.3v
+python3 tools/pdk_catalog.py find 電阻 poly</code></pre>
+<div class="fig"><img src="img/t04_catalog_find.png"><div class="cap">關鍵字搜尋</div></div>
+<p>各欄位的意思：</p>
+<table><tr><th>欄位</th><th>意思</th></tr><tr><td>元件</td><td>名稱。Xschem 插入元件、網表裡的 <code>X...</code> 那一行，都用這個名字</td></tr><tr><td>電壓</td><td>額定電壓，從名稱判斷</td></tr><tr><td>Lmin、Wmin</td><td>模型檔裡寫的最小閘極長度、最小寬度（µm），從 BSIM4 模型的 bin 範圍讀出來</td></tr><tr><td>.lib 段落</td><td>模擬時要載入模型檔的哪一段。電晶體用 <code>typical</code>、電阻用 <code>res_typical</code>、MIM 用 <code>mimcap_typical</code>…</td></tr><tr><td>說明</td><td>中文用途說明</td></tr></table>
+<blockquote><p><b>模型範圍 ≠ 設計規則。</b>表中的 Lmin 是「模型在這個範圍內有校正過」，不代表晶圓廠允許你畫到這麼小。例如 <code>nfet_05v0</code> 和 <code>nfet_06v0</code> 共用同一組模型，所以表中兩者都從 0.6 µm 起，但 6 V NMOS 的設計規則最小長度比 5 V 大（約 0.7 µm）。真正能不能做，要以 PDK 文件裡的 DRC（設計規則檢查）為準。</p></blockquote>
+<p>想看單一元件的完整資料（接腳順序、Xschem 符號的預設參數），用 <code>show</code>：</p>
+<pre><code>python3 tools/pdk_catalog.py show nfet_03v3</code></pre>
+<div class="fig"><img src="img/t05_catalog_show.png"><div class="cap">單一元件的詳細資料</div></div>
+<p>重點看兩處：</p>
+<ul><li><code>pins D G S B</code>：接腳順序是<b>汲極、閘極、源極、基極（body）</b>。網表裡 <code>XM1 d g GND GND nfet_03v3 ...</code> 的四個節點就是照這個順序。</li><li><code>model=nfet_03v3</code>、<code>spiceprefix=X</code>：PDK 的電晶體在 ngspice 裡是<b>子電路</b>，所以網表行開頭是 <code>X</code> 而不是 <code>M</code>。</li></ul>
+<blockquote><p>工具還會幫你抓出「有符號、但 ngspice 模型檔裡沒有」的元件。本機這一版 PDK 裡，<code>nfet_10v0_asym</code>、<code>pfet_10v0_asym</code>（10 V LDMOS）和 <code>cap_mim_analog</code> 就是這種情況，用 ngspice 模擬會出現 <code>unknown subckt</code>。挑元件時避開它們。</p></blockquote>
+<h3>3.2 PDK 內建的測試電路總表</h3>
+<p>PDK 作者幫每個元件都畫了一張測試電路，放在 <code>libs.tech/xschem/tests/</code>，總表是 <code>0_top.sch</code>。在 Xschem 裡用 <b>File → Open</b> 打開它（或在終端機輸入下面這行）：</p>
+<pre><code>xschem $PDK_ROOT/$PDK/libs.tech/xschem/tests/0_top.sch &amp;</code></pre>
+<div class="fig"><img src="img/x01_pdk_tests_index.png"><div class="cap">PDK 測試電路總表：五大類元件一次看完</div></div>
+<p>畫面分成 MOSFETS、CAPACITORS、BJTs、DIODES、RESISTORS 五欄，每個綠框是一個元件的測試電路。點一下綠框選取，按 <b>e</b>（descend，進入下一層）就能看到裡面；按 <b>Ctrl+e</b> 回上一層。例如進入 <code>test_nfet_03v3</code>：</p>
+<div class="fig"><img src="img/x02_pdk_test_nfet.png"><div class="cap">nfet_03v3 的測試電路</div></div>
+<p>這張圖告訴你三件事：符號怎麼接（D、G、S、B 四支腳）、要載入哪些模型（左下 MODELS 方塊）、用什麼分析（NGSPICE 方塊裡的 <code>dc</code> 掃描）。自己畫新電路時，直接照抄這兩個方塊最不會出錯。</p>
+<blockquote><p>右上的圖會顯示 i(vd) 是負的：SPICE 規定電流「從電壓源的 + 端流進去」為正，汲極電流是從電壓源流出來、流進電晶體，所以是負號。這和用電源電錶（SMU）量測時要注意電流方向是同一件事。第 5 節的電路會把它轉成正的。</p></blockquote>
+<h3>3.3 Xschem 的插入元件對話框</h3>
+<p>畫圖時按 <b>Insert</b> 鍵，會跳出「Choose symbol」對話框。左邊是符號庫的資料夾，點 <code>.../libs.tech/xschem/symbols</code> 就是 PDK 的元件；右邊是檔案列表，下面的 <b>File/Search</b> 欄位可以打關鍵字篩選，例如打 <code>nfet</code>。</p>
+<div class="fig"><img src="img/x04_insert_symbol.png"><div class="cap">按 Insert 插入元件</div></div>
+<p>左邊紅色的 <code>devices</code> 是 Xschem 內建的通用元件（電壓源、接地、標籤…），也會常用到。</p>
+<hr>
+<h2>4. 快速查電晶體參數</h2>
+<p>設計 LNA 之前，你最想知道的是：「這顆電晶體在這個偏壓下，gm 多大？Cgs 多大？能放大到幾 GHz？」傳統做法是畫一張測試電路、跑模擬、再一個一個參數印出來。<code>mos_quick.py</code> 把這些步驟包成一行指令。</p>
+<h3>4.1 單一工作點</h3>
+<pre><code>python3 tools/mos_quick.py nfet_03v3 --w 10u --l 0.28u --vgs 0.9 --vds 1.65</code></pre>
+<p>參數說明：</p>
+<table><tr><th>參數</th><th>意思</th><th>預設</th></tr><tr><td>第一個參數</td><td>元件名稱（用第 3 節查到的名字）</td><td>—</td></tr><tr><td><code>--w</code>、<code>--l</code></td><td>閘極寬度、長度。可以用 <code>10u</code>（微米）、<code>280n</code>（奈米）這種寫法</td><td>10u、0.28u</td></tr><tr><td><code>--nf</code></td><td>finger 數（把寬度切成幾根並排的閘極）</td><td>1</td></tr><tr><td><code>--m</code></td><td>並聯幾顆</td><td>1</td></tr><tr><td><code>--vgs</code>、<code>--vds</code></td><td>閘源、汲源電壓（V）。PMOS 也輸入正數，程式會自動反向</td><td>0.9、1.65</td></tr><tr><td><code>--corner</code></td><td>製程角落 <code>typical</code>、<code>ff</code>、<code>ss</code>、<code>fs</code>、<code>sf</code></td><td>typical</td></tr></table>
+<div class="fig"><img src="img/t06_mos_quick_op.png"><div class="cap">工作點參數</div></div>
+<p>每個參數和你學過的東西的關係：</p>
+<table><tr><th>參數</th><th>本例</th><th>射頻設計上的意義</th></tr><tr><td>Id</td><td>233.4 µA</td><td>直流偏壓電流，決定功耗（P = VDD × Id）</td></tr><tr><td>Vth</td><td>0.623 V</td><td>開始導通的閘極電壓</td></tr><tr><td>VGS − Vth</td><td>0.277 V</td><td>過驅電壓。太小會進入弱反轉、速度變慢；太大會浪費電流</td></tr><tr><td>Vdsat</td><td>0.254 V</td><td>VDS 要大於它才在飽和區，電晶體才「像電流源」、能放大</td></tr><tr><td>gm</td><td>1.232 mS</td><td>轉導：輸入電壓變化轉成輸出電流的能力。共源放大器增益 ≈ gm × 負載阻抗</td></tr><tr><td>gds（ro = 1/gds）</td><td>43.97 µS（22.7 kΩ）</td><td>輸出電阻，越大越接近理想電流源</td></tr><tr><td>gm/Id</td><td>5.28 V⁻¹</td><td>「每 1 mA 電流換到多少 gm」，衡量省電程度</td></tr><tr><td>gm/gds</td><td>28（28.9 dB）</td><td>本質增益：單顆電晶體最多放大幾倍</td></tr><tr><td>Cgs、Cgd</td><td>8.73 fF、2.82 fF</td><td>輸入電容與米勒電容。LNA 的輸入匹配主要就是在跟 Cgs 打交道</td></tr><tr><td>fT</td><td>16.9 GHz</td><td>電流增益降到 1 的頻率，粗略代表「這顆電晶體能用到多高頻」</td></tr></table>
+<blockquote><p><b>怎麼看 fT？</b>一般經驗是工作頻率最好在 fT 的 1/5 到 1/10 以下，增益才夠。本例 fT ≈ 17 GHz，拿來做 3.5 GHz 的 LNA 剛好在可以用的範圍；要做更高頻，就要提高 VGS（增加電流）或縮短 L。</p></blockquote>
+<blockquote><p><b>兩個 fT 為什麼不一樣？</b>「估算 gm/2πCgg」是課本公式；「AC 模擬 |h21| = 1」是真的把電晶體的汲極交流短路，掃頻率看電流增益 h21 = id/ig 何時降到 1，這和用網路分析儀（VNA）量 fT 的定義相同。兩者差 10 % 左右是正常的。<b>真的晶片量到的 fT 會更低</b>，因為模擬沒有包含佈局寄生（金屬連線電容、閘極電阻）和量測用的 pad，量測時還要先做去嵌入（de-embedding）把 pad 的影響扣掉。</p></blockquote>
+<h3>4.2 掃描偏壓：Id、gm/Id、fT 一次看</h3>
+<p>加上 <code>--sweep</code>，程式會把 VGS 從 0 掃到額定電壓，畫出三張圖：</p>
+<pre><code>python3 tools/mos_quick.py nfet_03v3 --w 10u --l 0.28u --vds 1.65 --sweep --png img/mos_sweep_nfet_03v3.png</code></pre>
+<div class="fig"><img src="img/t07_mos_quick_sweep.png"><div class="cap">掃描指令</div></div>
+<div class="fig"><img src="img/mos_sweep_nfet_03v3.png"><div class="cap">Id–VGS、gm/Id、fT 曲線</div></div>
+<p>怎麼讀：</p>
+<ul><li><b>左圖 Id–VGS（對數座標）</b>：VGS 小於約 0.5 V 時是直線（弱反轉，電流隨 VGS 指數增加）；之後彎下來變成強反轉。</li><li><b>中圖 gm/Id</b>：弱反轉時最高（約 28 V⁻¹，最省電但最慢），VGS 越大越低。類比電路常選在 8–15 V⁻¹ 之間。</li><li><b>右圖 fT 對 Id</b>：電流越大 fT 越高，到約 2.6 mA 達到峰值約 23.6 GHz 後又下降（速度飽和）。<b>LNA 偏壓點的選擇，就是在這張圖上拿「電流（功耗）」換「速度（增益）」</b>。</li></ul>
+<h3>4.3 試試看</h3>
+<p>用這個工具很快就能回答下面的問題，每一題只要改一個參數：</p>
+<ol><li>把 <code>--l</code> 從 0.28u 改成 0.5u，gm、Cgs、fT 怎麼變？為什麼射頻電路幾乎都用最短的 L？</li><li>把 <code>--w</code> 加倍成 20u，Id、gm、Cgs 是不是都剛好加倍？gm/Id 和 fT 呢？</li><li>改用 <code>pfet_03v3</code>（<code>--vgs 0.9</code>），和 NMOS 比，同樣尺寸下 gm 和 fT 差多少？這就是 LNA 多半用 NMOS 的原因。</li><li>加上 <code>--corner ss</code>，看最慢的製程角落 Id 掉多少。設計時要保證在所有角落都能工作。</li></ol>
+<hr>
+<h2>5. 用 Xschem 畫電路圖</h2>
+<p>這一節從空白頁開始，畫一張 <code>nfet_03v3</code> 的 I–V 特性測試電路：閘極接 VG、汲極接 VD，掃描 VD 與 VG，畫出 Id–VDS 曲線族。這就是用半導體參數分析儀量電晶體特性曲線的「模擬版」。</p>
+<h3>5.1 啟動 Xschem</h3>
+<p>Xschem 啟動時會讀<b>目前資料夾</b>的 <code>xschemrc</code>，所以一定要先 <code>cd</code> 到 <code>xschem/</code> 資料夾再啟動：</p>
+<pre><code>cd /mnt/d/cursor/openPDK/docs/xschem_pdk_tutorial/xschem
+xschem &amp;</code></pre>
+<div class="fig"><img src="img/t08_xschem_launch.png"><div class="cap">xschemrc 的內容</div></div>
+<p><code>xschemrc</code> 做三件事：載入 PDK 自己的設定（符號庫路徑、模型資料夾 <code>$180MCU_MODELS</code>）、把本資料夾加進符號搜尋路徑、把網表和模擬結果放到 <code>simulations/</code> 子資料夾。最後的 <code>&amp;</code> 讓 Xschem 在背景執行，終端機還能繼續打指令。</p>
+<h3>5.2 常用快捷鍵</h3>
+<p>Xschem 幾乎所有操作都有快捷鍵。<b>按鍵時滑鼠游標要在 Xschem 的畫布上</b>，否則按鍵不會送到 Xschem。</p>
+<table><tr><th>按鍵</th><th>動作</th></tr><tr><td><b>Insert</b></td><td>插入元件（跳出 Choose symbol 對話框）</td></tr><tr><td><b>w</b></td><td>畫導線：按一下 w，移動滑鼠，在終點按左鍵</td></tr><tr><td><b>q</b></td><td>編輯選取元件的屬性（也可以直接雙擊元件）</td></tr><tr><td><b>m</b> / <b>c</b></td><td>移動／複製選取的東西</td></tr><tr><td><b>Shift+R</b> / <b>Shift+F</b></td><td>旋轉／左右翻轉（放置元件時也能用）</td></tr><tr><td><b>Delete</b></td><td>刪除選取的東西</td></tr><tr><td><b>u</b> / <b>Shift+U</b></td><td>復原／重做</td></tr><tr><td><b>f</b></td><td>全圖顯示（畫面找不到東西時按它）</td></tr><tr><td><b>Esc</b></td><td>取消目前的動作</td></tr><tr><td><b>Ctrl+S</b></td><td>存檔</td></tr><tr><td><b>e</b> / <b>Ctrl+e</b></td><td>進入／離開下一層電路</td></tr></table>
+<p>完整列表在選單 <b>Help → Keys</b>。</p>
+<h3>5.3 一步一步畫</h3>
+<p><b>步驟 1：開新圖。</b>選 <b>File → New Schematic</b>，畫面是空白的黑色畫布，上方是選單和工具列，右上角有 <b>Netlist</b>、<b>Simulate</b>、<b>Waves</b> 三個按鈕。</p>
+<div class="fig"><img src="img/x03_new_empty.png"><div class="cap">空白的新電路圖</div></div>
+<p><b>步驟 2：放電晶體。</b>按 <b>Insert</b>，在左邊點 PDK 的 <code>symbols</code> 資料夾，右邊選 <code>nfet_03v3.sym</code>，按 <b>OK</b>，再到畫布上按左鍵放下。</p>
+<div class="fig"><img src="img/x05_place_nfet.png"><div class="cap">放好 nfet_03v3</div></div>
+<p>符號上的紅色小方塊是接腳：D（汲極，上）、G（閘極，左）、S（源極，下）、B（基極，右）。旁邊的黃字 <code>nf=1</code>、<code>1 x 10u / 0.28u</code> 是目前的參數。</p>
+<p><b>步驟 3：設定尺寸。</b>雙擊電晶體（或選取後按 <b>q</b>），跳出 Edit Properties 對話框：</p>
+<div class="fig"><img src="img/x06_edit_props.png"><div class="cap">編輯電晶體屬性</div></div>
+<p>把 <code>W=0.22u</code> 改成 <code>W=10u</code>，<code>L</code> 保持 <code>0.28u</code>，按 <b>OK</b>。其他參數的意思：</p>
+<table><tr><th>屬性</th><th>意思</th></tr><tr><td><code>name=M1</code></td><td>元件名稱。網表裡會變成 <code>XM1</code>（前面加上 spiceprefix 的 X）</td></tr><tr><td><code>W</code>、<code>L</code></td><td>總寬度、長度。<b>單位一定要寫</b>：<code>10u</code> 是 10 µm；只寫 <code>10</code> 會變成 10 公尺</td></tr><tr><td><code>nf</code></td><td>finger 數。W 會平分給每根 finger；射頻電路常用多根 finger 降低閘極電阻</td></tr><tr><td><code>m</code></td><td>並聯顆數</td></tr><tr><td><code>ad</code>、<code>as</code>、<code>pd</code>、<code>ps</code></td><td>汲／源極的面積和周長，用來算接面電容。已經用公式自動算好，不要改</td></tr><tr><td><code>model=nfet_03v3</code></td><td>對應到模型檔裡的哪個元件</td></tr></table>
+<blockquote><p><b>SPICE 單位字尾要特別小心：</b><code>f</code>=10⁻¹⁵、<code>p</code>=10⁻¹²、<code>n</code>=10⁻⁹、<code>u</code>=10⁻⁶、<code>m</code>=10⁻³、<code>k</code>=10³、<code>meg</code>=10⁶、<code>g</code>=10⁹。<b><code>M</code> 和 <code>m</code> 一樣都是「毫」</b>（SPICE 不分大小寫），要寫百萬一定要用 <code>meg</code>。把 1 MΩ 寫成 <code>1M</code>，模擬出來會是 1 mΩ，這是初學者最常犯的錯。</p></blockquote>
+<p><b>步驟 4：放電壓源和接地。</b>按 <b>Insert</b>，這次點左邊紅色的 <code>devices</code> 資料夾，選 <code>vsource.sym</code> 放兩個（VG、VD），再選 <code>gnd.sym</code> 放四個接地。雙擊電壓源，把 <code>name</code> 改成 VG、<code>value=0.9</code>；另一個改成 VD、<code>value=1.65</code>。</p>
+<div class="fig"><img src="img/x07_sources_gnd.png"><div class="cap">放好電壓源與接地</div></div>
+<p><b>步驟 5：連線與標籤。</b>按 <b>w</b>，從一個接腳的紅色方塊拉到另一個接腳，按左鍵結束。依下表連好：</p>
+<table><tr><th>從</th><th>到</th></tr><tr><td>VG 的 + 端</td><td>M1 的 G</td></tr><tr><td>VD 的 + 端</td><td>M1 的 D</td></tr><tr><td>M1 的 S、B</td><td>接地</td></tr><tr><td>VG、VD 的 − 端</td><td>接地</td></tr></table>
+<p>再用 Insert 放兩個 <code>devices/lab_pin.sym</code>（網路標籤），屬性 <code>lab</code> 分別設成 <code>g</code> 和 <code>d</code>，放在閘極和汲極的導線上。標籤的名字就是網表裡的節點名稱，之後看波形或除錯時比 <code>net1</code>、<code>net2</code> 好認得多。</p>
+<div class="fig"><img src="img/x08_wires_labels.png"><div class="cap">連好線、加上標籤</div></div>
+<blockquote><p><b>導線一定要接在接腳的端點上。</b>兩條線只是「交叉」不會連在一起；接上的地方會出現一個藍色圓點。不確定有沒有接上，可以選取一條導線，按 <b>k</b> 會把整個相連的網路標亮。</p></blockquote>
+<p><b>步驟 6：加入模型與分析指令。</b>用 Insert 放兩個 <code>devices/code_shown.sym</code>（會顯示在圖上的文字方塊）：</p>
+<ul><li><p><code>MODELS</code>：載入 PDK 模型（照抄第 3.2 節 PDK 測試電路的內容）</p>
+<pre><code>.include $::180MCU_MODELS/design.ngspice
+.lib $::180MCU_MODELS/sm141064.ngspice typical</code></pre>
+<p>另外加一行屬性 <code>format="tcleval( @value )"</code>，Xschem 才會把 <code>$::180MCU_MODELS</code> 換成真正的模型路徑。</p></li><li><p><code>NGSPICE</code>：分析指令</p>
+<pre><code>.control
+save all
+op
+print @m.xm1.m0[id] @m.xm1.m0[vth] @m.xm1.m0[gm] @m.xm1.m0[gds]
+dc VD 0 3.3 0.02 VG 0.6 1.8 0.3
+let id = -i(VD)
+write tb_nfet_char.raw id
+.endc</code></pre>
+<ul><li><code>op</code>：先算一次工作點，印出 M1 的 Id、Vth、gm、gds。PDK 的 <code>nfet_03v3</code> 是子電路，裡面真正的電晶體叫 <code>m0</code>，所以完整名稱是 <code>m.xm1.m0</code>。</li><li><code>dc VD 0 3.3 0.02 VG 0.6 1.8 0.3</code>：<b>巢狀掃描</b>。外圈 VG 從 0.6 V 到 1.8 V、每 0.3 V 一條；內圈 VD 從 0 掃到 3.3 V、每 0.02 V 一點。</li><li><code>let id = -i(VD)</code>：把電壓源電流加負號，變成「流進汲極」的正電流（第 3.2 節的符號問題）。</li><li><code>write</code>：把結果存成 raw 檔，給 Xschem 畫圖。</li></ul></li></ul>
+<p>最後放一個波形圖（<b>Simulation → Add waveform graph</b>）和一個載入波形的箭頭（<code>devices/launcher.sym</code>）。這兩樣設定比較繁瑣，可以直接打開畫好的 <code>tb_nfet_char.sch</code> 對照，或把它的圖框複製（<b>c</b>）到自己的圖裡。</p>
+<div class="fig"><img src="img/x09_tb_complete.png"><div class="cap">完成的測試電路</div></div>
+<p>按 <b>Ctrl+S</b> 存檔，檔名用英文、不要有空白，例如 <code>my_nfet.sch</code>。</p>
+<h3>5.4 產生網表</h3>
+<p>按右上角的 <b>Netlist</b>。Xschem 會把電路圖轉成 ngspice 看得懂的文字網表，存在 <code>simulations/tb_nfet_char.spice</code>：</p>
+<pre><code>cat simulations/tb_nfet_char.spice</code></pre>
+<div class="fig"><img src="img/t09_netlist.png"><div class="cap">Xschem 產生的網表</div></div>
+<p>對照電路圖讀一次：</p>
+<ul><li><code>XM1 d g GND GND nfet_03v3 L=0.28u W=10u nf=1 ...</code>：接腳順序 D、G、S、B，接到 <code>d</code>、<code>g</code>、<code>GND</code>、<code>GND</code>。</li><li><code>VG g GND 0.9</code>、<code>VD d GND 1.65</code>：兩個電壓源，節點名稱就是你放的標籤。</li><li><code>$::180MCU_MODELS</code> 已經被換成 <code>/root/.ciel/gf180mcuD/libs.tech/ngspice</code>。</li></ul>
+<blockquote><p>如果網表裡出現 <code>net1</code>、<code>net2</code>，表示那條線沒有接上標籤；如果出現 <code>?</code> 或缺少某個元件，表示有接腳沒接好。先修好網表，再模擬。</p></blockquote>
+<h3>5.5 模擬</h3>
+<p>按右上角的 <b>Simulate</b>。Xschem 會開一個終端機視窗執行 ngspice：</p>
+<div class="fig"><img src="img/x11_simulate_xterm.png"><div class="cap">按 Simulate：ngspice 在終端機視窗裡執行</div></div>
+<p><code>op</code> 的結果印在中間：<code>@m.xm1.m0[id] = 2.333125e-04</code>，也就是 233.3 µA，和第 4 節 <code>mos_quick.py</code> 算的 233.4 µA 一樣。<b>用兩種方法交叉驗證同一個數字</b>，是做模擬（和量測）最好的習慣。看完後在 <code>ngspice 1 -&gt;</code> 打 <code>quit</code> 關掉視窗。</p>
+<h3>5.6 看波形</h3>
+<p>按住 <b>Ctrl</b>，用滑鼠左鍵點圖上的綠色箭頭（Load waves），Xschem 會讀入 <code>simulations/tb_nfet_char.raw</code>，畫出 Id–VDS 曲線族：</p>
+<div class="fig"><img src="img/x12_waves.png"><div class="cap">Id–VDS 特性曲線</div></div>
+<ul><li>五條線由下到上是 VGS = 0.6、0.9、1.2、1.5、1.8 V。橫軸 <code>v(v-sweep)</code> 就是 VD 的掃描值。</li><li>左邊斜線區是<b>線性區</b>（VDS &lt; Vdsat），電晶體像一個電阻；右邊平坦區是<b>飽和區</b>，電晶體像電流源，放大器要偏壓在這裡。</li><li>飽和區的線不是完全水平，斜率就是 gds（通道長度調變）。</li></ul>
+<p>波形圖的操作：滑鼠移到圖上，滾輪縮放、按住中鍵拖曳平移，按 <b>f</b> 回到全圖。</p>
+<hr>
+<h2>6. 延伸：打開 RX-5G LNA 的電路圖</h2>
+<p>前一份 ngspice 教學模擬的 LNA，Xschem 電路圖在 <code>projects/rx5g_student/xschem/lna.sch</code>，用它自己的 <code>xschemrc</code> 開：</p>
+<pre><code>cd /mnt/d/cursor/openPDK/projects/rx5g_student/xschem
+xschem lna.sch &amp;</code></pre>
+<div class="fig"><img src="img/x13_lna_sch.png"><div class="cap">RX-5G LNA 電路圖</div></div>
+<p>現在你看得懂上面每個元件了：M1、M2 是 <code>nfet_03v3</code>（W = 100 µm、L = 0.28 µm、nf = 10）；CIN、CEX、CD、CC 是 <code>cap_mim_2f0fF</code>；RBG 是 <code>ppolyf_u_1k</code>；LG、LS、LD 是自己做的螺旋電感等效模型。可以用 <code>mos_quick.py</code> 查 M1 在 LNA 偏壓下的參數：</p>
+<pre><code>cd /mnt/d/cursor/openPDK/docs/xschem_pdk_tutorial
+python3 tools/mos_quick.py nfet_03v3 --w 100u --l 0.28u --nf 10 --m 2 --vgs 0.892 --vds 0.658</code></pre>
+<p>VGS、VDS 取自 LNA 教學第 4 節的工作點（閘極 0.901 V、源極 9.2 mV、汲極 0.667 V，相減得到）。結果 Id ≈ 3.61 mA、gm ≈ 21.6 mS，和 LNA 教學的 3.563 mA、21.5 mS 差約 1 %：那份教學用的是 repo 裡 <code>pdk/Chipathon2025/</code> 的模型檔，這裡用的是 ciel 安裝的 PDK 模型，兩版有小差異。<b>比對數字時要先確認大家用的是同一版模型</b>，這和量測時要確認校正件、線材是同一組是一樣的道理。</p>
+<hr>
+<h2>7. 給初學者的模擬與量測提醒</h2>
+<ol><li><b>先 DC，後 AC／RF。</b>每次改電路，先確認直流工作點（Id、各節點電壓、電晶體在飽和區）。工作點錯了，後面的 S 參數和雜訊都沒有意義。量測時也一樣：先上直流偏壓、看電流對不對，再接網路分析儀。</li><li><b>單位與字尾。</b><code>u</code> 是微、<code>m</code> 是毫、<code>meg</code> 才是百萬（見 5.3 節）。看到不合理的數字，第一個懷疑單位。</li><li><b>電流方向。</b>SPICE 的電壓源電流以「流進 + 端」為正，所以供電的電流常常是負的。量測儀器（SMU）也有自己的符號規定，記錄數據時要寫清楚方向。</li><li><b>不要超過額定電壓。</b>模擬軟體不會阻止你，真實元件會壞。量測時務必先設好電源的限流，再慢慢升壓。</li><li><b>模型不是實物。</b>模擬沒有佈局寄生、pad、探針、焊線。真實晶片的 fT、增益通常比模擬低，頻率越高差越多。所以晶片設計流程後面還有「佈局後萃取模擬（post-layout simulation）」，量測時要做校正（SOLT 等）和去嵌入。</li><li><b>考慮製程角落和溫度。</b><code>typical</code> 只是平均值。至少要再跑 <code>ss</code>（慢）和 <code>ff</code>（快），以及高溫（例如 85 °C），確認電路在最差情況下還能工作。</li><li><b>模型範圍不等於設計規則。</b><code>pdk_catalog.py</code> 列出的 L、W 範圍是模型的有效範圍；能不能做出來，以 DRC 為準。</li><li><b>記錄你的設定。</b>每次模擬記下：元件尺寸、偏壓、corner、溫度、ngspice 版本。之後和量測數據比對時才找得到差異的原因。</li></ol>
+<hr>
+<h2>8. 常用指令速查</h2>
+<table><tr><th>想做什麼</th><th>指令</th></tr><tr><td>設定 PDK 路徑</td><td><code>export PDK_ROOT=/root/.ciel PDK=gf180mcuD</code></td></tr><tr><td>列出全部元件、產生 CSV</td><td><code>python3 tools/pdk_catalog.py</code></td></tr><tr><td>關鍵字找元件</td><td><code>python3 tools/pdk_catalog.py find 關鍵字 …</code></td></tr><tr><td>看單一元件資料</td><td><code>python3 tools/pdk_catalog.py show 元件名稱</code></td></tr><tr><td>查電晶體工作點參數</td><td><code>python3 tools/mos_quick.py 元件 --w … --l … --vgs … --vds …</code></td></tr><tr><td>掃描並畫 Id、gm/Id、fT</td><td>上一行再加 <code>--sweep --png 檔名.png</code></td></tr><tr><td>開 PDK 測試電路總表</td><td><code>xschem $PDK_ROOT/$PDK/libs.tech/xschem/tests/0_top.sch &amp;</code></td></tr><tr><td>開本教學的 Xschem</td><td><code>cd xschem &amp;&amp; xschem &amp;</code></td></tr><tr><td>不開視窗直接跑網表</td><td><code>ngspice -b simulations/tb_nfet_char.spice</code></td></tr></table>
+<hr>
+<h2>9. 常見錯誤</h2>
+<table><tr><th>狀況</th><th>原因與解法</th></tr><tr><td><code>cannot open display</code> 或 Xschem 視窗沒出現</td><td>WSLg 沒啟動。在 PowerShell 執行 <code>wsl --shutdown</code> 後重開 Ubuntu；或確認 <code>echo $DISPLAY</code> 有值（通常是 <code>:0</code>）。</td></tr><tr><td>Xschem 開出來是空的，或符號變成紅色方框、寫著 <code>symbol not found</code></td><td>沒有在 <code>xschem/</code> 資料夾啟動，<code>xschemrc</code> 沒讀到；或 <code>PDK_ROOT</code>、<code>PDK</code> 沒設定。先 <code>cd</code> 到 <code>xschem/</code>、設好環境變數再開。</td></tr><tr><td><code>pdk_catalog.py</code> 顯示「找不到符號庫」</td><td>同上，<code>PDK_ROOT</code>／<code>PDK</code> 沒設定。</td></tr><tr><td>ngspice：<code>unknown subckt: nfet_03v3</code></td><td>網表沒載入 <code>.lib ... typical</code>，或路徑錯。檢查 MODELS 方塊和網表裡的路徑。</td></tr><tr><td>ngspice：<code>unknown subckt: nfet_10v0_asym</code></td><td>這一版 PDK 的 ngspice 模型沒有這個元件（見 3.1 節），換別的元件。</td></tr><tr><td>網表出現 <code>net1</code>、<code>net2</code>，或模擬結果全是 0</td><td>導線沒接到接腳端點，或標籤沒放在導線上。選取導線按 <b>k</b> 檢查。</td></tr><tr><td>參數看起來大了一百萬倍</td><td>單位字尾寫錯（<code>M</code> 是毫、不是百萬；忘了寫 <code>u</code>）。</td></tr><tr><td>Ctrl+點箭頭後波形圖還是空的</td><td>還沒按 Simulate，或模擬失敗沒產生 raw 檔。確認 <code>simulations/tb_nfet_char.raw</code> 存在。</td></tr><tr><td>圖上中文變成方框</td><td>Xschem 的圖上只用英文；中文說明寫在文件裡就好。</td></tr></table>
+<hr>
+<h2>附錄 A：重拍截圖、重做 PDF 與影片</h2>
+<p>所有截圖、PDF、影片都可以在 WSL 裡用腳本重新產生，不必手動截圖：</p>
+<pre><code>cd /mnt/d/cursor/openPDK/docs/xschem_pdk_tutorial
+bash tools/shoot.sh                       # 在虛擬螢幕（Xvfb）裡重拍 img/ 下所有截圖
+python3 tools/md2pdf.py GUIDE_PDK_Xschem_WSL.md   # 產生 .html 與 .pdf（呼叫 Windows 的 Edge）
+python3 tools/make_video.py               # 產生 video/ 下的配音教學影片與字幕</code></pre>
+<ul><li><code>shoot.sh</code> 需要 <code>xvfb openbox xterm xdotool imagemagick x11-xserver-utils</code>（<code>apt install</code> 安裝）。Xschem 的操作步驟寫在 <code>tools/shots.tcl</code>，終端機畫面寫在 <code>shoot.sh</code> 的 <code>term_shot</code>。</li><li><code>make_video.py</code> 預設用微軟的神經語音 <code>zh-TW-HsiaoChenNeural</code> 配音（透過 <code>edge-tts</code>，需要連網；安裝：<code>python3 -m venv /root/.venvs/tts &amp;&amp; /root/.venvs/tts/bin/pip install edge-tts</code>），再用 ffmpeg 合成 1920×1080 影片，字幕燒在畫面上並另附 <code>.srt</code>。沒有網路時，加上 <code>TTS_ENGINE=windows</code> 改用 Windows 內建的 Microsoft Yating 語音（離線，但聽起來比較機械）。</li></ul></body></html>

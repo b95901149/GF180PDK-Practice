@@ -1,0 +1,76 @@
+fix sf          85C VT=0.750  LO=3.5981 GHz  IF=  98.1 MHz  CG= 21.47 dB (LNA 20.47 + mixer  1.00)  LO,pk=0.408 V  I=3.48/8.09/2.91 mA
+fix fs          85C VT=0.700  LO=3.5328 GHz  IF=  32.8 MHz  CG= 26.73 dB (LNA 22.06 + mixer  4.67)  LO,pk=0.467 V  I=3.68/9.30/3.06 mA
+fix fs         -40C VT=0.600  LO=3.5617 GHz  IF=  61.7 MHz  CG= 33.04 dB (LNA 24.06 + mixer  8.99)  LO,pk=0.579 V  I=3.54/10.21/3.14 mA
+fix typical    -40C VT=0.600  LO=3.5792 GHz  IF=  79.2 MHz  CG= 32.58 dB (LNA 23.49 + mixer  9.10)  LO,pk=0.573 V  I=3.42/9.87/3.10 mA
+fix ff          27C VT=0.450  LO=3.5342 GHz  IF=  34.2 MHz  CG= 30.89 dB (LNA 23.09 + mixer  7.80)  LO,pk=0.554 V  I=3.68/10.43/3.32 mA
+fix ss         -40C VT=1.000  LO=3.6373 GHz  IF= 137.3 MHz  CG= 26.44 dB (LNA 21.69 + mixer  4.75)  LO,pk=0.550 V  I=3.30/8.70/2.85 mA
+fix sf          27C VT=0.700  LO=3.6030 GHz  IF= 103.0 MHz  CG= 25.57 dB (LNA 21.50 + mixer  4.07)  LO,pk=0.491 V  I=3.42/8.59/2.97 mA
+fix sf         -40C VT=0.650  LO=3.6197 GHz  IF= 119.7 MHz  CG= 30.09 dB (LNA 22.81 + mixer  7.28)  LO,pk=0.569 V  I=3.33/9.31/3.04 mA
+fix typical     85C VT=0.750  LO=3.5825 GHz  IF=  82.5 MHz  CG= 23.70 dB (LNA 21.30 + mixer  2.40)  LO,pk=0.453 V  I=3.57/8.75/3.00 mA
+fix ss          27C VT=1.100  LO=3.6222 GHz  IF= 122.2 MHz  CG= 23.06 dB (LNA 20.37 + mixer  2.69)  LO,pk=0.474 V  I=3.39/8.05/2.79 mA
+fix ff          85C VT=0.500  LO=3.5188 GHz  IF=  18.8 MHz  CG= 27.44 dB (LNA 22.18 + mixer  5.26)  LO,pk=0.495 V  I=3.73/9.95/3.27 mA
+fix ff         -40C VT=0.400  LO=3.5565 GHz  IF=  56.5 MHz  CG= 33.90 dB (LNA 24.19 + mixer  9.71)  LO,pk=0.615 V  I=3.59/11.03/3.40 mA
+fix typical     27C VT=0.700  LO=3.5906 GHz  IF=  90.6 MHz  CG= 28.44 dB (LNA 22.30 + mixer  6.14)  LO,pk=0.519 V  I=3.51/9.24/3.05 mA
+fix ss          85C VT=1.200  LO=3.6129 GHz  IF= 112.9 MHz  CG= 18.78 dB (LNA 19.33 + mixer -0.55)  LO,pk=0.380 V  I=3.44/7.60/2.74 mA
+fix fs          27C VT=0.650  LO=3.5437 GHz  IF=  43.7 MHz  CG= 30.64 dB (LNA 22.98 + mixer  7.66)  LO,pk=0.524 V  I=3.63/9.72/3.09 mA
+fix sf          85C VT=0.890  LO=3.6745 GHz  IF= 174.5 MHz  CG= 20.08 dB (LNA 20.44 + mixer -0.36)  LO,pk=0.449 V  I=3.48/8.09/2.91 mA
+fix fs         -40C VT=0.720  LO=3.6283 GHz  IF= 128.3 MHz  CG= 31.03 dB (LNA 24.14 + mixer  6.89)  LO,pk=0.594 V  I=3.54/10.21/3.14 mA
+fix ff          85C VT=0.570  LO=3.5552 GHz  IF=  55.2 MHz  CG= 27.28 dB (LNA 22.19 + mixer  5.09)  LO,pk=0.506 V  I=3.73/9.95/3.27 mA
+fix ff          27C VT=0.540  LO=3.5810 GHz  IF=  81.0 MHz  CG= 29.83 dB (LNA 23.10 + mixer  6.72)  LO,pk=0.569 V  I=3.68/10.43/3.32 mA
+fix typical     27C VT=0.800  LO=3.6481 GHz  IF= 148.1 MHz  CG= 25.69 dB (LNA 22.30 + mixer  3.39)  LO,pk=0.540 V  I=3.51/9.24/3.05 mA
+fix ss          85C VT=1.300  LO=3.6142 GHz  IF= 114.2 MHz  CG= 19.56 dB (LNA 19.33 + mixer  0.23)  LO,pk=0.380 V  I=3.44/7.60/2.74 mA
+fix fs          85C VT=0.820  LO=3.6096 GHz  IF= 109.6 MHz  CG= 25.86 dB (LNA 22.06 + mixer  3.79)  LO,pk=0.491 V  I=3.68/9.30/3.06 mA
+fix sf         -40C VT=0.760  LO=3.6759 GHz  IF= 175.9 MHz  CG= 27.82 dB (LNA 22.80 + mixer  5.02)  LO,pk=0.591 V  I=3.33/9.31/3.04 mA
+fix ss          27C VT=1.180  LO=3.6241 GHz  IF= 124.1 MHz  CG= 23.87 dB (LNA 20.37 + mixer  3.50)  LO,pk=0.476 V  I=3.39/8.05/2.79 mA
+fix fs          27C VT=0.780  LO=3.6209 GHz  IF= 120.9 MHz  CG= 28.50 dB (LNA 23.00 + mixer  5.49)  LO,pk=0.544 V  I=3.63/9.72/3.09 mA
+fix typical     85C VT=0.850  LO=3.6441 GHz  IF= 144.1 MHz  CG= 23.00 dB (LNA 21.29 + mixer  1.71)  LO,pk=0.478 V  I=3.57/8.75/3.00 mA
+fix typical    -40C VT=0.730  LO=3.6507 GHz  IF= 150.7 MHz  CG= 30.02 dB (LNA 23.52 + mixer  6.50)  LO,pk=0.595 V  I=3.42/9.87/3.10 mA
+fix ss         -40C VT=1.100  LO=3.6422 GHz  IF= 142.2 MHz  CG= 26.34 dB (LNA 21.69 + mixer  4.65)  LO,pk=0.553 V  I=3.30/8.70/2.85 mA
+fix sf          27C VT=0.850  LO=3.6813 GHz  IF= 181.3 MHz  CG= 23.35 dB (LNA 21.48 + mixer  1.86)  LO,pk=0.526 V  I=3.42/8.59/2.97 mA
+fix ff         -40C VT=0.480  LO=3.5964 GHz  IF=  96.4 MHz  CG= 32.87 dB (LNA 24.22 + mixer  8.65)  LO,pk=0.628 V  I=3.59/11.03/3.40 mA
+fix sf          85C VT=0.753  LO=3.6004 GHz  IF= 100.4 MHz  CG= 22.20 dB (LNA 20.46 + mixer  1.74)  LO,pk=0.409 V  I=3.48/8.09/2.91 mA
+LOCK fix sf 85C  VT=0.753  locked=True  CG=22.20 dB
+fix ff          85C VT=0.656  LO=3.6066 GHz  IF= 106.6 MHz  CG= 25.52 dB (LNA 22.19 + mixer  3.33)  LO,pk=0.522 V  I=3.73/9.95/3.27 mA
+fix fs         -40C VT=0.669  LO=3.6002 GHz  IF= 100.2 MHz  CG= 32.56 dB (LNA 24.11 + mixer  8.45)  LO,pk=0.586 V  I=3.54/10.21/3.14 mA
+LOCK fix fs -40C  VT=0.669  locked=True  CG=32.56 dB
+fix typical     27C VT=0.716  LO=3.6004 GHz  IF= 100.4 MHz  CG= 28.13 dB (LNA 22.30 + mixer  5.84)  LO,pk=0.522 V  I=3.51/9.24/3.05 mA
+LOCK fix typical 27C  VT=0.716  locked=True  CG=28.13 dB
+fix ss          27C VT=0.184  LO=3.2542 GHz  IF=-245.8 MHz  CG=-34.41 dB (LNA 20.59 + mixer -55.01)  LO,pk=0.279 V  I=3.39/8.05/2.79 mA
+fix fs          85C VT=0.805  LO=3.6003 GHz  IF= 100.3 MHz  CG= 26.18 dB (LNA 22.06 + mixer  4.11)  LO,pk=0.488 V  I=3.68/9.30/3.06 mA
+LOCK fix fs 85C  VT=0.805  locked=True  CG=26.18 dB
+fix ff          27C VT=0.577  LO=3.6015 GHz  IF= 101.5 MHz  CG= 28.99 dB (LNA 23.11 + mixer  5.88)  LO,pk=0.576 V  I=3.68/10.43/3.32 mA
+LOCK fix ff 27C  VT=0.577  locked=True  CG=28.99 dB
+fix sf         -40C VT=0.612  LO=3.5981 GHz  IF=  98.1 MHz  CG= 30.15 dB (LNA 22.80 + mixer  7.35)  LO,pk=0.560 V  I=3.33/9.31/3.04 mA
+LOCK fix sf -40C  VT=0.612  locked=True  CG=30.15 dB
+fix ss          85C VT=0.185  LO=3.5000 GHz  IF=  -0.0 MHz  CG=-98.72 dB (LNA 19.55 + mixer -118.28)  LO,pk=0.001 V  I=3.44/7.60/2.74 mA
+fix ss         -40C VT=0.237  LO=3.2834 GHz  IF=-216.6 MHz  CG=-25.02 dB (LNA 21.86 + mixer -46.88)  LO,pk=0.412 V  I=3.30/8.70/2.85 mA
+fix fs          27C VT=0.745  LO=3.6004 GHz  IF= 100.4 MHz  CG= 29.33 dB (LNA 23.00 + mixer  6.33)  LO,pk=0.539 V  I=3.63/9.72/3.09 mA
+LOCK fix fs 27C  VT=0.745  locked=True  CG=29.33 dB
+fix typical    -40C VT=0.638  LO=3.6005 GHz  IF= 100.5 MHz  CG= 31.89 dB (LNA 23.50 + mixer  8.39)  LO,pk=0.578 V  I=3.42/9.87/3.10 mA
+LOCK fix typical -40C  VT=0.638  locked=True  CG=31.89 dB
+fix sf          27C VT=0.694  LO=3.5995 GHz  IF=  99.5 MHz  CG= 26.53 dB (LNA 21.50 + mixer  5.03)  LO,pk=0.490 V  I=3.42/8.59/2.97 mA
+LOCK fix sf 27C  VT=0.694  locked=True  CG=26.53 dB
+fix typical     85C VT=0.778  LO=3.6009 GHz  IF= 100.9 MHz  CG= 24.38 dB (LNA 21.30 + mixer  3.08)  LO,pk=0.460 V  I=3.57/8.75/3.00 mA
+LOCK fix typical 85C  VT=0.778  locked=True  CG=24.38 dB
+fix ff         -40C VT=0.487  LO=3.6001 GHz  IF= 100.1 MHz  CG= 33.19 dB (LNA 24.23 + mixer  8.97)  LO,pk=0.630 V  I=3.59/11.03/3.40 mA
+LOCK fix ff -40C  VT=0.487  locked=True  CG=33.19 dB
+fix ff          85C VT=0.645  LO=3.5998 GHz  IF=  99.8 MHz  CG= 26.28 dB (LNA 22.19 + mixer  4.09)  LO,pk=0.520 V  I=3.73/9.95/3.27 mA
+LOCK fix ff 85C  VT=0.645  locked=True  CG=26.28 dB
+fix ss          27C VT=1.115  LO=3.6227 GHz  IF= 122.7 MHz  CG= 22.89 dB (LNA 20.37 + mixer  2.52)  LO,pk=0.475 V  I=3.39/8.05/2.79 mA
+fix ss         -40C VT=0.998  LO=3.6372 GHz  IF= 137.2 MHz  CG= 26.60 dB (LNA 21.69 + mixer  4.91)  LO,pk=0.550 V  I=3.30/8.70/2.85 mA
+fix ss          85C VT=1.161  LO=3.6122 GHz  IF= 112.2 MHz  CG= 18.64 dB (LNA 19.33 + mixer -0.69)  LO,pk=0.379 V  I=3.44/7.60/2.74 mA
+fix ss          27C VT=1.058  LO=3.6200 GHz  IF= 120.0 MHz  CG= 24.22 dB (LNA 20.37 + mixer  3.85)  LO,pk=0.473 V  I=3.39/8.05/2.79 mA
+fix ss          85C VT=1.055  LO=3.6073 GHz  IF= 107.3 MHz  CG= 18.67 dB (LNA 19.33 + mixer -0.67)  LO,pk=0.375 V  I=3.44/7.60/2.74 mA
+fix ss         -40C VT=0.918  LO=3.6255 GHz  IF= 125.5 MHz  CG= 28.15 dB (LNA 21.68 + mixer  6.46)  LO,pk=0.544 V  I=3.30/8.70/2.85 mA
+fix ss          27C VT=0.626  LO=3.4598 GHz  IF= -40.2 MHz  CG=-24.15 dB (LNA 20.44 + mixer -44.59)  LO,pk=0.394 V  I=3.39/8.05/2.79 mA
+fix ss          85C VT=0.896  LO=3.5779 GHz  IF=  77.9 MHz  CG= 19.60 dB (LNA 19.35 + mixer  0.25)  LO,pk=0.353 V  I=3.44/7.60/2.74 mA
+fix ss         -40C VT=0.744  LO=3.5683 GHz  IF=  68.3 MHz  CG= 30.11 dB (LNA 21.67 + mixer  8.44)  LO,pk=0.517 V  I=3.30/8.70/2.85 mA
+fix ss          27C VT=1.004  LO=3.6151 GHz  IF= 115.1 MHz  CG= 24.43 dB (LNA 20.37 + mixer  4.06)  LO,pk=0.471 V  I=3.39/8.05/2.79 mA
+fix ss         -40C VT=0.841  LO=3.6053 GHz  IF= 105.3 MHz  CG= 29.10 dB (LNA 21.68 + mixer  7.42)  LO,pk=0.534 V  I=3.30/8.70/2.85 mA
+fix ss          85C VT=1.015  LO=3.6033 GHz  IF= 103.3 MHz  CG= 19.37 dB (LNA 19.33 + mixer  0.03)  LO,pk=0.373 V  I=3.44/7.60/2.74 mA
+fix ss          27C VT=0.967  LO=3.6097 GHz  IF= 109.7 MHz  CG= 24.65 dB (LNA 20.37 + mixer  4.27)  LO,pk=0.468 V  I=3.39/8.05/2.79 mA
+LOCK fix ss 27C  VT=0.967  locked=False  CG=24.65 dB
+fix ss         -40C VT=0.827  LO=3.6008 GHz  IF= 100.8 MHz  CG= 29.18 dB (LNA 21.68 + mixer  7.50)  LO,pk=0.532 V  I=3.30/8.70/2.85 mA
+LOCK fix ss -40C  VT=0.827  locked=True  CG=29.18 dB
+fix ss          85C VT=1.000  LO=3.6012 GHz  IF= 101.2 MHz  CG= 19.73 dB (LNA 19.34 + mixer  0.40)  LO,pk=0.371 V  I=3.44/7.60/2.74 mA
+LOCK fix ss 85C  VT=1.000  locked=True  CG=19.73 dB
