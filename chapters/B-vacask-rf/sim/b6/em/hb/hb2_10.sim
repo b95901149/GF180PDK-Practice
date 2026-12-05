@@ -1,0 +1,24 @@
+hb2_10: chapter 0 LNA, 2tone HB power sweep (3.5 GHz + 10 MHz)
+
+include "lna_common.inc"
+
+// one or two series sine sources with the same EMF amplitude a (swept below)
+subckt tones(p n)
+  parameters a=1e-3
+  vs1 (p m) v type="sine" sinedc=0 ampl=a freq=3.500000e+09
+  vs2 (m n) v type="sine" sinedc=0 ampl=a freq=3.510000e+09
+ends
+
+xsrc (src 0) tones a=6.324555e-03
+rs (src rfin) defmod_r r=50
+rl (out 0) defmod_r r=50
+
+control
+  options temp=27 reltol=1e-7 vntol=1e-12 abstol=1e-15
+  save v(out)
+  // A 1-harmonic HB converges easily from scratch and seeds the full HB (nodeset).
+  // Each sweep step then starts from the previous step's solution (store = nodeset).
+  analysis h0 hb freq=[3.500000e+09, 3.510000e+09] nharm=1 immax=1 store="hs"
+  sweep pw instance="xsrc" parameter="a" values=[6.324555e-03, 7.096268e-03, 7.962143e-03, 8.933672e-03, 1.002374e-02, 1.124683e-02, 1.261915e-02, 1.415892e-02, 1.588656e-02, 1.782502e-02, 2.000000e-02, 2.244037e-02, 2.517851e-02, 2.825075e-02, 3.169786e-02, 3.556559e-02, 3.990525e-02, 4.477442e-02, 5.023773e-02, 5.636766e-02, 6.324555e-02, 7.096268e-02, 7.962143e-02, 8.933672e-02, 1.002374e-01, 1.124683e-01, 1.261915e-01, 1.415892e-01, 1.588656e-01, 1.782502e-01, 2.000000e-01, 2.244037e-01, 2.517851e-01, 2.825075e-01, 3.169786e-01, 3.556559e-01]
+    analysis hb hb freq=[3.500000e+09, 3.510000e+09] nharm=5 immax=5 truncate="hybrid" nodeset="hs" store="hs"
+endc

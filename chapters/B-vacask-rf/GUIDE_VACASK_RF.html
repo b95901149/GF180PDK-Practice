@@ -1,0 +1,216 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><title>附錄 B：VACASK 的諧波平衡（HB）與 openEMS 電感驗證</title><style>
+@page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+body { font-family: "Microsoft JhengHei", "Noto Sans CJK TC", sans-serif; font-size: 10.5pt; line-height: 1.6; color: #222; }
+h1 { font-size: 19pt; border-bottom: 3px solid #1f5f99; padding-bottom: 4px; color: #1f5f99; }
+h2 { font-size: 15pt; color: #1f5f99; border-bottom: 1px solid #ccd; padding-bottom: 2px; margin-top: 22px; page-break-after: avoid; }
+h3 { font-size: 12pt; color: #333; margin-top: 14px; page-break-after: avoid; }
+code { font-family: Consolas, "DejaVu Sans Mono", monospace; background: #f2f4f7; padding: 0 3px; border-radius: 3px; font-size: 9.5pt; }
+pre { background: #f5f7fa; border: 1px solid #dde3ea; border-left: 4px solid #1f5f99; padding: 8px 10px; font-size: 9pt; line-height: 1.4; white-space: pre-wrap; page-break-inside: avoid; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; margin: 8px 0; font-size: 9.5pt; page-break-inside: avoid; }
+th, td { border: 1px solid #c8d0da; padding: 3px 8px; vertical-align: top; }
+th { background: #e8eef5; }
+img { max-width: 100%; max-height: 105mm; display: block; margin: 8px auto 2px auto; border: 1px solid #ccc; box-shadow: 0 1px 4px rgba(0,0,0,.15); }
+.cap { text-align: center; font-size: 9pt; color: #555; margin-bottom: 10px; }
+.fig { page-break-inside: avoid; }
+blockquote { border-left: 4px solid #e0a800; background: #fff8e1; margin: 8px 0; padding: 6px 10px; }
+hr { border: none; border-top: 1px solid #ccd; margin: 18px 0; }
+</style></head><body><h1>附錄 B：VACASK 的諧波平衡（HB）與 openEMS 電感驗證</h1>
+<p>附錄 A 證明了 VACASK 的直流、S 參數、雜訊和 ngspice、ADS 一致。這個附錄只做 VACASK <b>擅長、而 ngspice 沒有</b>的分析：<b>諧波平衡（Harmonic Balance，HB）</b>。電路仍是第 0 章的 LNA。</p>
+<p>另外，第 0～7 章的螺旋電感一直用解析公式（<code>projects/rx5g/spiral.py</code>）建模。這裡用開源的 3D 電磁模擬器 <b>openEMS</b> 算一次同一顆電感，擬合成 π 模型，再放回 LNA 用 HB 重跑，看看電感模型的差會讓 LNA 的指標差多少。</p>
+<table><tr><th>項目</th><th>結果</th></tr><tr><td>HB 小訊號增益 vs 附錄 A 的 S21</td><td>6.51507 dB vs 6.51503 dB（差 0.00004 dB）</td></tr><tr><td>單音功率掃描 −40～+10 dBm（51 點）</td><td>HB 1.4 秒；輸入 P1dB = −6.8 dBm</td></tr><tr><td>雙音 IM3，HB vs 暫態 + FFT</td><td>差 ≤ 0.004 dB（Δf = 1 MHz，−20 dBm/tone）</td></tr><tr><td>IIP3（Δf = 10 MHz／1 MHz）</td><td>3.32／3.35 dBm（低側 IM3），IM3 斜率 3.006</td></tr><tr><td>雙音 Δf = 1 MHz，同精度一個功率點</td><td>HB 約 2 秒；暫態 540～550 秒</td></tr><tr><td>openEMS 的 LG 電感 vs 解析模型（3.5 GHz）</td><td>L 4.52 vs 5.02 nH，Q 4.47 vs 7.76，SRF 9.3 vs 8.6 GHz</td></tr><tr><td>openEMS 用 GPU（RTX 3080）</td><td>約 5000 M cells/s；1265 萬格的細網格兩個埠共 59 分鐘</td></tr><tr><td>換成 openEMS 電感後的 LNA（3.5 GHz）</td><td>NF +0.90 dB、增益 −1.07 dB、S11 最低點 3.73 → 3.96 GHz</td></tr></table>
+<p>這一章不做的事：</p>
+<ul><li><b>週期雜訊（PNOISE）</b>：VACASK 0.3.4 還沒有。混頻器、振盪器的相位雜訊仍要用商用工具。</li><li><b>和 HSPICE 比</b>：沒有授權，而且 HSPICE RF 也有 HB。這裡的對照組是 ngspice（沒有 HB，只能用暫態 + FFT）和 VACASK 自己的暫態。</li></ul>
+<blockquote><p><b>本章的分工</b>（作者用 Claude Code 完成，作者本人只做審閱）：計畫由 Fable 5.2 審核；openEMS 安裝與電磁模擬自動化由 Sonnet 5.5；HB、比對與撰寫由 Opus 5.5。</p></blockquote>
+<hr>
+<h2>0. 開始之前</h2>
+<h3>0.1 環境</h3>
+<p>延續附錄 A 的 WSL Ubuntu 環境（VACASK 0.3.4、ngspice 45.2 已裝好，<code>~/.vacask_env</code> 已建立）。本附錄新增：</p>
+<table><tr><th>項目</th><th>版本</th></tr><tr><td>openEMS</td><td>openEMS-Project 13a54ec（CSXCAD v0.7.0-11），從原始碼編譯到 <code>/opt/openEMS</code></td></tr><tr><td>openEMS 的 Python</td><td><code>/opt/openEMS/venv</code>（Python 3.14 + numpy、scipy、h5py、matplotlib）</td></tr></table>
+<h3>0.2 本附錄的檔案</h3>
+<table><tr><th>路徑</th><th>內容</th></tr><tr><td><code>tools/rf_lab.py</code></td><td>HB 與暫態的網表產生、執行、頻譜計算（<code>setup</code>、<code>hb1</code>、<code>hb2</code>、<code>b3</code>、<code>tran</code>）</td></tr><tr><td><code>tools/rf_plots.py</code></td><td>從 HB 掃描算 P1dB、IIP3，畫圖 b1、b2，寫 <code>data/rf_summary.json</code></td></tr><tr><td><code>tools/build_openems_wsl.sh</code></td><td>在 WSL 編譯安裝 openEMS（CPU）</td></tr><tr><td><code>tools/build_openems_gpu_wsl.sh</code></td><td>加裝 CUDA 工具包，重編 openEMS 的 GPU 引擎</td></tr><tr><td><code>tools/em/spiral_openems.py</code></td><td>依第 0 章的幾何建立 LG 的 openEMS 模型並執行</td></tr><tr><td><code>tools/em/gds_lg_openems.py</code></td><td>從晶片 GDS 匯入 LG（含周圍金屬）並執行</td></tr><tr><td><code>tools/em/run_em.sh</code>、<code>rung.sh</code></td><td>在 Linux 檔案系統中依序跑兩個埠的激發，再合併成 S 參數</td></tr><tr><td><code>tools/em/fit_pi.py</code></td><td>從 Y 參數萃取 L、Q，擬合 π 模型，寫成 VACASK 子電路</td></tr><tr><td><code>tools/em/plot_em.py</code></td><td>電感幾何與 L、Q 比較圖</td></tr><tr><td><code>tools/em/notch_gpu_check.py</code></td><td>用官方範例比較 GPU 和 CPU 的結果</td></tr><tr><td><code>tools/b6_em_lna.py</code></td><td>把 LG 換成 π 模型，重跑 LNA 的 S 參數、雜訊、HB</td></tr><tr><td><code>sim/em/ind_lg_em.inc</code></td><td>openEMS 擬合出的 LG 子電路（VACASK）</td></tr><tr><td><code>sim/hb/</code>、<code>sim/tran/</code>、<code>sim/ngspice/</code></td><td>HB、VACASK 暫態、ngspice 暫態的網表</td></tr><tr><td><code>data/</code></td><td>所有結果（JSON）</td></tr></table>
+<hr>
+<h2>1. 為什麼 RF 要用 HB</h2>
+<p>放大器的非線性指標（P1dB、諧波、IM3、IIP3）都是<b>穩態</b>的頻譜。沒有 HB 的模擬器只能這樣做：</p>
+<ol><li>跑暫態，等電路進入穩態；</li><li>取一段時間做 FFT；</li><li>每個輸入功率重跑一次。</li></ol>
+<p>兩個問題：</p>
+<ul><li><b>雙音的頻率差 Δf 越小，暫態越長。</b> FFT 視窗至少要 1/Δf：Δf = 10 MHz 是 100 ns，Δf = 1 MHz 是 1 µs；但時間步長要跟著 3.5 GHz 的載波（約 1 ps）。視窗加上等待穩定的時間，一次暫態就要上百萬步。</li><li><b>IM3 很小。</b> −20 dBm/tone 時 IM3 比基頻低 46 dB；−40 dBm 時低 86 dB。暫態的數值誤差（截斷誤差、內插、頻譜洩漏）很容易蓋過它。</li></ul>
+<p>HB 直接在頻域解穩態：未知數是每個節點在各個頻率（基頻、諧波、交互調變）上的相量，用 Newton 法一次求出。它不需要等穩定，也沒有視窗的問題，Δf 多小都一樣快。</p>
+<hr>
+<h2>2. 第一份 HB 網表</h2>
+<h3>2.1 功率的定義</h3>
+<p>全章的「輸入功率」都是 <b>50 Ω 源的可用功率（available power）Pav</b>，和 ADS 的 <code>P_1Tone</code> 相同。訊號源是電壓源串 50 Ω：</p>
+<pre><code>EMF 振幅（峰值）= sqrt(8 × 50 × Pav)
+輸出功率 = |Vout|² / (2 × 50)        （Vout 是 HB 給的峰值相量）
+轉換增益 = 20·log10(2·|Vout| / EMF)</code></pre>
+<p>例如 Pav = −50 dBm（1e-8 W）時 EMF 振幅 = 2 mV。</p>
+<h3>2.2 網表</h3>
+<p><code>tools/rf_lab.py</code> 產生的雙音網表（<code>sim/hb/hb2_10.sim</code>，節錄）：</p>
+<pre><code>include &quot;lna_common.inc&quot;
+
+// 兩個串聯的正弦源，振幅都是 a（掃描時改這個參數）
+subckt tones(p n)
+  parameters a=1e-3
+  vs1 (p m) v type=&quot;sine&quot; sinedc=0 ampl=a freq=3.500000e+09
+  vs2 (m n) v type=&quot;sine&quot; sinedc=0 ampl=a freq=3.510000e+09
+ends
+
+xsrc (src 0) tones a=2.000000e-03
+rs (src rfin) defmod_r r=50
+rl (out 0) defmod_r r=50
+
+control
+  options temp=27 reltol=1e-7 vntol=1e-12 abstol=1e-15
+  save v(out)
+  analysis h0 hb freq=[3.5e9, 3.51e9] nharm=1 immax=1 store=&quot;hs&quot;
+  sweep pw instance=&quot;xsrc&quot; parameter=&quot;a&quot; values=[2.0e-03, ...]
+    analysis hb hb freq=[3.5e9, 3.51e9] nharm=5 immax=5 nodeset=&quot;hs&quot; store=&quot;hs&quot;
+endc</code></pre>
+<p><code>lna_common.inc</code> 與 <code>lna_body.inc</code> 直接沿用附錄 A（第 0 章的 LNA，BSIM4 4.8）。</p>
+<h3>2.3 三個要點</h3>
+<p><b>(1) 先跑一個 1 階的 HB，再用它當起點。</b> 直接跑 5 階的 HB，Newton 法在第一步就發散（<code>xlna:d1</code> 出現 NaN），VACASK 會自動改用 source stepping（把訊號源從 0 慢慢加大），一個點要 17 步、35～49 秒。改成：</p>
+<ul><li><code>h0</code>：<code>nharm=1 immax=1</code> 的 HB，很容易收斂，<code>store="hs"</code> 把解存起來；</li><li><code>hb</code>：完整的 HB，<code>nodeset="hs"</code> 從 <code>h0</code> 的解出發；</li><li>掃描時每一步都 <code>nodeset="hs" store="hs"</code>，下一個功率點從上一個點的解出發（continuation）。</li></ul>
+<p>一個點變成 1～2 秒。注意：不能用 <code>op</code> 存的解當 <code>nodeset</code>（0.3.4 會當掉：<code>std::bad_variant_access</code>）。</p>
+<p><b>(2) 用 subckt 包住訊號源，才能掃兩個源的振幅。</b> <code>sweep</code> 只能改「元件的參數」（<code>instance=… parameter=…</code>）。頂層的 <code>parameters a=…</code> 不能掃（<code>parameter="a"</code> 會報 <code>instance name not given</code>，<code>variable="a"</code> 是 control 區的變數，會報 <code>variable not found</code>）。把兩個源放進 <code>subckt tones</code>，掃 <code>xsrc</code> 的 <code>a</code>，兩個源就一起變。</p>
+<p><b>(3) IM3 要收緊容差。</b> 預設容差下，−40 dBm 的 IM3 輸出電壓約 3×10⁻⁷ V，已經低於 Newton 的收斂門檻，結果差 1.4～1.7 dB。加上 <code>reltol=1e-7 vntol=1e-12 abstol=1e-15</code> 後，直接解和 continuation 的結果完全一致。</p>
+<h3>2.4 讀結果</h3>
+<p>HB 的輸出檔裡，<code>frequency</code> 是頻率向量（複數型別，取實部），每個節點是對應頻率的峰值相量。掃描時 raw 檔把所有點串在一起，要自己切開：</p>
+<pre><code>r = rawread(&quot;hb.raw&quot;).get()
+f = r[&quot;frequency&quot;].real
+n = len(f) // len(pavs)                    # 每個功率點的頻率數
+v = r[&quot;out&quot;].reshape(len(pavs), n)          # 每列一個功率點</code></pre>
+<hr>
+<h2>3. 單音：增益壓縮與諧波（B1）</h2>
+<pre><code>cd /mnt/d/cursor/openPDK/docs/vacask_rf_tutorial
+source ~/.vacask_env
+python3 tools/rf_lab.py setup      # 從附錄 A 複製 LNA，產生 BSIM4 4.8 版的 ngspice 模型卡
+python3 tools/rf_lab.py hb1        # −40～+10 dBm，1 dB 一點，nharm=7</code></pre>
+<p>51 個功率點共 <b>1.4 秒</b>。</p>
+<div class="fig"><img src="img/b1_single_tone.png"><div class="cap">單音 HB</div></div>
+<table><tr><th>項目</th><th>結果</th></tr><tr><td>小訊號增益（−50 dBm）</td><td>6.51507 dB；附錄 A 的 S21 是 6.51503 dB</td></tr><tr><td>輸入 P1dB</td><td>−6.8 dBm</td></tr><tr><td>HD2、HD3 的斜率（低功率）</td><td>2、3（相對基頻為 1、2），符合理論</td></tr></table>
+<h3>3.1 暫態對照</h3>
+<p><code>−10 dBm</code> 這一點用兩個模擬器的暫態 + FFT 檢查（3.5 GHz 一個週期 0.2857 ns，取最後 10 ns = 35 個週期，同調取樣）：</p>
+<pre><code>python3 tools/rf_lab.py tran vacask  1tone -10 0 160 1e-4
+python3 tools/rf_lab.py tran ngspice 1tone -10 0 160 1e-4</code></pre>
+<table><tr><th></th><th>增益 (dB)</th><th>HD2 (dBc)</th><th>HD3 (dBc)</th><th>時間</th></tr><tr><td>HB</td><td>6.0755</td><td>−23.692</td><td>−40.101</td><td>51 點共 1.4 s</td></tr><tr><td>VACASK 暫態 160 ns</td><td>6.0748</td><td>−23.692</td><td>−40.116</td><td>17.0 s</td></tr><tr><td>ngspice 暫態 160 ns</td><td>6.0745</td><td>−23.691</td><td>−40.114</td><td>24.6 s</td></tr></table>
+<p>暫態的兩個陷阱：</p>
+<ul><li><b>要等夠久。</b> 40 ns 時輸出還在變，160 ns 時相鄰兩個視窗的差才小於 0.0001 dB。</li><li><b>reltol 要收緊。</b> <code>reltol=1e-3</code>（預設）時增益差 0.04 dB；<code>1e-4</code> 才夠。但不能套用 HB 的 <code>abstol=1e-15</code>，暫態會報 <code>Timestep too small</code>。</li></ul>
+<p>單音時暫態還算快，HB 的優勢主要在雙音。</p>
+<hr>
+<h2>4. 雙音：IM3 與 IIP3（B2）</h2>
+<p>兩個音放在 Δf 的整數倍上：3.500／3.510 GHz（Δf = 10 MHz）和 3.500／3.501 GHz（Δf = 1 MHz）。這樣 FFT 視窗 = 1/Δf 時剛好同調，不會洩漏。</p>
+<pre><code>python3 tools/rf_lab.py hb2 10     # −40～−5 dBm/tone，36 點
+python3 tools/rf_lab.py hb2 1
+python3 tools/rf_plots.py          # P1dB、IIP3、圖 b1、b2</code></pre>
+<div class="fig"><img src="img/b2_two_tone.png"><div class="cap">雙音 HB</div></div>
+<p>IIP3 的算法：只用 −40～−25 dBm 的點（IM3 高於數值底限，而且比 P1dB 低 15 dB 以上），每一點算 <code>Pin + (P_fund − P_IM3)/2</code>，再取平均。上下兩側的 IM3 分開列：</p>
+<table><tr><th>Δf</th><th>IIP3（2f1−f2）</th><th>IIP3（2f2−f1）</th><th>IM3 斜率</th><th>HB 時間（36 點）</th></tr><tr><td>10 MHz</td><td>3.32 dBm</td><td>3.39 dBm</td><td>3.006</td><td>24 s</td></tr><tr><td>1 MHz</td><td>3.35 dBm</td><td>3.36 dBm</td><td>3.006</td><td>70 s</td></tr></table>
+<p>兩側的 IM3 不完全對稱（Δf = 10 MHz 時差 0.07 dB）。兩個 IM3 落在 3.49 GHz 和 3.52 GHz，LNA 在這兩個頻率的響應不同（記憶效應）；Δf 縮小到 1 MHz，兩側就幾乎一樣。</p>
+<h3>4.1 暫態對照與時間</h3>
+<p>−20 dBm/tone 這一點：</p>
+<table><tr><th>Δf</th><th>方法</th><th>IM3 低側</th><th>IM3 高側</th><th>時間</th></tr><tr><td>10 MHz</td><td>HB</td><td>−59.824</td><td>−59.977</td><td>36 點共 24 s</td></tr><tr><td></td><td>VACASK 暫態 300 ns，reltol 1e-4</td><td>−59.825</td><td>−59.954</td><td>26.6 s</td></tr><tr><td></td><td>ngspice 暫態 300 ns，reltol 1e-4</td><td>−59.825</td><td>−59.976</td><td>34.6 s</td></tr><tr><td>1 MHz</td><td>HB</td><td>−59.893</td><td>−59.914</td><td>36 點共 70 s</td></tr><tr><td></td><td>VACASK 暫態 2.2 µs，reltol 1e-4</td><td>−59.787</td><td>−59.780</td><td>351 s</td></tr><tr><td></td><td>VACASK 暫態 2.2 µs，reltol 1e-5</td><td>−59.892</td><td>−59.914</td><td>541 s</td></tr><tr><td></td><td>ngspice 暫態 2.2 µs，reltol 1e-4</td><td>−59.896</td><td>−59.918</td><td>551 s</td></tr></table>
+<p>（單位 dBm；暫態取最後一個 1/Δf 視窗，並檢查和前一個視窗的差。）</p>
+<p>重點：</p>
+<ul><li><b>三種方法的結果一致</b>（≤ 0.004 dB），證明 HB 的 IM3 是對的。</li><li><b>Δf = 1 MHz 時，暫態一個功率點要 9 分鐘；HB 一個點約 2 秒。</b> 要畫出圖 b2 那樣 36 點的曲線，暫態要 5 個半小時，HB 一分多鐘。</li><li><b>長時間的暫態要更緊的 reltol。</b> VACASK 的暫態在 300 ns 時 <code>reltol=1e-4</code> 就夠，2.2 µs 時誤差累積到 0.1 dB，要 <code>1e-5</code> 才對。HB 沒有這種累積誤差。</li></ul>
+<blockquote><p><b>關於時間：</b> 所有模擬都是單核心。Δf = 1 MHz 的兩個暫態和 B3 執行時，同一台機器上有另一個批次工作在跑（12 核的 load 約 30），時間偏長，只能當作數量級參考。</p></blockquote>
+<hr>
+<h2>5. HB 收斂：要幾階才夠（B3）</h2>
+<p>HB 只計算有限個頻率。兩個音時，頻率是 <code>k1·f1 + k2·f2</code> 的組合，用 <code>truncate</code> 決定保留哪些：</p>
+<table><tr><th>方式</th><th>保留的組合</th></tr><tr><td><code>diamond</code></td><td>`</td><td>k1</td><td>+</td><td>k2</td><td>≤ immax`</td></tr><tr><td><code>box</code></td><td>`</td><td>k1</td><td>≤ nharm<code>、</code></td><td>k2</td><td>≤ nharm`</td></tr><tr><td><code>hybrid</code>（預設）</td><td>diamond 加上各音自己的 <code>nharm</code> 次諧波</td></tr></table>
+<pre><code>python3 tools/rf_lab.py b3          # → data/hb_b3.json</code></pre>
+<p>Δf = 10 MHz，低功率（−30 dBm/tone）與接近壓縮（−10 dBm/tone）各一點：</p>
+<table><tr><th>階數（nharm = immax）</th><th>頻率數</th><th>−30 dBm 的 IM3 低／高</th><th>−10 dBm 的增益</th><th>−10 dBm 的 IM3 低／高</th></tr><tr><td>3</td><td>—</td><td>不收斂</td><td>不收斂</td><td>不收斂</td></tr><tr><td>5</td><td>31</td><td>−90.129／−90.276</td><td>5.0765</td><td>−29.307／−29.450</td></tr><tr><td>7</td><td>57</td><td>−90.129／−90.276</td><td>5.0824</td><td>−29.331／−29.466</td></tr><tr><td>9</td><td>91</td><td>−90.129／−90.276</td><td>5.0827</td><td>−29.267／−29.449</td></tr></table>
+<ul><li>低功率時 5 階和 9 階完全一樣；接近壓縮時差 &lt; 0.07 dB。<b>5 階就夠</b>（本章的雙音掃描都用 5 階）。</li><li>3 階會失敗（<code>zero pivot @ node 'vcmrf'</code>），即使 1 階可以收斂。</li><li><b>三種 truncate 給出完全一樣的結果</b>，因為 0.3.4 的 <code>box</code> 仍會被 <code>immax</code> 限制（<code>immax</code> 預設等於 <code>nharm</code>），所以和 <code>diamond</code> 相同。文件沒有寫這一點。要真正的 box，要設 <code>immax = 2 × nharm</code>：<code>nharm=5 immax=10</code> 有 61 個頻率，−10 dBm 的 IM3 是 −29.304／−29.418，和 5 階 diamond 差 0.03 dB；<code>nharm=3 immax=6</code>（25 個頻率）就能收斂。</li></ul>
+<hr>
+<h2>6. 安裝 openEMS（WSL Ubuntu）</h2>
+<p>openEMS 是開源的 FDTD（時域有限差分）電磁模擬器。預設用 CPU 多執行緒計算，新版另有 GPU 引擎（<code>--engine=gpu</code>）。Ubuntu 26.04 沒有 openEMS 套件，先從原始碼編譯 CPU 版：</p>
+<pre><code>bash /mnt/d/cursor/openPDK/docs/vacask_rf_tutorial/tools/build_openems_wsl.sh
+source ~/.openems_env</code></pre>
+<p>腳本做的事：</p>
+<ol><li><code>apt-get install</code> 編譯需要的函式庫（<code>libtinyxml-dev</code>、<code>libhdf5-dev</code>、<code>libvtk9-dev</code>、<code>libboost-all-dev</code>、<code>libcgal-dev</code>、<code>cmake</code> 等）。官方的 <code>install_deps.sh</code> 只會印出指令，不會真的安裝。</li><li>下載 openEMS-Project，執行 <code>update_openEMS.sh /opt/openEMS --disable-GUI --python</code>。</li><li>建立 <code>/opt/openEMS/venv</code>，安裝 CSXCAD 與 openEMS 的 Python 綁定。</li><li>寫 <code>~/.openems_env</code>（PATH、LD_LIBRARY_PATH、啟用 venv）。</li></ol>
+<p>確認：官方的 <code>MSL_NotchFilter</code> 範例（微帶線加一段開路殘段）跑 1 分 54 秒，S21 的陷波在 3.671 GHz（−52.9 dB）。用四分之一波長估算約 3.8 GHz，位置合理。</p>
+<h3>6.1 GPU 引擎（NVIDIA RTX 3080）</h3>
+<p>openEMS 的 GPU 引擎是用 HIP 寫的。在 NVIDIA 顯示卡上，以 <code>OPENEMS_HIP_AS_CUDA</code> 把 HIP 原始碼當成 CUDA 編譯，只需要 HIP 的標頭檔，不需要 AMD 的編譯器：</p>
+<pre><code>bash /mnt/d/cursor/openPDK/docs/vacask_rf_tutorial/tools/build_openems_gpu_wsl.sh
+/opt/openEMS/bin/openEMS --engine=gpu -v     # 印出 &quot;enabled GPU engine&quot;</code></pre>
+<p>腳本做的事：</p>
+<ol><li><p>從 NVIDIA 的 WSL 套件庫安裝 <b>CUDA 13.2 工具包</b>（<code>cuda-toolkit-13-2</code>）。</p>
+<ul><li><b>不要</b>在 WSL 裡裝 Linux 的 NVIDIA 驅動。驅動由 Windows 提供（<code>/usr/lib/wsl/lib/libcuda.so</code>）。</li><li>Ubuntu 自己的 <code>nvidia-cuda-toolkit</code> 會順便裝一份 <code>libcuda.so.1</code>，蓋掉 Windows 那份，所以也不用。</li></ul></li><li>從 AMD 官方的 <code>ROCm/rocm-systems</code> 只取 HIP 標頭檔，放到 <code>/opt/rocm/include</code>。CUDA 13 需要 ROCm 7.2 以上的標頭。</li><li>只重新設定 openEMS 子專案（CSXCAD 沿用 CPU 版），加上 <code>-DOPENEMS_HIP_AS_CUDA=ON -DCMAKE_CUDA_ARCHITECTURES=86</code>（RTX 3080 是 sm_86），編譯後安裝到 <code>/opt/openEMS</code>。Python 綁定不用重裝。</li></ol>
+<p>Python 端只要在 <code>FDTD.Run(..., engine='gpu')</code> 加一個參數。同一個 <code>MSL_NotchFilter</code> 範例：</p>
+<table><tr><th>引擎</th><th>時間</th><th>陷波頻率</th><th>陷波深度</th></tr><tr><td>CPU（4 執行緒）</td><td>182.3 s</td><td>3.6711 GHz</td><td>−52.909 dB</td></tr><tr><td>GPU（RTX 3080）</td><td>4.2 s</td><td>3.6711 GHz</td><td>−52.880 dB</td></tr></table>
+<p>結果一致，快約 43 倍。下面的電感模擬全部用 GPU，速度約 5000 M cells/s（每秒更新的格點數）。顯示卡記憶體 10 GB，1265 萬格的細網格放得下。</p>
+<hr>
+<h2>7. 用 openEMS 模擬 LG 螺旋電感（B5）</h2>
+<p>LG 是第 0 章 LNA 的閘極電感：3.5 圈方形螺旋，線寬 10 µm、間距 2 µm、外徑 223.5 µm。解析模型（<code>projects/rx5g/spiral.py</code>）在 3.5 GHz 給 L = 5.02 nH、Q = 7.76。</p>
+<h3>7.1 幾何與疊層</h3>
+<div class="fig"><img src="img/em_lg_geometry.png"><div class="cap">LG 的 openEMS 模型（俯視）</div></div>
+<table><tr><th>項目</th><th>設定</th><th>來源</th></tr><tr><td>金屬高度（µm，從矽表面算）</td><td>Metal3 3.53～4.08、Metal4 4.68～5.23、Via4 5.23～5.83、MetalTop 5.83～6.83</td><td>PDK 的 Magic 技術檔 <code>gf180mcuD.tech</code></td></tr><tr><td>螺旋本體</td><td>Metal4 + Via4 + MetalTop 當成<b>一整塊</b>導體（4.68～6.83 µm）</td><td>同 <code>spiral.py</code> 的假設</td></tr><tr><td>導電率</td><td>讓片電阻等於 0.040 ∥ 0.090 Ω/sq（MetalTop 與 Metal4 並聯）</td><td>PDK 文件的片電阻</td></tr><tr><td>跨接線</td><td>Metal3，0.090 Ω/sq</td><td>同上</td></tr><tr><td>氧化層</td><td>εr = 4.0，到 10 µm，上面是空氣</td><td>用 PDK 的面積電容反推（Metal4 對基板 7.602 aF/µm² → 4.02）</td></tr><tr><td>矽基板</td><td>εr = 11.9，σ = 10 S/m（約 10 Ω·cm），截到 200 µm，底面 PEC</td><td>估計值</td></tr><tr><td>接地參考</td><td>螺旋外 15 µm 的 PEC 接地環（寬 15 µm，矽表面到 1 µm）</td><td>模擬用的假設</td></tr><tr><td>埠</td><td>兩個 50 Ω 集總埠，從接地環垂直接到兩端的引線</td><td></td></tr></table>
+<p>PDK 的 readthedocs 文件有片電阻和電容表，但<b>沒有金屬厚度</b>。高度從 PDK 安裝目錄裡的 Magic 技術檔（<code>libs.tech/magic/gf180mcuD.tech</code> 的 extract 區段）取得。</p>
+<h3>7.2 網格、萃取與執行</h3>
+<table><tr><th>網格</th><th>邊緣格</th><th>內部最大格</th><th>格點數</th><th>GPU 時間（兩個埠）</th></tr><tr><td>coarse</td><td>0.5 µm</td><td>2 µm</td><td>345 萬</td><td>10.6 分</td></tr><tr><td>fine</td><td>0.25 µm</td><td>1 µm</td><td>1265 萬</td><td>59 分</td></tr></table>
+<p>每次模擬只激發一個埠，所以要跑兩次，再合併成 2 埠 S 參數（<code>data/em/lg_*.s2p</code>）。萃取和 <code>spiral.py</code> 用同一個定義（埠 2 接地）：</p>
+<pre><code>L = −1 / (ω · Im Y11)
+Q = −Im Y11 / Re Y11</code></pre>
+<pre><code>source ~/.openems_env
+bash tools/em/run_em.sh pdk_fine fine 200 pec gpu --stack pdk</code></pre>
+<p>低頻檢查：0.1 GHz 的 Re(−1/Y12) = 7.54 Ω，解析的直流電阻 7.11 Ω（差 6 %），導體的電阻設定沒有問題。</p>
+<h3>7.3 結果</h3>
+<div class="fig"><img src="img/em_lg_LQ.png"><div class="cap">LG：openEMS vs 解析模型</div></div>
+<p>3.5 GHz：</p>
+<table><tr><th>模型</th><th>L (nH)</th><th>Q</th><th>SRF (GHz)</th></tr><tr><td>解析（<code>spiral.py</code>）</td><td>5.02</td><td>7.76</td><td>8.6</td></tr><tr><td>openEMS coarse</td><td>4.52</td><td>4.44</td><td>9.29</td></tr><tr><td>openEMS fine</td><td>4.52</td><td>4.47</td><td>9.33</td></tr></table>
+<ul><li><b>L 低 10 %</b>，自振頻率（SRF）高 0.7 GHz。</li><li><b>Q 只有解析值的 58 %</b>。損耗不在金屬：openEMS 的串聯支路（ωLs／Rs，Ls = 3.64 nH、Rs = 7.5 Ω）Q 約 10.6。Q 掉下來，主要是<b>並聯支路</b>，也就是經過氧化層電容到矽基板、再到接地環的損耗。</li><li>這一支路取決於基板電阻率和接地環的位置，兩者都是估計值（見 7.4）。所以這是<b>兩種模型之間的差</b>，不是矽晶片的量測。</li></ul>
+<h3>7.4 收斂與敏感度</h3>
+<table><tr><th>改變的設定</th><th>L (nH)</th><th>Q</th><th>SRF (GHz)</th><th>判讀</th></tr><tr><td>基準：pdk 疊層、coarse</td><td>4.516</td><td>4.44</td><td>9.29</td><td></td></tr><tr><td>網格 coarse → fine</td><td>4.523</td><td>4.47</td><td>9.33</td><td>L 差 0.2 %、Q 差 0.7 %：網格已收斂</td></tr><tr><td>基板 200 → 100 µm（舊疊層）</td><td>4.366（vs 4.445）</td><td>4.76（vs 4.74）</td><td>9.91（vs 9.84）</td><td>L 差 1.8 %</td></tr><tr><td>底面 PEC → PML（舊疊層）</td><td>4.457（vs 4.445）</td><td>4.72</td><td>9.83</td><td>差 0.3 %：截斷方式沒有影響</td></tr><tr><td>加 1 µm 氮化矽保護層（εr 7，假設）</td><td>4.529</td><td>4.42</td><td>9.17</td><td>只影響 SRF</td></tr><tr><td>接地環移遠（ringfar）</td><td>5.256</td><td>4.19</td><td>9.25</td><td><b>L 多 16 %</b></td></tr><tr><td>疊層 舊估計 → PDK</td><td>4.445 → 4.516</td><td>4.74 → 4.44</td><td>9.84 → 9.29</td><td>高度改變有影響，PDK 疊層較準</td></tr></table>
+<p>（「舊疊層」是改用 PDK 高度之前的估計：Metal4 底在 5.2 µm、MetalTop 1.1 µm 厚。）</p>
+<p><b>接地環的位置影響最大</b>：在 openEMS 裡，「電感」是埠和接地參考之間整個迴路的電感。環越遠，迴路越大，L 越大。解析模型沒有這個量。實際的晶片要看 LG 周圍的 Metal1 接地面和它與基板的連接，下一節用 GDS 直接匯入。</p>
+<h3>7.5 從 GDS 匯入</h3>
+<p><code>gds_lg_openems.py</code> 用 KLayout 的 Python 模組讀取晶片的 GDS（<code>docs/rx5g_v7_tutorial/gds/rx5g_top_v31.gds</code>）：</p>
+<ul><li>取 LG 的 IND_MK 框外加一圈，Metal1～MetalTop、Via1～Via4 全部匯入，按 Magic 的高度拉高。</li><li>和 LG 相連的引線在框外 14 µm 切斷；其他金屬保留，當成浮接金屬。</li><li>接地參考用版圖上真的 Metal1 接地面（距離電感 8 µm 的禁區），假設它由矽表面到頂部都是 PEC。</li><li>Via 陣列合併成塊，導電率 9e6 S/m。座標對齊 0.5 µm。</li></ul>
+<div class="fig"><img src="img/em_lg_gds_geometry.png"><div class="cap">從 GDS 匯入的 LG</div></div>
+<p><b>注意</b>：v3.1 的 GDS 用的是第 5 章最佳化後的 LG（4.5 圈、線寬 12 µm、外徑 209 µm），不是第 0 章 LNA 的 3.5 圈。所以它只拿來和<b>同一幾何</b>的解析模型比，不放進第 0 章的 LNA。</p>
+<table><tr><th>4.5 圈 LG，3.5 GHz</th><th>L (nH)</th><th>Q</th><th>SRF (GHz)</th></tr><tr><td>解析（<code>spiral.py</code>）</td><td>5.32</td><td>8.36</td><td>7.55</td></tr><tr><td>openEMS（GDS 匯入，1043 萬格，32 分）</td><td>4.24</td><td>4.41</td><td>9.53</td></tr></table>
+<p>第 5 章用解析模型把 Q 從 7.76 提高到 8.36。openEMS 看不到這個改善：3.5 圈 4.47，4.5 圈 4.41。原因同 7.3：解析模型的 Q 主要由金屬電阻決定，第 5 章正是改這一項；openEMS 的 Q 主要被基板損耗限制，加寬線寬對它幫助不大。</p>
+<h3>7.6 擬合 π 模型</h3>
+<p><code>fit_pi.py</code> 用 2.5～4.5 GHz 的 Y 參數擬合和 <code>spiral.py</code> 同形式的 π 模型（串聯 Ls、Rs、Cs；兩端 Cox、Rsi、Csi 到基板）：</p>
+<pre><code>/opt/openEMS/venv/bin/python tools/em/fit_pi.py --run pdk_fine --write-main   # → sim/em/ind_lg_em.inc</code></pre>
+<table><tr><th>擬合</th><th>L 誤差（rms）</th><th>Q 誤差（rms／最大）</th><th>擬合的 SRF</th></tr><tr><td>3.5 圈，pdk_fine</td><td>0.14 %</td><td>3.6 %／6.1 %</td><td>10.1 GHz（EM 9.33）</td></tr><tr><td>4.5 圈，GDS</td><td>0.24 %</td><td>1.8 %</td><td>10.4 GHz（EM 9.53）</td></tr></table>
+<p>頻帶內誤差很小；但擬合出的 SRF 比 EM 高 0.8～0.9 GHz，<b>頻帶外的模型不準</b>。</p>
+<hr>
+<h2>8. 把 openEMS 的電感放回 LNA（B6）</h2>
+<p>只把第 0 章 LNA 的 LG 換成 <code>ind_lg_em.inc</code>（pdk_fine 擬合），其他電感保持解析模型，跑一樣的 S 參數、雜訊、單音與雙音 HB：</p>
+<pre><code>source ~/.vacask_env &amp;&amp; python3 tools/b6_em_lna.py    # → data/b6/summary.json, img/b6_em_vs_analytic.png</code></pre>
+<div class="fig"><img src="img/b6_em_vs_analytic.png"><div class="cap">LNA：LG 解析模型 vs openEMS 擬合</div></div>
+<table><tr><th>3.5 GHz</th><th>LG 解析</th><th>LG openEMS</th><th>差</th></tr><tr><td>S21 (dB)</td><td>6.52</td><td>5.45</td><td>−1.07</td></tr><tr><td>S11 (dB)</td><td>−14.51</td><td>−12.63</td><td>+1.88</td></tr><tr><td>S11 最低點</td><td>−18.3 dB @ 3.73 GHz</td><td>−21.3 dB @ 3.96 GHz</td><td>往上移 0.23 GHz</td></tr><tr><td>S22 (dB)</td><td>−2.18</td><td>−2.16</td><td>0.03</td></tr><tr><td>NF (dB)</td><td>2.71</td><td>3.62</td><td><b>+0.90</b></td></tr><tr><td>輸入 P1dB (dBm)</td><td>−6.79</td><td>−5.94</td><td>+0.85</td></tr><tr><td>IIP3 (dBm，Δf = 10 MHz，低／高側)</td><td>3.32／3.39</td><td>4.11／4.18</td><td>+0.79</td></tr><tr><td>HD2 @ −10 dBm (dBc)</td><td>−23.69</td><td>−25.25</td><td>−1.55</td></tr><tr><td>HD3 @ −10 dBm (dBc)</td><td>−40.10</td><td>−41.87</td><td>−1.77</td></tr></table>
+<ul><li><b>L 變小</b>，輸入匹配的諧振往上移，S11 最低點從 3.73 移到 3.96 GHz。</li><li><b>Q 變低</b>，LG 位於閘極前面，它的損耗電阻直接加到輸入雜訊，NF 多 0.9 dB，增益少 1.07 dB。</li><li>閘極上的訊號變小，所以 P1dB、IIP3 改善約 0.8 dB，幾乎等於增益的減少；換算到輸出，線性度沒有變好。</li><li>HD2、HD3 的頻率是 7 和 10.5 GHz，接近或高於 SRF，π 模型在那裡不準（見 7.6），這兩行只能看趨勢。</li><li>兩次的 HB 時間相同（單音 51 點約 2.3 s、雙音 36 點約 11 s），π 模型不增加計算量。</li></ul>
+<p>結論：如果 openEMS 的結果比解析模型更接近矽晶片，第 0 章的 LNA 要重新調 LG 和匹配，NF 約差 0.9 dB。但兩者的差主要來自基板和接地參考的假設（7.4），要判斷哪一個對，需要晶片量測或代工廠的電感模型。</p>
+<hr>
+<h2>9. 常見坑整理</h2>
+<table><tr><th>現象</th><th>原因</th><th>解法</th></tr><tr><td>HB 第一步就 NaN，改用 source stepping，一點 30～50 秒</td><td>從零直接解高階 HB</td><td>先跑 <code>nharm=1 immax=1</code> 的 HB <code>store=</code>，再 <code>nodeset=</code> 接續（第 2.3 節）</td></tr><tr><td><code>std::bad_variant_access</code> 後當掉</td><td>用 <code>op</code> 存的解當 HB 的 <code>nodeset</code></td><td>改用 HB 存的解</td></tr><tr><td><code>instance name not given</code>／<code>variable not found</code></td><td><code>sweep</code> 不能掃頂層參數</td><td>把源包成 subckt，掃 <code>instance=… parameter=…</code></td></tr><tr><td>低功率的 IM3 差 1～2 dB</td><td>預設容差高於 IM3 的電壓</td><td><code>reltol=1e-7 vntol=1e-12 abstol=1e-15</code></td></tr><tr><td>掃描的 raw 檔不知道怎麼切</td><td>所有點的頻率串在一起</td><td><code>reshape(點數, 頻率數)</code></td></tr><tr><td>暫態 <code>Timestep too small</code></td><td>暫態套用了 HB 的 <code>abstol</code></td><td>暫態只收緊 <code>reltol</code></td></tr><tr><td>暫態的 IM3 差 0.1 dB</td><td>2 µs 以上的暫態誤差累積</td><td><code>reltol=1e-5</code>，並比較相鄰兩個視窗</td></tr><tr><td><code>truncate="box"</code> 和 <code>diamond</code> 結果一樣</td><td>box 仍受 <code>immax</code> 限制</td><td><code>immax = 2 × nharm</code></td></tr><tr><td>3 階 HB 不收斂</td><td>頻譜太稀疏</td><td>用 5 階以上，或 <code>box</code> 加 <code>immax = 2 × nharm</code></td></tr><tr><td>openEMS 的 <code>install_deps.sh</code> 跑完還是缺函式庫</td><td>它只印出 apt 指令</td><td>照印出的指令自己安裝</td></tr><tr><td>CUDA 12.8 編譯失敗（<code>exception specification is incompatible</code>）</td><td>Ubuntu 26.04 的 glibc 2.43 <code>math.h</code> 和 CUDA 12.8 衝突</td><td>用 CUDA 13.2，配 ROCm 7.2 以上的 HIP 標頭</td></tr><tr><td>WSL 裡 GPU 找不到或驅動錯亂</td><td>在 WSL 裝了 Linux 驅動或 Ubuntu 的 <code>nvidia-cuda-toolkit</code></td><td>只裝 NVIDIA WSL 套件庫的 <code>cuda-toolkit-*</code></td></tr><tr><td>在頂層 superbuild 加 <code>-D</code> 選項沒效果</td><td>ExternalProject 不轉送選項</td><td>只重新設定 openEMS 子專案</td></tr><tr><td>openEMS 的 L 隨模型大小改變</td><td>L 是埠到接地參考整個迴路的電感</td><td>接地參考要和實際版圖一致（GDS 匯入）</td></tr><tr><td>GDS 裡的電感和電路圖的不一樣</td><td>晶片版本用的是第 5 章最佳化後的 LG</td><td>匯入前先核對圈數、線寬、外徑</td></tr></table>
+<hr>
+<h2>10. 重跑全部</h2>
+<pre><code>H=/mnt/d/cursor/openPDK/docs/vacask_rf_tutorial
+source ~/.vacask_env
+cd $H
+python3 tools/rf_lab.py setup
+python3 tools/rf_lab.py hb1                                  # 約 2 秒
+python3 tools/rf_lab.py hb2 10                               # 約 30 秒
+python3 tools/rf_lab.py hb2 1                                # 約 1 分鐘
+python3 tools/rf_lab.py b3                                   # 約 3 分鐘
+python3 tools/rf_lab.py tran vacask  1tone -10 0  160 1e-4   # 約 20 秒
+python3 tools/rf_lab.py tran ngspice 1tone -10 0  160 1e-4
+python3 tools/rf_lab.py tran vacask  2tone -20 10 300 1e-4   # 約 30 秒
+python3 tools/rf_lab.py tran ngspice 2tone -20 10 300 1e-4
+python3 tools/rf_lab.py tran vacask  2tone -20 1 2200 1e-5   # 約 9 分鐘
+python3 tools/rf_lab.py tran ngspice 2tone -20 1 2200 1e-4   # 約 9 分鐘
+python3 tools/rf_plots.py
+
+# openEMS（GPU）：每個約 10 分鐘，fine 約 1 小時
+source ~/.openems_env
+bash tools/em/run_em.sh pdk_coarse coarse 200 pec gpu --stack pdk
+bash tools/em/run_em.sh pdk_fine   fine   200 pec gpu --stack pdk
+for E in 1 2; do /opt/openEMS/venv/bin/python tools/em/gds_lg_openems.py run --name gds --exc $E; done   # GDS 匯入，約 32 分鐘
+/opt/openEMS/venv/bin/python tools/em/gds_lg_openems.py combine --name gds
+/opt/openEMS/venv/bin/python tools/em/fit_pi.py --run pdk_fine --write-main
+/opt/openEMS/venv/bin/python tools/em/plot_em.py
+source ~/.vacask_env
+python3 tools/b6_em_lna.py                                   # 約 30 秒</code></pre></body></html>

@@ -1,0 +1,16 @@
+* transient reference (2tone, -20.0 dBm), BSIM4 4.8 cards
+.include v48/design.ngspice
+.lib v48/sm141064.ngspice typical
+.lib v48/sm141064.ngspice mimcap_typical
+.lib v48/sm141064.ngspice res_typical
+.include lna_body.cir
+Vs1 s1 0 dc 0 sin(0 6.324555e-02 3.500000e+09)
+Vs2 src s1 dc 0 sin(0 6.324555e-02 3.510000e+09)
+Rs src rfin 50
+RL out 0 50
+.options reltol=0.0001
+.control
+tran 1p 3.000000e-07 0 1p
+wrdata tr_out v(out)
+.endc
+.end

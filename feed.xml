@@ -6,7 +6,14 @@
   <atom:link href="https://b95901149.github.io/GF180PDK-Practice/feed.xml" rel="self" type="application/rss+xml"/>
   <description>New chapters and site changes of GF180PDK Practice, an RF chip flow with open-source tools. GF180PDK 實作練習的新章節與網站更新。</description>
   <language>en</language>
-  <lastBuildDate>Sat, 05 Dec 2026 20:30:00 +0800</lastBuildDate>
+  <lastBuildDate>Sun, 06 Dec 2026 01:30:00 +0800</lastBuildDate>
+  <item>
+   <title>New appendix B: VACASK harmonic balance (P1dB, IIP3) and an openEMS (GPU) spiral-inductor check, including an EM run imported from the chip GDS</title>
+   <link>https://b95901149.github.io/GF180PDK-Practice/#updates</link>
+   <guid isPermaLink="false">gf180pdk-practice-2026-12-06T01:30</guid>
+   <pubDate>Sun, 06 Dec 2026 01:30:00 +0800</pubDate>
+   <description>New appendix B: VACASK harmonic balance (P1dB, IIP3) and an openEMS (GPU) spiral-inductor check, including an EM run imported from the chip GDS / 新增附錄 B：VACASK 的諧波平衡（P1dB、IIP3）與 openEMS（GPU）的螺旋電感驗證，含從晶片 GDS 匯入的電磁模擬</description>
+  </item>
   <item>
    <title>Appendix A video is on YouTube (VACASK and Xyce, Chinese narration and subtitles) and embedded on its page; appendix A corrected: VACASK 0.3.4 has HB, HBAC and PSS but no periodic noise (PNOISE) yet</title>
    <link>https://b95901149.github.io/GF180PDK-Practice/#updates</link>

@@ -1,0 +1,11 @@
+B6 em: noise
+
+include "lna_common.inc"
+
+vs (src 0) v dc=0 mag=1
+rs (src rfin) defmod_r r=50
+rl (out 0) defmod_r r=50 noisy=0
+control
+  options temp=27
+  analysis noise1 noise out="out" in="vs" from=2.5e9 to=4.5e9 mode="lin" points=200
+endc

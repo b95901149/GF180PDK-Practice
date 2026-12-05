@@ -12,6 +12,11 @@ window.SITE = {
  ],
  "updates": [
   {
+   "date": "2026-12-06 01:30",
+   "zh": "新增附錄 B：VACASK 的諧波平衡（P1dB、IIP3）與 openEMS（GPU）的螺旋電感驗證，含從晶片 GDS 匯入的電磁模擬",
+   "en": "New appendix B: VACASK harmonic balance (P1dB, IIP3) and an openEMS (GPU) spiral-inductor check, including an EM run imported from the chip GDS"
+  },
+  {
    "date": "2026-12-05 20:30",
    "zh": "附錄 A 影片上架 YouTube（VACASK 與 Xyce，中文配音與字幕）；附錄 A 頁面內嵌影片；修正附錄 A：VACASK 0.3.4 有 HB、HBAC、PSS，但還沒有週期雜訊（PNOISE）",
    "en": "Appendix A video is on YouTube (VACASK and Xyce, Chinese narration and subtitles) and embedded on its page; appendix A corrected: VACASK 0.3.4 has HB, HBAC and PSS but no periodic noise (PNOISE) yet"
@@ -92,7 +97,7 @@ window.SITE = {
    "en": "First release: guides for ch0–ch5, the course site and the YouTube upload kit"
   }
  ],
- "last_update": "2026-12-05 20:30",
+ "last_update": "2026-12-06 01:30",
  "chapters": [
   {
    "n": "00",
@@ -538,6 +543,34 @@ window.SITE = {
    "yt_title": "[GF180PDK 實作練習] 附錄 A：VACASK 與 Xyce——用第 0 章的數據驗證另外兩個開源模擬器",
    "yt_desc": "在 WSL 安裝 VACASK、從原始碼編譯 Xyce，轉換 GF180 模型，把第 0 章的電晶體與 LNA 和 ngspice、ADS 逐項比對，並比較速度；找出 BSIM4 4.5／4.8 版本差異造成的 0.08 % 電流與 0.33 dB NF 差，修好 PDK Xyce 模型卡的兩個問題；200 ns 暫態 VACASK 比 ngspice 快 1.7 倍。\n\n📄 PDF 報告下載：https://b95901149.github.io/GF180PDK-Practice/chapters/A-vacask-xyce/GUIDE_Simulators.pdf\n📄 English PDF: https://b95901149.github.io/GF180PDK-Practice/chapters/A-vacask-xyce/GUIDE_Simulators.en.pdf\n教材本文：https://github.com/b95901149/GF180PDK-Practice/tree/main/chapters/A-vacask-xyce\n\n📚 完整圖文教材（Markdown/PDF/HTML）與原始碼：https://github.com/b95901149/GF180PDK-Practice\n🌐 課程網頁：https://b95901149.github.io/GF180PDK-Practice/\n\n⚠️ 關於這支影片：本系列由作者在 Claude Code（Claude Opus 5.5，Medium 推理強度）協助下完成；作者本身沒有太多電路與佈局設計經驗，角色是審核 AI 產出的內容。目標是熟悉整套開源工具鏈（GF180MCU PDK、Xschem、ngspice、KLayout、Magic/Netgen），不是做出高性能的晶片，數據請當作學習範例。\n🔊 旁白為 AI 合成語音（Microsoft Edge neural TTS，zh-TW），字幕為內嵌字幕，另附 .srt。\n\n#GF180MCU #開源EDA #Xschem #ngspice #KLayout #RFIC #AI輔助設計",
    "yt_tags": "VACASK, Xyce, ngspice, BSIM4, GF180MCU, open source EDA, Claude Code, analog IC, tutorial"
+  },
+  {
+   "n": "B",
+   "label": "附錄 B：VACASK HB×openEMS",
+   "dir": "B-vacask-rf",
+   "guide": "GUIDE_VACASK_RF",
+   "video": null,
+   "title": "附錄 B：VACASK 的諧波平衡與 openEMS 電感驗證",
+   "short": "用 VACASK 的諧波平衡（HB）算第 0 章 LNA 的 P1dB、諧波與 IIP3，和暫態 + FFT 比對到 0.004 dB，同精度快兩百倍以上；用 GPU 版 openEMS 依 PDK 疊層模擬 LG 螺旋電感（另從晶片 GDS 匯入一次），Q 只有解析模型的六成；換回 LNA 後 NF 多 0.9 dB。",
+   "label_en": "Appx B: VACASK HB×openEMS",
+   "title_en": "Appendix B: VACASK harmonic balance and an openEMS inductor check",
+   "short_en": "VACASK harmonic balance (HB) gives chapter 0's LNA P1dB, harmonics and IIP3, matching transient + FFT to 0.004 dB at over 200x the speed; the LG spiral is simulated in openEMS on the GPU with the PDK stack (and once imported from the chip GDS), with Q only about 60 % of the analytic model; back in the LNA, NF rises by 0.9 dB.",
+   "tags": [
+    "VACASK",
+    "HB",
+    "openEMS",
+    "inductor"
+   ],
+   "html_en": "chapters/B-vacask-rf/GUIDE_VACASK_RF.en.html",
+   "pdf_en": "chapters/B-vacask-rf/GUIDE_VACASK_RF.en.pdf",
+   "md_en": "chapters/B-vacask-rf/GUIDE_VACASK_RF.en.md",
+   "yt": null,
+   "usage": null,
+   "appendix": true,
+   "html": "chapters/B-vacask-rf/GUIDE_VACASK_RF.html",
+   "pdf": "chapters/B-vacask-rf/GUIDE_VACASK_RF.pdf",
+   "md": "chapters/B-vacask-rf/GUIDE_VACASK_RF.md",
+   "folder": "https://github.com/b95901149/GF180PDK-Practice/tree/main/chapters/B-vacask-rf"
   }
  ],
  "usage": {

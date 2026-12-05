@@ -1,0 +1,13 @@
+Transient reference (1tone, -10.0 dBm)
+
+include "lna_common.inc"
+
+vs1 (src 0) v type="sine" sinedc=0 ampl=2.000000e-01 freq=3.500000e+09
+rs (src rfin) defmod_r r=50
+rl (out 0) defmod_r r=50
+
+control
+  options temp=27 reltol=0.0001
+  save v(out)
+  analysis tr tran step=1e-12 stop=1.600000e-07 maxstep=1e-12
+endc

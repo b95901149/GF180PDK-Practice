@@ -1,0 +1,217 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Appendix B: Harmonic balance (HB) in VACASK, and checking the inductor with openEMS</title><style>
+@page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+body { font-family: "Segoe UI", Arial, "Microsoft JhengHei", "Noto Sans CJK TC", sans-serif; font-size: 10.5pt; line-height: 1.6; color: #222; }
+h1 { font-size: 19pt; border-bottom: 3px solid #1f5f99; padding-bottom: 4px; color: #1f5f99; }
+h2 { font-size: 15pt; color: #1f5f99; border-bottom: 1px solid #ccd; padding-bottom: 2px; margin-top: 22px; page-break-after: avoid; }
+h3 { font-size: 12pt; color: #333; margin-top: 14px; page-break-after: avoid; }
+code { font-family: Consolas, "DejaVu Sans Mono", monospace; background: #f2f4f7; padding: 0 3px; border-radius: 3px; font-size: 9.5pt; }
+pre { background: #f5f7fa; border: 1px solid #dde3ea; border-left: 4px solid #1f5f99; padding: 8px 10px; font-size: 9pt; line-height: 1.4; white-space: pre-wrap; page-break-inside: avoid; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; margin: 8px 0; font-size: 9.5pt; page-break-inside: avoid; }
+th, td { border: 1px solid #c8d0da; padding: 3px 8px; vertical-align: top; }
+th { background: #e8eef5; }
+img { max-width: 100%; max-height: 105mm; display: block; margin: 8px auto 2px auto; border: 1px solid #ccc; box-shadow: 0 1px 4px rgba(0,0,0,.15); }
+.cap { text-align: center; font-size: 9pt; color: #555; margin-bottom: 10px; }
+.fig { page-break-inside: avoid; }
+blockquote { border-left: 4px solid #e0a800; background: #fff8e1; margin: 8px 0; padding: 6px 10px; }
+hr { border: none; border-top: 1px solid #ccd; margin: 18px 0; }
+</style></head><body><h1>Appendix B: Harmonic balance (HB) in VACASK, and checking the inductor with openEMS</h1>
+<blockquote><p>English translation of the Chinese original (GUIDE_VACASK_RF.md), made with Claude. If anything differs, the Chinese version is authoritative.</p></blockquote>
+<p>Appendix A showed that VACASK agrees with ngspice and ADS for DC, S-parameters and noise. This appendix covers only the analysis that VACASK <b>does well and ngspice does not have</b>: <b>harmonic balance (HB)</b>. The circuit is still the LNA from chapter 0.</p>
+<p>Also, the spiral inductors in chapters 0 to 7 have always been modelled with an analytic formula (<code>projects/rx5g/spiral.py</code>). Here we use <b>openEMS</b>, an open-source 3D electromagnetic simulator, to compute the same inductor once, fit it to a π model, put it back into the LNA and rerun with HB. The goal is to see how much a difference in the inductor model changes the LNA figures.</p>
+<table><tr><th>Item</th><th>Result</th></tr><tr><td>HB small-signal gain vs S21 from appendix A</td><td>6.51507 dB vs 6.51503 dB (difference 0.00004 dB)</td></tr><tr><td>Single-tone power sweep −40 to +10 dBm (51 points)</td><td>HB 1.4 s; input P1dB = −6.8 dBm</td></tr><tr><td>Two-tone IM3, HB vs transient + FFT</td><td>difference ≤ 0.004 dB (Δf = 1 MHz, −20 dBm/tone)</td></tr><tr><td>IIP3 (Δf = 10 MHz / 1 MHz)</td><td>3.32 / 3.35 dBm (lower-side IM3), IM3 slope 3.006</td></tr><tr><td>Two-tone Δf = 1 MHz, one power point at the same accuracy</td><td>HB about 2 s; transient 540 to 550 s</td></tr><tr><td>openEMS LG inductor vs analytic model (3.5 GHz)</td><td>L 4.52 vs 5.02 nH, Q 4.47 vs 7.76, SRF 9.3 vs 8.6 GHz</td></tr><tr><td>openEMS on GPU (RTX 3080)</td><td>about 5000 M cells/s; the 12.65 million-cell fine mesh took 59 minutes for both ports</td></tr><tr><td>LNA with the openEMS inductor (3.5 GHz)</td><td>NF +0.90 dB, gain −1.07 dB, S11 minimum 3.73 → 3.96 GHz</td></tr></table>
+<p>What this chapter does not do:</p>
+<ul><li><b>Periodic noise (PNOISE)</b>: VACASK 0.3.4 does not have it yet. Phase noise of mixers and oscillators still needs commercial tools.</li><li><b>Comparison with HSPICE</b>: there is no license, and HSPICE RF also has HB. The references here are ngspice (no HB, only transient + FFT) and VACASK's own transient.</li></ul>
+<blockquote><p><b>Division of work in this chapter</b> (done by the author with Claude Code; the author only reviewed): the plan was reviewed by Fable 5.2; the openEMS installation and electromagnetic simulation automation were done by Sonnet 5.5; HB, comparison and writing were done by Opus 5.5.</p></blockquote>
+<hr>
+<h2>0. Before you start</h2>
+<h3>0.1 Environment</h3>
+<p>This continues the WSL Ubuntu environment of appendix A (VACASK 0.3.4 and ngspice 45.2 are already installed, and <code>~/.vacask_env</code> has been created). This appendix adds:</p>
+<table><tr><th>Item</th><th>Version</th></tr><tr><td>openEMS</td><td>openEMS-Project 13a54ec (CSXCAD v0.7.0-11), built from source into <code>/opt/openEMS</code></td></tr><tr><td>openEMS Python</td><td><code>/opt/openEMS/venv</code> (Python 3.14 + numpy, scipy, h5py, matplotlib)</td></tr></table>
+<h3>0.2 Files of this appendix</h3>
+<table><tr><th>Path</th><th>Content</th></tr><tr><td><code>tools/rf_lab.py</code></td><td>Netlist generation, running and spectrum calculation for HB and transient (<code>setup</code>, <code>hb1</code>, <code>hb2</code>, <code>b3</code>, <code>tran</code>)</td></tr><tr><td><code>tools/rf_plots.py</code></td><td>Compute P1dB and IIP3 from the HB sweeps, draw figures b1 and b2, write <code>data/rf_summary.json</code></td></tr><tr><td><code>tools/build_openems_wsl.sh</code></td><td>Build and install openEMS (CPU) in WSL</td></tr><tr><td><code>tools/build_openems_gpu_wsl.sh</code></td><td>Add the CUDA toolkit and rebuild the openEMS GPU engine</td></tr><tr><td><code>tools/em/spiral_openems.py</code></td><td>Build the openEMS model of LG from the chapter 0 geometry and run it</td></tr><tr><td><code>tools/em/gds_lg_openems.py</code></td><td>Import LG (with the surrounding metal) from the chip GDS and run it</td></tr><tr><td><code>tools/em/run_em.sh</code>, <code>rung.sh</code></td><td>Run the two port excitations one after the other on the Linux file system, then merge into S-parameters</td></tr><tr><td><code>tools/em/fit_pi.py</code></td><td>Extract L and Q from the Y-parameters, fit the π model, write it as a VACASK subcircuit</td></tr><tr><td><code>tools/em/plot_em.py</code></td><td>Figures of the inductor geometry and the L and Q comparison</td></tr><tr><td><code>tools/em/notch_gpu_check.py</code></td><td>Compare GPU and CPU results with the official example</td></tr><tr><td><code>tools/b6_em_lna.py</code></td><td>Replace LG with the π model; rerun the LNA S-parameters, noise and HB</td></tr><tr><td><code>sim/em/ind_lg_em.inc</code></td><td>LG subcircuit fitted from openEMS (VACASK)</td></tr><tr><td><code>sim/hb/</code>, <code>sim/tran/</code>, <code>sim/ngspice/</code></td><td>Netlists for HB, VACASK transient and ngspice transient</td></tr><tr><td><code>data/</code></td><td>All results (JSON)</td></tr></table>
+<hr>
+<h2>1. Why RF needs HB</h2>
+<p>The nonlinearity figures of an amplifier (P1dB, harmonics, IM3, IIP3) are <b>steady-state</b> spectra. A simulator without HB can only do this:</p>
+<ol><li>Run a transient and wait for the circuit to reach steady state.</li><li>Take a stretch of time and do an FFT.</li><li>Repeat for every input power.</li></ol>
+<p>Two problems:</p>
+<ul><li><b>The smaller the two-tone frequency spacing Δf, the longer the transient.</b> The FFT window must be at least 1/Δf: Δf = 10 MHz is 100 ns, Δf = 1 MHz is 1 µs. But the time step must follow the 3.5 GHz carrier (about 1 ps). With the settling time added, one transient takes over a million steps.</li><li><b>IM3 is very small.</b> At −20 dBm/tone, IM3 is 46 dB below the fundamental; at −40 dBm, it is 86 dB below. Numerical errors of a transient (truncation error, interpolation, spectral leakage) easily bury it.</li></ul>
+<p>HB solves the steady state directly in the frequency domain. The unknowns are the phasors of every node at each frequency (fundamental, harmonics, intermodulation), solved together with Newton's method. It does not wait for settling and has no window problem. It is equally fast for any Δf.</p>
+<hr>
+<h2>2. The first HB netlist</h2>
+<h3>2.1 Definition of power</h3>
+<p>Every "input power" in this chapter is the <b>available power Pav of a 50 Ω source</b>, the same as <code>P_1Tone</code> in ADS. The source is a voltage source in series with 50 Ω:</p>
+<pre><code>EMF amplitude (peak) = sqrt(8 × 50 × Pav)
+output power = |Vout|² / (2 × 50)        (Vout is the peak phasor from HB)
+conversion gain = 20·log10(2·|Vout| / EMF)</code></pre>
+<p>For example, at Pav = −50 dBm (1e-8 W), the EMF amplitude = 2 mV.</p>
+<h3>2.2 The netlist</h3>
+<p>The two-tone netlist generated by <code>tools/rf_lab.py</code> (<code>sim/hb/hb2_10.sim</code>, excerpt):</p>
+<pre><code>include &quot;lna_common.inc&quot;
+
+// two series sine sources, both with amplitude a (this parameter is swept)
+subckt tones(p n)
+  parameters a=1e-3
+  vs1 (p m) v type=&quot;sine&quot; sinedc=0 ampl=a freq=3.500000e+09
+  vs2 (m n) v type=&quot;sine&quot; sinedc=0 ampl=a freq=3.510000e+09
+ends
+
+xsrc (src 0) tones a=2.000000e-03
+rs (src rfin) defmod_r r=50
+rl (out 0) defmod_r r=50
+
+control
+  options temp=27 reltol=1e-7 vntol=1e-12 abstol=1e-15
+  save v(out)
+  analysis h0 hb freq=[3.5e9, 3.51e9] nharm=1 immax=1 store=&quot;hs&quot;
+  sweep pw instance=&quot;xsrc&quot; parameter=&quot;a&quot; values=[2.0e-03, ...]
+    analysis hb hb freq=[3.5e9, 3.51e9] nharm=5 immax=5 nodeset=&quot;hs&quot; store=&quot;hs&quot;
+endc</code></pre>
+<p><code>lna_common.inc</code> and <code>lna_body.inc</code> are taken directly from appendix A (the LNA of chapter 0, BSIM4 4.8).</p>
+<h3>2.3 Three key points</h3>
+<p><b>(1) Run a first-order HB first and use it as the starting point.</b> If you run the 5th-order HB directly, Newton's method diverges at the first step (<code>xlna:d1</code> shows NaN). VACASK then switches to source stepping automatically (the source is ramped up slowly from 0), which takes 17 steps and 35 to 49 seconds per point. Instead:</p>
+<ul><li><code>h0</code>: an HB with <code>nharm=1 immax=1</code>, which converges easily; <code>store="hs"</code> saves the solution.</li><li><code>hb</code>: the full HB; <code>nodeset="hs"</code> starts from the solution of <code>h0</code>.</li><li>In the sweep, every step uses <code>nodeset="hs" store="hs"</code>, so each power point starts from the solution of the previous one (continuation).</li></ul>
+<p>One point then takes 1 to 2 seconds. Note: you cannot use a solution saved by <code>op</code> as the <code>nodeset</code> (0.3.4 crashes with <code>std::bad_variant_access</code>).</p>
+<p><b>(2) Wrap the sources in a subckt so that the amplitudes of both sources can be swept.</b> <code>sweep</code> can only change a "device parameter" (<code>instance=… parameter=…</code>). A top-level <code>parameters a=…</code> cannot be swept (<code>parameter="a"</code> gives <code>instance name not given</code>; <code>variable="a"</code> is a variable of the control block and gives <code>variable not found</code>). Put the two sources in <code>subckt tones</code> and sweep <code>a</code> of <code>xsrc</code>, so the two sources change together.</p>
+<p><b>(3) Tighten the tolerances for IM3.</b> With the default tolerances, the IM3 output voltage at −40 dBm is about 3×10⁻⁷ V, which is already below the Newton convergence threshold, and the result is off by 1.4 to 1.7 dB. With <code>reltol=1e-7 vntol=1e-12 abstol=1e-15</code>, the direct solution and the continuation agree exactly.</p>
+<h3>2.4 Reading the results</h3>
+<p>In the HB output file, <code>frequency</code> is the frequency vector (complex type; take the real part), and each node holds the peak phasor at the corresponding frequency. In a sweep, the raw file joins all points together, so you have to split it yourself:</p>
+<pre><code>r = rawread(&quot;hb.raw&quot;).get()
+f = r[&quot;frequency&quot;].real
+n = len(f) // len(pavs)                    # number of frequencies per power point
+v = r[&quot;out&quot;].reshape(len(pavs), n)          # one row per power point</code></pre>
+<hr>
+<h2>3. Single tone: gain compression and harmonics (B1)</h2>
+<pre><code>cd /mnt/d/cursor/openPDK/docs/vacask_rf_tutorial
+source ~/.vacask_env
+python3 tools/rf_lab.py setup      # copy the LNA from appendix A, make the BSIM4 4.8 ngspice model card
+python3 tools/rf_lab.py hb1        # −40 to +10 dBm, 1 dB steps, nharm=7</code></pre>
+<p>The 51 power points take <b>1.4 seconds</b> in total.</p>
+<div class="fig"><img src="img/b1_single_tone.png"><div class="cap">Single-tone HB</div></div>
+<table><tr><th>Item</th><th>Result</th></tr><tr><td>Small-signal gain (−50 dBm)</td><td>6.51507 dB; the S21 of appendix A is 6.51503 dB</td></tr><tr><td>Input P1dB</td><td>−6.8 dBm</td></tr><tr><td>Slopes of HD2 and HD3 (low power)</td><td>2 and 3 (1 and 2 relative to the fundamental), as theory predicts</td></tr></table>
+<h3>3.1 Transient check</h3>
+<p>The <code>−10 dBm</code> point is checked with the transient + FFT of two simulators (one period at 3.5 GHz is 0.2857 ns; the last 10 ns = 35 periods are used, so sampling is coherent):</p>
+<pre><code>python3 tools/rf_lab.py tran vacask  1tone -10 0 160 1e-4
+python3 tools/rf_lab.py tran ngspice 1tone -10 0 160 1e-4</code></pre>
+<table><tr><th></th><th>Gain (dB)</th><th>HD2 (dBc)</th><th>HD3 (dBc)</th><th>Time</th></tr><tr><td>HB</td><td>6.0755</td><td>−23.692</td><td>−40.101</td><td>1.4 s for 51 points</td></tr><tr><td>VACASK transient 160 ns</td><td>6.0748</td><td>−23.692</td><td>−40.116</td><td>17.0 s</td></tr><tr><td>ngspice transient 160 ns</td><td>6.0745</td><td>−23.691</td><td>−40.114</td><td>24.6 s</td></tr></table>
+<p>Two traps in the transient:</p>
+<ul><li><b>Wait long enough.</b> At 40 ns the output is still changing. At 160 ns the difference between two adjacent windows is below 0.0001 dB.</li><li><b>Tighten reltol.</b> With <code>reltol=1e-3</code> (the default) the gain is off by 0.04 dB; <code>1e-4</code> is enough. But you cannot use the <code>abstol=1e-15</code> of HB; the transient reports <code>Timestep too small</code>.</li></ul>
+<p>For a single tone the transient is still fast. The advantage of HB shows mainly with two tones.</p>
+<hr>
+<h2>4. Two tones: IM3 and IIP3 (B2)</h2>
+<p>The two tones are placed at integer multiples of Δf: 3.500 / 3.510 GHz (Δf = 10 MHz) and 3.500 / 3.501 GHz (Δf = 1 MHz). With an FFT window of 1/Δf the sampling is then coherent and there is no leakage.</p>
+<pre><code>python3 tools/rf_lab.py hb2 10     # −40 to −5 dBm/tone, 36 points
+python3 tools/rf_lab.py hb2 1
+python3 tools/rf_plots.py          # P1dB, IIP3, figures b1, b2</code></pre>
+<div class="fig"><img src="img/b2_two_tone.png"><div class="cap">Two-tone HB</div></div>
+<p>How IIP3 is computed: use only the points from −40 to −25 dBm (IM3 is above the numerical floor and more than 15 dB below P1dB). For each point compute <code>Pin + (P_fund − P_IM3)/2</code>, then average. The IM3 on the two sides is listed separately:</p>
+<table><tr><th>Δf</th><th>IIP3 (2f1−f2)</th><th>IIP3 (2f2−f1)</th><th>IM3 slope</th><th>HB time (36 points)</th></tr><tr><td>10 MHz</td><td>3.32 dBm</td><td>3.39 dBm</td><td>3.006</td><td>24 s</td></tr><tr><td>1 MHz</td><td>3.35 dBm</td><td>3.36 dBm</td><td>3.006</td><td>70 s</td></tr></table>
+<p>The IM3 on the two sides is not exactly symmetric (0.07 dB apart at Δf = 10 MHz). The two IM3 products fall at 3.49 GHz and 3.52 GHz, where the LNA responds differently (memory effect). When Δf shrinks to 1 MHz, the two sides are almost the same.</p>
+<h3>4.1 Transient check and time</h3>
+<p>The −20 dBm/tone point:</p>
+<table><tr><th>Δf</th><th>Method</th><th>IM3 lower side</th><th>IM3 upper side</th><th>Time</th></tr><tr><td>10 MHz</td><td>HB</td><td>−59.824</td><td>−59.977</td><td>24 s for 36 points</td></tr><tr><td></td><td>VACASK transient 300 ns, reltol 1e-4</td><td>−59.825</td><td>−59.954</td><td>26.6 s</td></tr><tr><td></td><td>ngspice transient 300 ns, reltol 1e-4</td><td>−59.825</td><td>−59.976</td><td>34.6 s</td></tr><tr><td>1 MHz</td><td>HB</td><td>−59.893</td><td>−59.914</td><td>70 s for 36 points</td></tr><tr><td></td><td>VACASK transient 2.2 µs, reltol 1e-4</td><td>−59.787</td><td>−59.780</td><td>351 s</td></tr><tr><td></td><td>VACASK transient 2.2 µs, reltol 1e-5</td><td>−59.892</td><td>−59.914</td><td>541 s</td></tr><tr><td></td><td>ngspice transient 2.2 µs, reltol 1e-4</td><td>−59.896</td><td>−59.918</td><td>551 s</td></tr></table>
+<p>(Units are dBm. For the transient, the last 1/Δf window is used and its difference from the previous window is checked.)</p>
+<p>Key points:</p>
+<ul><li><b>The three methods agree</b> (≤ 0.004 dB), which shows that the HB IM3 is correct.</li><li><b>At Δf = 1 MHz, one power point takes 9 minutes in transient; HB takes about 2 seconds per point.</b> To draw a 36-point curve like figure b2, the transient needs 5.5 hours and HB a little over a minute.</li><li><b>A long transient needs a tighter reltol.</b> For the VACASK transient, <code>reltol=1e-4</code> is enough at 300 ns, but at 2.2 µs the error builds up to 0.1 dB and <code>1e-5</code> is needed. HB has no such accumulated error.</li></ul>
+<blockquote><p><b>About the times:</b> all simulations are single-core. While the two Δf = 1 MHz transients and B3 ran, another batch job was running on the same machine (the 12-core load was about 30), so the times are on the long side and only good as orders of magnitude.</p></blockquote>
+<hr>
+<h2>5. HB convergence: how many orders are enough (B3)</h2>
+<p>HB computes only a finite set of frequencies. With two tones, the frequencies are the combinations <code>k1·f1 + k2·f2</code>, and <code>truncate</code> decides which ones are kept:</p>
+<table><tr><th>Method</th><th>Combinations kept</th></tr><tr><td><code>diamond</code></td><td>`</td><td>k1</td><td>+</td><td>k2</td><td>≤ immax`</td></tr><tr><td><code>box</code></td><td>`</td><td>k1</td><td>≤ nharm<code>, </code></td><td>k2</td><td>≤ nharm`</td></tr><tr><td><code>hybrid</code> (default)</td><td>diamond plus the <code>nharm</code> harmonics of each tone</td></tr></table>
+<pre><code>python3 tools/rf_lab.py b3          # → data/hb_b3.json</code></pre>
+<p>Δf = 10 MHz, one point at low power (−30 dBm/tone) and one near compression (−10 dBm/tone):</p>
+<table><tr><th>Order (nharm = immax)</th><th>Number of frequencies</th><th>IM3 low / high at −30 dBm</th><th>Gain at −10 dBm</th><th>IM3 low / high at −10 dBm</th></tr><tr><td>3</td><td>—</td><td>no convergence</td><td>no convergence</td><td>no convergence</td></tr><tr><td>5</td><td>31</td><td>−90.129 / −90.276</td><td>5.0765</td><td>−29.307 / −29.450</td></tr><tr><td>7</td><td>57</td><td>−90.129 / −90.276</td><td>5.0824</td><td>−29.331 / −29.466</td></tr><tr><td>9</td><td>91</td><td>−90.129 / −90.276</td><td>5.0827</td><td>−29.267 / −29.449</td></tr></table>
+<ul><li>At low power, order 5 and order 9 are identical. Near compression, they differ by &lt; 0.07 dB. <b>Order 5 is enough</b> (all two-tone sweeps in this chapter use order 5).</li><li>Order 3 fails (<code>zero pivot @ node 'vcmrf'</code>), even though order 1 converges.</li><li><b>All three truncate methods give exactly the same result.</b> In 0.3.4, <code>box</code> is still limited by <code>immax</code> (<code>immax</code> defaults to <code>nharm</code>), so it is the same as <code>diamond</code>. The documentation does not say this. For a real box, set <code>immax = 2 × nharm</code>: <code>nharm=5 immax=10</code> has 61 frequencies, and the IM3 at −10 dBm is −29.304 / −29.418, 0.03 dB from the order-5 diamond. <code>nharm=3 immax=6</code> (25 frequencies) converges.</li></ul>
+<hr>
+<h2>6. Installing openEMS (WSL Ubuntu)</h2>
+<p>openEMS is an open-source FDTD (finite-difference time-domain) electromagnetic simulator. By default it computes on multiple CPU threads; newer versions also have a GPU engine (<code>--engine=gpu</code>). Ubuntu 26.04 has no openEMS package, so first build the CPU version from source:</p>
+<pre><code>bash /mnt/d/cursor/openPDK/docs/vacask_rf_tutorial/tools/build_openems_wsl.sh
+source ~/.openems_env</code></pre>
+<p>What the script does:</p>
+<ol><li><code>apt-get install</code> the libraries needed for the build (<code>libtinyxml-dev</code>, <code>libhdf5-dev</code>, <code>libvtk9-dev</code>, <code>libboost-all-dev</code>, <code>libcgal-dev</code>, <code>cmake</code>, and so on). The official <code>install_deps.sh</code> only prints the commands and does not install anything.</li><li>Download openEMS-Project and run <code>update_openEMS.sh /opt/openEMS --disable-GUI --python</code>.</li><li>Create <code>/opt/openEMS/venv</code> and install the Python bindings of CSXCAD and openEMS.</li><li>Write <code>~/.openems_env</code> (PATH, LD_LIBRARY_PATH, activate the venv).</li></ol>
+<p>Check: the official <code>MSL_NotchFilter</code> example (a microstrip line with an open stub) runs in 1 min 54 s. The S21 notch is at 3.671 GHz (−52.9 dB). A quarter-wave estimate gives about 3.8 GHz, so the position is reasonable.</p>
+<h3>6.1 GPU engine (NVIDIA RTX 3080)</h3>
+<p>The openEMS GPU engine is written in HIP. On an NVIDIA card, <code>OPENEMS_HIP_AS_CUDA</code> compiles the HIP source as CUDA. Only the HIP headers are needed, not the AMD compiler:</p>
+<pre><code>bash /mnt/d/cursor/openPDK/docs/vacask_rf_tutorial/tools/build_openems_gpu_wsl.sh
+/opt/openEMS/bin/openEMS --engine=gpu -v     # prints &quot;enabled GPU engine&quot;</code></pre>
+<p>What the script does:</p>
+<ol><li><p>Install the <b>CUDA 13.2 toolkit</b> (<code>cuda-toolkit-13-2</code>) from NVIDIA's WSL repository.</p>
+<ul><li><b>Do not</b> install the Linux NVIDIA driver in WSL. The driver comes from Windows (<code>/usr/lib/wsl/lib/libcuda.so</code>).</li><li>Ubuntu's own <code>nvidia-cuda-toolkit</code> also installs a <code>libcuda.so.1</code> that overwrites the Windows one, so do not use it either.</li></ul></li><li>Take only the HIP headers from AMD's official <code>ROCm/rocm-systems</code> and put them in <code>/opt/rocm/include</code>. CUDA 13 needs headers from ROCm 7.2 or later.</li><li>Reconfigure only the openEMS sub-project (CSXCAD stays as the CPU build), add <code>-DOPENEMS_HIP_AS_CUDA=ON -DCMAKE_CUDA_ARCHITECTURES=86</code> (the RTX 3080 is sm_86), build, and install to <code>/opt/openEMS</code>. The Python bindings do not need to be reinstalled.</li></ol>
+<p>On the Python side you only add one argument to <code>FDTD.Run(..., engine='gpu')</code>. The same <code>MSL_NotchFilter</code> example:</p>
+<table><tr><th>Engine</th><th>Time</th><th>Notch frequency</th><th>Notch depth</th></tr><tr><td>CPU (4 threads)</td><td>182.3 s</td><td>3.6711 GHz</td><td>−52.909 dB</td></tr><tr><td>GPU (RTX 3080)</td><td>4.2 s</td><td>3.6711 GHz</td><td>−52.880 dB</td></tr></table>
+<p>The results agree and the GPU is about 43 times faster. All inductor simulations below use the GPU, at about 5000 M cells/s (grid cells updated per second). The graphics memory is 10 GB, enough for the 12.65 million-cell fine mesh.</p>
+<hr>
+<h2>7. Simulating the LG spiral inductor with openEMS (B5)</h2>
+<p>LG is the gate inductor of the chapter 0 LNA: a square spiral with 3.5 turns, 10 µm line width, 2 µm spacing and 223.5 µm outer diameter. The analytic model (<code>projects/rx5g/spiral.py</code>) gives L = 5.02 nH and Q = 7.76 at 3.5 GHz.</p>
+<h3>7.1 Geometry and stack</h3>
+<div class="fig"><img src="img/em_lg_geometry.png"><div class="cap">openEMS model of LG (top view)</div></div>
+<table><tr><th>Item</th><th>Setting</th><th>Source</th></tr><tr><td>Metal heights (µm, from the silicon surface)</td><td>Metal3 3.53 to 4.08, Metal4 4.68 to 5.23, Via4 5.23 to 5.83, MetalTop 5.83 to 6.83</td><td>Magic tech file of the PDK, <code>gf180mcuD.tech</code></td></tr><tr><td>Spiral body</td><td>Metal4 + Via4 + MetalTop treated as <b>one solid</b> conductor (4.68 to 6.83 µm)</td><td>Same assumption as <code>spiral.py</code></td></tr><tr><td>Conductivity</td><td>Chosen so that the sheet resistance equals 0.040 ∥ 0.090 Ω/sq (MetalTop in parallel with Metal4)</td><td>Sheet resistance in the PDK documentation</td></tr><tr><td>Underpass</td><td>Metal3, 0.090 Ω/sq</td><td>Same as above</td></tr><tr><td>Oxide</td><td>εr = 4.0, up to 10 µm, air above</td><td>Back-calculated from the PDK area capacitance (Metal4 to substrate 7.602 aF/µm² → 4.02)</td></tr><tr><td>Silicon substrate</td><td>εr = 11.9, σ = 10 S/m (about 10 Ω·cm), cut at 200 µm, PEC at the bottom</td><td>Estimate</td></tr><tr><td>Ground reference</td><td>PEC ground ring 15 µm outside the spiral (15 µm wide, silicon surface to 1 µm)</td><td>Assumption for the simulation</td></tr><tr><td>Ports</td><td>Two 50 Ω lumped ports, connected vertically from the ground ring to the leads at the two ends</td><td></td></tr></table>
+<p>The PDK readthedocs documentation has tables of sheet resistance and capacitance, but <b>no metal thickness</b>. The heights were taken from the Magic tech file in the PDK installation directory (the extract section of <code>libs.tech/magic/gf180mcuD.tech</code>).</p>
+<h3>7.2 Mesh, extraction and run</h3>
+<table><tr><th>Mesh</th><th>Edge cell</th><th>Max inner cell</th><th>Number of cells</th><th>GPU time (two ports)</th></tr><tr><td>coarse</td><td>0.5 µm</td><td>2 µm</td><td>3.45 million</td><td>10.6 min</td></tr><tr><td>fine</td><td>0.25 µm</td><td>1 µm</td><td>12.65 million</td><td>59 min</td></tr></table>
+<p>Each simulation excites only one port, so it is run twice and then merged into 2-port S-parameters (<code>data/em/lg_*.s2p</code>). The extraction uses the same definition as <code>spiral.py</code> (port 2 grounded):</p>
+<pre><code>L = −1 / (ω · Im Y11)
+Q = −Im Y11 / Re Y11</code></pre>
+<pre><code>source ~/.openems_env
+bash tools/em/run_em.sh pdk_fine fine 200 pec gpu --stack pdk</code></pre>
+<p>Low-frequency check: at 0.1 GHz, Re(−1/Y12) = 7.54 Ω, and the analytic DC resistance is 7.11 Ω (6 % apart). The resistance setting of the conductors is fine.</p>
+<h3>7.3 Results</h3>
+<div class="fig"><img src="img/em_lg_LQ.png"><div class="cap">LG: openEMS vs analytic model</div></div>
+<p>At 3.5 GHz:</p>
+<table><tr><th>Model</th><th>L (nH)</th><th>Q</th><th>SRF (GHz)</th></tr><tr><td>Analytic (<code>spiral.py</code>)</td><td>5.02</td><td>7.76</td><td>8.6</td></tr><tr><td>openEMS coarse</td><td>4.52</td><td>4.44</td><td>9.29</td></tr><tr><td>openEMS fine</td><td>4.52</td><td>4.47</td><td>9.33</td></tr></table>
+<ul><li><b>L is 10 % lower</b> and the self-resonant frequency (SRF) is 0.7 GHz higher.</li><li><b>Q is only 58 % of the analytic value.</b> The loss is not in the metal: the series branch of openEMS (ωLs/Rs, with Ls = 3.64 nH and Rs = 7.5 Ω) has a Q of about 10.6. The drop in Q comes mainly from the <b>parallel branch</b>, that is, the loss through the oxide capacitance into the silicon substrate and on to the ground ring.</li><li>This branch depends on the substrate resistivity and the position of the ground ring, and both are estimates (see 7.4). So this is the <b>difference between two models</b>, not a measurement on silicon.</li></ul>
+<h3>7.4 Convergence and sensitivity</h3>
+<table><tr><th>Setting changed</th><th>L (nH)</th><th>Q</th><th>SRF (GHz)</th><th>Reading</th></tr><tr><td>Baseline: pdk stack, coarse</td><td>4.516</td><td>4.44</td><td>9.29</td><td></td></tr><tr><td>Mesh coarse → fine</td><td>4.523</td><td>4.47</td><td>9.33</td><td>L differs by 0.2 %, Q by 0.7 %: the mesh has converged</td></tr><tr><td>Substrate 200 → 100 µm (old stack)</td><td>4.366 (vs 4.445)</td><td>4.76 (vs 4.74)</td><td>9.91 (vs 9.84)</td><td>L differs by 1.8 %</td></tr><tr><td>Bottom PEC → PML (old stack)</td><td>4.457 (vs 4.445)</td><td>4.72</td><td>9.83</td><td>0.3 % difference: the truncation method does not matter</td></tr><tr><td>Add 1 µm silicon-nitride passivation (εr 7, assumed)</td><td>4.529</td><td>4.42</td><td>9.17</td><td>Only the SRF is affected</td></tr><tr><td>Move the ground ring farther away (ringfar)</td><td>5.256</td><td>4.19</td><td>9.25</td><td><b>L is 16 % higher</b></td></tr><tr><td>Stack old estimate → PDK</td><td>4.445 → 4.516</td><td>4.74 → 4.44</td><td>9.84 → 9.29</td><td>The change in heights matters; the PDK stack is more accurate</td></tr></table>
+<p>("Old stack" is the estimate used before switching to the PDK heights: Metal4 bottom at 5.2 µm and MetalTop 1.1 µm thick.)</p>
+<p><b>The position of the ground ring has the largest effect</b>: in openEMS, the "inductance" is the inductance of the whole loop between the port and the ground reference. The farther the ring, the larger the loop, and the larger L. The analytic model has no such quantity. For a real chip you need the Metal1 ground plane around LG and its connection to the substrate. The next section imports it directly from the GDS.</p>
+<h3>7.5 Import from GDS</h3>
+<p><code>gds_lg_openems.py</code> reads the chip GDS (<code>docs/rx5g_v7_tutorial/gds/rx5g_top_v31.gds</code>) with the KLayout Python module:</p>
+<ul><li>It takes the IND_MK box of LG plus a margin. Metal1 to MetalTop and Via1 to Via4 are all imported and extruded to the Magic heights.</li><li>The leads connected to LG are cut 14 µm outside the box. Other metal is kept as floating metal.</li><li>The ground reference is the real Metal1 ground plane of the layout (with an 8 µm keep-out around the inductor). It is assumed to be PEC from the silicon surface to the top.</li><li>Via arrays are merged into blocks with a conductivity of 9e6 S/m. Coordinates are snapped to 0.5 µm.</li></ul>
+<div class="fig"><img src="img/em_lg_gds_geometry.png"><div class="cap">LG imported from GDS</div></div>
+<p><b>Note</b>: the v3.1 GDS uses the LG optimised in chapter 5 (4.5 turns, 12 µm line width, 209 µm outer diameter), not the 3.5 turns of the chapter 0 LNA. So it is used only to compare with the analytic model of the <b>same geometry</b>, and is not put into the chapter 0 LNA.</p>
+<table><tr><th>4.5-turn LG, 3.5 GHz</th><th>L (nH)</th><th>Q</th><th>SRF (GHz)</th></tr><tr><td>Analytic (<code>spiral.py</code>)</td><td>5.32</td><td>8.36</td><td>7.55</td></tr><tr><td>openEMS (GDS import, 10.43 million cells, 32 min)</td><td>4.24</td><td>4.41</td><td>9.53</td></tr></table>
+<p>Chapter 5 raised Q from 7.76 to 8.36 with the analytic model. openEMS does not see this improvement: 4.47 for 3.5 turns, 4.41 for 4.5 turns. The reason is the same as in 7.3. In the analytic model, Q is set mainly by the metal resistance, which is what chapter 5 changed. In openEMS, Q is limited mainly by substrate loss, and a wider line does little for it.</p>
+<h3>7.6 Fitting the π model</h3>
+<p><code>fit_pi.py</code> fits a π model of the same form as in <code>spiral.py</code> to the Y-parameters from 2.5 to 4.5 GHz (series Ls, Rs, Cs; Cox, Rsi, Csi at both ends to the substrate):</p>
+<pre><code>/opt/openEMS/venv/bin/python tools/em/fit_pi.py --run pdk_fine --write-main   # → sim/em/ind_lg_em.inc</code></pre>
+<table><tr><th>Fit</th><th>L error (rms)</th><th>Q error (rms / max)</th><th>Fitted SRF</th></tr><tr><td>3.5 turns, pdk_fine</td><td>0.14 %</td><td>3.6 % / 6.1 %</td><td>10.1 GHz (EM 9.33)</td></tr><tr><td>4.5 turns, GDS</td><td>0.24 %</td><td>1.8 %</td><td>10.4 GHz (EM 9.53)</td></tr></table>
+<p>The in-band error is small. But the fitted SRF is 0.8 to 0.9 GHz higher than the EM value, so <b>the model is not accurate out of band</b>.</p>
+<hr>
+<h2>8. Putting the openEMS inductor back into the LNA (B6)</h2>
+<p>Only the LG of the chapter 0 LNA is replaced with <code>ind_lg_em.inc</code> (the pdk_fine fit). The other inductors stay analytic. The same S-parameter, noise, single-tone and two-tone HB runs are repeated:</p>
+<pre><code>source ~/.vacask_env &amp;&amp; python3 tools/b6_em_lna.py    # → data/b6/summary.json, img/b6_em_vs_analytic.png</code></pre>
+<div class="fig"><img src="img/b6_em_vs_analytic.png"><div class="cap">LNA: analytic LG vs openEMS fit</div></div>
+<table><tr><th>3.5 GHz</th><th>LG analytic</th><th>LG openEMS</th><th>Difference</th></tr><tr><td>S21 (dB)</td><td>6.52</td><td>5.45</td><td>−1.07</td></tr><tr><td>S11 (dB)</td><td>−14.51</td><td>−12.63</td><td>+1.88</td></tr><tr><td>S11 minimum</td><td>−18.3 dB @ 3.73 GHz</td><td>−21.3 dB @ 3.96 GHz</td><td>up by 0.23 GHz</td></tr><tr><td>S22 (dB)</td><td>−2.18</td><td>−2.16</td><td>0.03</td></tr><tr><td>NF (dB)</td><td>2.71</td><td>3.62</td><td><b>+0.90</b></td></tr><tr><td>Input P1dB (dBm)</td><td>−6.79</td><td>−5.94</td><td>+0.85</td></tr><tr><td>IIP3 (dBm, Δf = 10 MHz, low / high side)</td><td>3.32 / 3.39</td><td>4.11 / 4.18</td><td>+0.79</td></tr><tr><td>HD2 @ −10 dBm (dBc)</td><td>−23.69</td><td>−25.25</td><td>−1.55</td></tr><tr><td>HD3 @ −10 dBm (dBc)</td><td>−40.10</td><td>−41.87</td><td>−1.77</td></tr></table>
+<ul><li><b>L gets smaller</b>, so the resonance of the input match moves up, and the S11 minimum moves from 3.73 to 3.96 GHz.</li><li><b>Q gets lower.</b> LG sits in front of the gate, so its loss resistance adds directly to the input noise: NF is 0.9 dB higher and the gain is 1.07 dB lower.</li><li>The signal at the gate is smaller, so P1dB and IIP3 improve by about 0.8 dB, which almost equals the loss in gain. Referred to the output, the linearity is not better.</li><li>HD2 and HD3 are at 7 and 10.5 GHz, close to or above the SRF, where the π model is not accurate (see 7.6). These two rows show only the trend.</li><li>The HB time is the same in both runs (about 2.3 s for 51 single-tone points, about 11 s for 36 two-tone points). The π model adds no computation.</li></ul>
+<p>Conclusion: if the openEMS result is closer to the silicon than the analytic model, the chapter 0 LNA needs LG and the match redesigned, and NF differs by about 0.9 dB. But the difference between the two comes mainly from the assumptions about the substrate and the ground reference (7.4). To decide which is right, you need chip measurements or the foundry's inductor model.</p>
+<hr>
+<h2>9. Common pitfalls</h2>
+<table><tr><th>Symptom</th><th>Cause</th><th>Fix</th></tr><tr><td>HB gives NaN at the first step, switches to source stepping, 30 to 50 s per point</td><td>Solving a high-order HB directly from zero</td><td>First run an HB with <code>nharm=1 immax=1</code> and <code>store=</code>, then continue with <code>nodeset=</code> (section 2.3)</td></tr><tr><td>Crash with <code>std::bad_variant_access</code></td><td>The solution saved by <code>op</code> was used as the HB <code>nodeset</code></td><td>Use the solution saved by HB</td></tr><tr><td><code>instance name not given</code> / <code>variable not found</code></td><td><code>sweep</code> cannot sweep a top-level parameter</td><td>Wrap the source in a subckt and sweep <code>instance=… parameter=…</code></td></tr><tr><td>IM3 at low power is off by 1 to 2 dB</td><td>The default tolerances are above the IM3 voltage</td><td><code>reltol=1e-7 vntol=1e-12 abstol=1e-15</code></td></tr><tr><td>Do not know how to split the raw file of a sweep</td><td>The frequencies of all points are joined together</td><td><code>reshape(number of points, number of frequencies)</code></td></tr><tr><td>Transient <code>Timestep too small</code></td><td>The HB <code>abstol</code> was applied to the transient</td><td>Tighten only <code>reltol</code> for the transient</td></tr><tr><td>Transient IM3 off by 0.1 dB</td><td>Error builds up in transients longer than 2 µs</td><td><code>reltol=1e-5</code>, and compare two adjacent windows</td></tr><tr><td><code>truncate="box"</code> gives the same result as <code>diamond</code></td><td>box is still limited by <code>immax</code></td><td><code>immax = 2 × nharm</code></td></tr><tr><td>Order-3 HB does not converge</td><td>The spectrum is too sparse</td><td>Use order 5 or higher, or <code>box</code> with <code>immax = 2 × nharm</code></td></tr><tr><td>Libraries still missing after openEMS <code>install_deps.sh</code></td><td>It only prints the apt commands</td><td>Run the printed commands yourself</td></tr><tr><td>CUDA 12.8 build fails (<code>exception specification is incompatible</code>)</td><td><code>math.h</code> of glibc 2.43 in Ubuntu 26.04 conflicts with CUDA 12.8</td><td>Use CUDA 13.2 with HIP headers from ROCm 7.2 or later</td></tr><tr><td>GPU not found in WSL, or the driver is confused</td><td>A Linux driver or Ubuntu's <code>nvidia-cuda-toolkit</code> was installed in WSL</td><td>Install only <code>cuda-toolkit-*</code> from NVIDIA's WSL repository</td></tr><tr><td>A <code>-D</code> option added to the top-level superbuild has no effect</td><td>ExternalProject does not forward options</td><td>Reconfigure only the openEMS sub-project</td></tr><tr><td>L from openEMS changes with the model size</td><td>L is the inductance of the whole loop from the port to the ground reference</td><td>Make the ground reference match the real layout (GDS import)</td></tr><tr><td>The inductor in the GDS differs from the one in the schematic</td><td>The chip version uses the LG optimised in chapter 5</td><td>Check turns, line width and outer diameter before importing</td></tr></table>
+<hr>
+<h2>10. Rerun everything</h2>
+<pre><code>H=/mnt/d/cursor/openPDK/docs/vacask_rf_tutorial
+source ~/.vacask_env
+cd $H
+python3 tools/rf_lab.py setup
+python3 tools/rf_lab.py hb1                                  # about 2 s
+python3 tools/rf_lab.py hb2 10                               # about 30 s
+python3 tools/rf_lab.py hb2 1                                # about 1 min
+python3 tools/rf_lab.py b3                                   # about 3 min
+python3 tools/rf_lab.py tran vacask  1tone -10 0  160 1e-4   # about 20 s
+python3 tools/rf_lab.py tran ngspice 1tone -10 0  160 1e-4
+python3 tools/rf_lab.py tran vacask  2tone -20 10 300 1e-4   # about 30 s
+python3 tools/rf_lab.py tran ngspice 2tone -20 10 300 1e-4
+python3 tools/rf_lab.py tran vacask  2tone -20 1 2200 1e-5   # about 9 min
+python3 tools/rf_lab.py tran ngspice 2tone -20 1 2200 1e-4   # about 9 min
+python3 tools/rf_plots.py
+
+# openEMS (GPU): about 10 min each, fine about 1 hour
+source ~/.openems_env
+bash tools/em/run_em.sh pdk_coarse coarse 200 pec gpu --stack pdk
+bash tools/em/run_em.sh pdk_fine   fine   200 pec gpu --stack pdk
+for E in 1 2; do /opt/openEMS/venv/bin/python tools/em/gds_lg_openems.py run --name gds --exc $E; done   # GDS import, about 32 min
+/opt/openEMS/venv/bin/python tools/em/gds_lg_openems.py combine --name gds
+/opt/openEMS/venv/bin/python tools/em/fit_pi.py --run pdk_fine --write-main
+/opt/openEMS/venv/bin/python tools/em/plot_em.py
+source ~/.vacask_env
+python3 tools/b6_em_lna.py                                   # about 30 s</code></pre></body></html>

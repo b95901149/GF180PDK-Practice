@@ -1,0 +1,12 @@
+B6 em: S parameters
+
+include "lna_common.inc"
+
+vp1 (a1 0) v dc=0
+rp1 (a1 rfin) defmod_r r=50
+vp2 (a2 0) v dc=0
+rp2 (a2 out) defmod_r r=50
+control
+  options temp=27
+  analysis sp1 acsp ports=["vp1","rp1","vp2","rp2"] from=2.5e9 to=4.5e9 mode="lin" points=200
+endc
