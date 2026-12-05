@@ -1,0 +1,32 @@
+
+Note: No compatibility mode selected!
+
+
+Circuit: * clamp_ramp_w2000_mim_l0.28_1us_ff85
+
+Doing analysis at TEMP = 85.000000 and TNOM = 27.000000
+
+Using SPARSE 1.3 as Direct Linear Solver
+
+Initial Transient Solution
+--------------------------
+
+Node                                   Voltage
+----                                   -------
+vd                                           0
+vc                                           0
+xclamp.xr.11                                 0
+xclamp.xr.21                                 0
+xclamp.a                                     0
+xclamp.n1                         -1.03429e-14
+xclamp.n2                         -1.20539e-18
+xclamp.n3                         -1.83268e-18
+vs#branch                           1.5617e-23
+vd#branch                          -1.5617e-23
+
+
+No. of Data Rows : 64011
+ipk                 =  1.833117e-01 at=  6.760700e-07
+ipk_ramp            =  1.833117e-01 at=  6.760700e-07
+iend                =  2.757869e-07 from=  1.500000e-05 to=  1.600000e-05
+ngspice-45.2 done

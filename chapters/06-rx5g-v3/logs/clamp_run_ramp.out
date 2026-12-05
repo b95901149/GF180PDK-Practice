@@ -1,0 +1,12 @@
+ramp W=1000 1us: Ipk 1.835e-01 A  Iend 4.511e-10 A
+ramp W=1000 10us: Ipk 3.191e-06 A  Iend 4.511e-10 A
+ramp W=1000 100us: Ipk 1.331e-07 A  Iend 4.511e-10 A
+ramp W=1000 1000us: Ipk 1.067e-08 A  Iend 4.511e-10 A
+ramp W=2000 1us: Ipk 3.670e-01 A  Iend 8.987e-10 A
+ramp W=2000 10us: Ipk 5.722e-06 A  Iend 8.986e-10 A
+ramp W=2000 100us: Ipk 2.187e-07 A  Iend 8.986e-10 A
+ramp W=2000 1000us: Ipk 1.667e-08 A  Iend 8.986e-10 A
+ramp W=4000 1us: Ipk 7.340e-01 A  Iend 1.795e-09 A
+ramp W=4000 10us: Ipk 1.090e-05 A  Iend 1.795e-09 A
+ramp W=4000 100us: Ipk 3.906e-07 A  Iend 1.795e-09 A
+ramp W=4000 1000us: Ipk 2.873e-08 A  Iend 1.795e-09 A

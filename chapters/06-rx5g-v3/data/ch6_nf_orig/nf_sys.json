@@ -1,0 +1,22 @@
+{
+  "nf_ssb_dB": 3.28,
+  "cg_dB": 28.81235938769983,
+  "image_cg_dB": 25.74731218452692,
+  "beta_lna": 1.0,
+  "beta_fit": 1.3043308472414894,
+  "apk": 0.5411004374999999,
+  "K": 40.0,
+  "S_all": 6.482324077670434e-13,
+  "S_source": 4.4778062462365664e-13,
+  "se_all": 0.12066377722945255,
+  "se_src": 0.22630117042764106,
+  "lna_nf_sp_dB": 2.57371823,
+  "lna_nf_raw_dB": 2.0868185123377123,
+  "nf_variance_dB": 3.04,
+  "nf_band_Hz": [
+    40000000.0,
+    160000000.0
+  ],
+  "nf_note": "40-160 MHz mean of one 1.2 us Hann periodogram; variance ratio of the IF waveform is 3.04 dB. The 80-120 MHz slice is too few bins.",
+  "sigma_dB": 0.6
+}

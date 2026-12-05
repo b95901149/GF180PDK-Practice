@@ -1,0 +1,31 @@
+* clamp_leak_w4000_mim_L0.28_typical85
+.include /mnt/d/cursor/openPDK/pdk/Chipathon2025/models_updated_2025.07.19/ngspice/design.ngspice
+.lib /mnt/d/cursor/openPDK/pdk/Chipathon2025/models_updated_2025.07.19/ngspice/sm141064.ngspice typical
+.lib /mnt/d/cursor/openPDK/pdk/Chipathon2025/models_updated_2025.07.19/ngspice/sm141064.ngspice mimcap_typical
+.lib /mnt/d/cursor/openPDK/pdk/Chipathon2025/models_updated_2025.07.19/ngspice/sm141064.ngspice res_typical
+.lib /mnt/d/cursor/openPDK/pdk/Chipathon2025/models_updated_2025.07.19/ngspice/sm141064.ngspice diode_typical
+.lib /mnt/d/cursor/openPDK/pdk/Chipathon2025/models_updated_2025.07.19/ngspice/sm141064.ngspice moscap_typical
+.temp 85.0
+
+
+.subckt clamp vdd gnd
+Xr vdd a gnd ppolyf_u_2k r_length=140.00u r_width=1u
+Xc a gnd cap_mim_2f0_m2m3_noshield c_width=35.36u c_length=35.36u
+Xp1 n1 a vdd vdd pfet_03v3 w=22.222u l=0.28u m=1
+Xn1 n1 a gnd gnd nfet_03v3 w=11.111u l=0.28u m=1
+Xp2 n2 n1 vdd vdd pfet_03v3 w=33.333u l=0.28u m=4
+Xn2 n2 n1 gnd gnd nfet_03v3 w=33.333u l=0.28u m=2
+Xp3 n3 n2 vdd vdd pfet_03v3 w=40.000u l=0.28u m=20
+Xn3 n3 n2 gnd gnd nfet_03v3 w=40.000u l=0.28u m=10
+Xbig vdd n3 gnd gnd nfet_03v3 w=10u l=0.28u nf=1 m=400 ad=4p as=4p pd=21u ps=21u
+.ends clamp
+
+Vsup vdd 0 1.8
+Xclamp vdd 0 clamp
+.control
+set noaskquit
+op
+print vsup#branch
+quit
+.endc
+.end

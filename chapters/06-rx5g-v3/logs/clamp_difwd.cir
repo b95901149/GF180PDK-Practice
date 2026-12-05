@@ -1,0 +1,11 @@
+* clamp_difwd
+.include /mnt/d/cursor/openPDK/pdk/Chipathon2025/models_updated_2025.07.19/ngspice/design.ngspice
+.lib /mnt/d/cursor/openPDK/pdk/Chipathon2025/models_updated_2025.07.19/ngspice/sm141064.ngspice diode_typical
+D1 a 0 diode_pd2nw_03v3 area=100p pj=202u
+I1 0 a 0
+.control
+dc I1 0.001 1.4 0.2
+print v(a)
+quit
+.endc
+.end

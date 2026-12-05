@@ -1,0 +1,18 @@
+r150ss85   rdeg=  150 rsh=    0 ss 85C  CG= 20.60 dB  IM3 slope=3.01 (fund 0.99)  IIP3= -9.21 dBm
+r150ff-40  rdeg=  150 rsh=    0 ff -40C  CG= 26.88 dB  IM3 slope=3.01 (fund 0.99)  IIP3=-11.72 dBm
+r150       rdeg=  150 rsh=    0 typical 27C  CG= 23.82 dB  IM3 slope=3.01 (fund 0.99)  IIP3=-10.01 dBm
+r160       rdeg=  160 rsh=    0 typical 27C  CG= 23.59 dB  IM3 slope=3.01 (fund 0.99)  IIP3= -9.81 dBm
+r160ss85   rdeg=  160 rsh=    0 ss 85C  CG= 20.41 dB  IM3 slope=3.01 (fund 0.99)  IIP3= -9.08 dBm
+r160ff-40  rdeg=  160 rsh=    0 ff -40C  CG= 26.62 dB  IM3 slope=3.01 (fund 0.99)  IIP3=-11.46 dBm
+r170       rdeg=  170 rsh=    0 typical 27C  CG= 23.37 dB  IM3 slope=3.01 (fund 0.99)  IIP3= -9.61 dBm
+r170ss85   rdeg=  170 rsh=    0 ss 85C  CG= 20.23 dB  IM3 slope=3.01 (fund 0.99)  IIP3= -8.95 dBm
+r170ff-40  rdeg=  170 rsh=    0 ff -40C  CG= 26.37 dB  IM3 slope=3.01 (fund 0.99)  IIP3=-11.21 dBm
+r180       rdeg=  180 rsh=    0 typical 27C  CG= 23.16 dB  IM3 slope=3.01 (fund 0.99)  IIP3= -9.42 dBm
+r180ff-40  rdeg=  180 rsh=    0 ff -40C  CG= 26.13 dB  IM3 slope=3.01 (fund 0.99)  IIP3=-10.97 dBm
+r180ss85   rdeg=  180 rsh=    0 ss 85C  CG= 20.05 dB  IM3 slope=3.01 (fund 0.99)  IIP3= -8.83 dBm
+r190       rdeg=  190 rsh=    0 typical 27C  CG= 22.96 dB  IM3 slope=3.01 (fund 0.99)  IIP3= -9.24 dBm
+r190ss85   rdeg=  190 rsh=    0 ss 85C  CG= 19.88 dB  IM3 slope=3.01 (fund 0.99)  IIP3= -8.72 dBm
+r190ff-40  rdeg=  190 rsh=    0 ff -40C  CG= 25.90 dB  IM3 slope=3.01 (fund 0.99)  IIP3=-10.75 dBm
+r200       rdeg=  200 rsh=    0 typical 27C  CG= 22.76 dB  IM3 slope=3.01 (fund 1.00)  IIP3= -9.07 dBm
+r200ss85   rdeg=  200 rsh=    0 ss 85C  CG= 19.71 dB  IM3 slope=3.01 (fund 0.99)  IIP3= -8.61 dBm
+r200ff-40  rdeg=  200 rsh=    0 ff -40C  CG= 25.67 dB  IM3 slope=3.01 (fund 0.99)  IIP3=-10.53 dBm

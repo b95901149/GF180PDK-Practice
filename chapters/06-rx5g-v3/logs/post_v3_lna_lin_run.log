@@ -1,0 +1,5 @@
+﻿L=    0 um  C_EX=0.27 pF  worst S11 in band  -10.7 dB  typical NF 2.80 dB  S21 4.70 dB  band 3.06-3.97 GHz  worst NF in band 3.61 dB
+     typical:3.06-3.97  ff:3.17-4.13  ss:3.00-3.84  fs:3.08-4.01  sf:3.04-3.94  typical85C:3.07-3.95
+v3         rdeg=  180 rsh=    0 typical 27C  CG= 23.16 dB  IM3 slope=3.01 (fund 0.99)  IIP3= -9.42 dBm
+v3ss85     rdeg=  180 rsh=    0 ss 85C  CG= 20.05 dB  IM3 slope=3.01 (fund 0.99)  IIP3= -8.83 dBm
+v3ff-40    rdeg=  180 rsh=    0 ff -40C  CG= 26.13 dB  IM3 slope=3.01 (fund 0.99)  IIP3=-10.97 dBm

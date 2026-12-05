@@ -1,0 +1,138 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><title>第六章（延伸實戰）：RX-5G v3——補增益、算雜訊、加箝位、縮面積</title><style>
+@page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+body { font-family: "Microsoft JhengHei", "Noto Sans CJK TC", sans-serif; font-size: 10.5pt; line-height: 1.6; color: #222; }
+h1 { font-size: 19pt; border-bottom: 3px solid #1f5f99; padding-bottom: 4px; color: #1f5f99; }
+h2 { font-size: 15pt; color: #1f5f99; border-bottom: 1px solid #ccd; padding-bottom: 2px; margin-top: 22px; page-break-after: avoid; }
+h3 { font-size: 12pt; color: #333; margin-top: 14px; page-break-after: avoid; }
+code { font-family: Consolas, "DejaVu Sans Mono", monospace; background: #f2f4f7; padding: 0 3px; border-radius: 3px; font-size: 9.5pt; }
+pre { background: #f5f7fa; border: 1px solid #dde3ea; border-left: 4px solid #1f5f99; padding: 8px 10px; font-size: 9pt; line-height: 1.4; white-space: pre-wrap; page-break-inside: avoid; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; margin: 8px 0; font-size: 9.5pt; page-break-inside: avoid; }
+th, td { border: 1px solid #c8d0da; padding: 3px 8px; vertical-align: top; }
+th { background: #e8eef5; }
+img { max-width: 100%; max-height: 105mm; display: block; margin: 8px auto 2px auto; border: 1px solid #ccc; box-shadow: 0 1px 4px rgba(0,0,0,.15); }
+.cap { text-align: center; font-size: 9pt; color: #555; margin-bottom: 10px; }
+.fig { page-break-inside: avoid; }
+blockquote { border-left: 4px solid #e0a800; background: #fff8e1; margin: 8px 0; padding: 6px 10px; }
+hr { border: none; border-top: 1px solid #ccd; margin: 18px 0; }
+</style></head><body><h1>第六章（延伸實戰）：RX-5G v3——補增益、算雜訊、加箝位、縮面積</h1>
+<p>第五章結束時，v2 晶片還留下幾件事（第五章第 12 節）：系統增益差規格 0.2 dB、系統 NF 沒有重跑、ESD 只有 RF 輸入的二極體，還有晶片上一大片空白。這一章把它們做成 <b>v3</b>，並把重點放在<b>看懂電路與佈局的對應</b>：每個題目都附上區塊圖（block model）、電路圖和佈局對照。</p>
+<table><tr><th>#</th><th>題目</th><th>做法</th><th>結果</th></tr><tr><td>A</td><td>系統增益差 0.2 dB</td><td>掃 R_DEG 150–200 Ω，同時看三個角落的 IIP3</td><td>R_DEG <b>200 → 180 Ω</b>，typical CG <b>25.12 dB</b> ✔</td></tr><tr><td>B</td><td>系統 NF</td><td>v2 跑模擬，並用含鏡像摺疊的 Friis 公式手算</td><td>模擬 6.85 dB，手算 6.99 dB，差距逐項解釋</td></tr><tr><td>C</td><td>電源箝位（rail clamp）</td><td>RC 觸發 NMOS 箝位的電路模擬（HBM、上電、漏電）</td><td>BigFET 2000 µm：箝位節點 3.92 V ✔（佈局留給第七章）</td></tr><tr><td>D</td><td>佈局面積最小化</td><td>量化 v2 平面圖 → 重排 LO 鏈 → Fable 審核 → LVS／DRC</td><td><b>2.79 → 2.19 mm²（−21%）</b>，LVS match ✔</td></tr><tr><td>E</td><td>金屬開槽與密度</td><td>—</td><td>延後到第七章（只剩 3 處 MSLOT.1）</td></tr></table>
+<blockquote><p><b>本章的分工</b>（作者用 Claude Code 完成，作者本人只做審閱）：計畫、佈局與報告由 Opus 5.5 撰寫；計畫書、初版平面圖和初版佈局各由 <b>Fable 5.2（medium）審核一次</b>；模擬自動化（掃描、角落、雜訊、箝位）交給 Sonnet 撰寫並執行，佈局後驗證由 Haiku 批次執行。審核意見與修訂紀錄保留在 [PLAN_v3.md](PLAN_v3.md) 第 7 節。</p></blockquote>
+<hr>
+<h2>0. 開始之前</h2>
+<h3>0.1 兩份工作副本</h3>
+<pre><code># 主工作副本：從 v2 複製，模擬都在這裡跑
+cp -a /root/rx5g_ch5 /root/rx5g_ch6
+# 佈局用的副本（不含 5.8 GB 的 run/），讓佈局迭代不會干擾正在跑的模擬
+mkdir -p /root/rx5g_ch6L/projects
+rsync -a --exclude run/ /root/rx5g_ch6/projects/rx5g_student /root/rx5g_ch6L/projects/</code></pre>
+<p>為什麼要兩份：題目 A 的 15 角落模擬要讀 <code>lay/routes.json</code>（佈局的走線寄生），如果同時在同一份副本裡重產佈局，模擬會讀到改了一半的寄生。佈局定版後再用 <code>tools/sync_v3.sh</code> 同步回主副本。</p>
+<h3>0.2 本章的工具</h3>
+<table><tr><th>檔案</th><th>題目</th><th>做什麼</th></tr><tr><td><code>tools/lin_tb.py</code>、<code>tools/rdeg_sweep.sh</code></td><td>A</td><td>雙音 IIP3 測試平台（v3 版直接設定 R_DEG），掃 150–200 Ω × 三個角落</td></tr><tr><td><code>tools/run_corners.sh</code>、<code>tools/corner_sys.py</code>、<code>tools/lock_summary.py</code></td><td>A、D</td><td>15 個角落／溫度的鎖頻系統模擬與摘要</td></tr><tr><td><code>tools/nf_friis.py</code>、<code>tools/nf_decomp.py</code>、<code>tools/patch_nf_sys.py</code></td><td>B</td><td>Friis 手算、雜訊分解、修正 <code>nf_sys.py</code> 的探針</td></tr><tr><td><code>tools/clamp_tb.py</code></td><td>C</td><td>箝位電路的 HBM、上電斜坡、漏電、電容</td></tr><tr><td><code>tools/floorplan_fig.py</code></td><td>D</td><td>從 <code>area.json</code> 畫平面圖</td></tr><tr><td><code>tools/patch_v3_floorplan.py</code></td><td>D</td><td>改寫 <code>layout_top.py</code> 的右半部（LPF、Wilkinson、焊墊、IF 走線）</td></tr><tr><td><code>tools/v3_build.sh</code>、<code>tools/run_lvs.sh</code>、<code>tools/chip_drc.sh</code></td><td>D</td><td>產生 GDS、LVS、全晶片 DRC</td></tr><tr><td><code>tools/sync_v3.sh</code></td><td>D</td><td>把定版佈局同步回主工作副本</td></tr><tr><td><code>tools/schem_ch6.py</code>、<code>tools/figs_ch6.py</code></td><td>—</td><td>區塊圖、電路圖、數據圖</td></tr><tr><td><code>tools/layout_png.py</code>、<code>tools/layout_figs_v3.sh</code>、<code>tools/compose_lay.py</code></td><td>—</td><td>v2／v3 同比例的佈局截圖</td></tr></table>
+<hr>
+<h2>1. 全系統的區塊模型</h2>
+<p>先看整顆晶片的區塊模型，標出 v3 改了哪裡：</p>
+<div class="fig"><img src="img/b_system.png"><div class="cap">v3 的區塊模型</div></div>
+<p>讀這張圖的方法：上面一排是<b>訊號路徑</b>（RF → LNA → 混頻器 → IF），下面一排是<b>本地振盪（LO）路徑</b>（VCO → buffer → 低通濾波 → Wilkinson 分成兩路送出晶片）。每個方塊下面寫的是它對系統規格的貢獻：增益、雜訊、線性度。v3 改的三件事是：混頻器的 R_DEG（題目 A）、VDD18 的箝位（題目 C，電路層級）、右半部的平面規劃（題目 D）。</p>
+<hr>
+<h2>2. 題目 A：補回 0.2 dB 的系統增益</h2>
+<h3>2.1 問題</h3>
+<p>v2 的 typical 系統轉換增益（CG）是 24.79 dB，規格是 ≥ 25 dB。第五章為了線性度在混頻器加了 200 Ω 的源極退化電阻 R_DEG，這是增益的主要損失來源。</p>
+<h3>2.2 原理：R_DEG 換來的是什麼</h3>
+<div class="fig"><img src="img/s_mixer_rdeg.png"><div class="cap">混頻器：R_DEG 跨在兩個 tail 之間</div></div>
+<p>R_DEG 接在兩個分開的 tail 之間，對差動訊號來說，每一邊看到 R_DEG/2 的源極退化：</p>
+<p>g_m,eff ≈ g_m / (1 + g_m·R_DEG/2)</p>
+<p>R_DEG 越大，增益越低、但大訊號時電晶體的非線性被「攤平」，IIP3 越好。所以這是一個<b>旋鈕</b>，要在兩個規格之間找位置。</p>
+<p>另一個方案是在 IF 加一級放大器。Fable 審核時指出：為了 0.2 dB 加一整級電路（面積、功耗、還可能變成新的線性度瓶頸）不划算，所以本章只掃 R_DEG，IF 放大器只做說明。</p>
+<h3>2.3 掃描</h3>
+<pre><code>bash tools/rdeg_sweep.sh        # 150–200 Ω，每 10 Ω，typical / ss 85 °C / ff −40 °C 的 IIP3</code></pre>
+<div class="fig"><img src="img/f_rdeg.png"><div class="cap">R_DEG 掃描</div></div>
+<table><tr><th>R_DEG</th><th>增益（測試平台）</th><th>IIP3 typical</th><th>IIP3 ss 85 °C</th><th>IIP3 ff −40 °C</th></tr><tr><td>150 Ω</td><td>23.82 dB</td><td>−10.01 dBm</td><td>−9.21</td><td><b>−11.72 ✘</b></td></tr><tr><td>160 Ω</td><td>23.59</td><td>−9.81</td><td>−9.08</td><td><b>−11.46 ✘</b></td></tr><tr><td>170 Ω</td><td>23.37</td><td>−9.61</td><td>−8.95</td><td><b>−11.21 ✘</b></td></tr><tr><td><b>180 Ω</b></td><td><b>23.16</b></td><td><b>−9.42</b></td><td><b>−8.83</b></td><td><b>−10.97</b></td></tr><tr><td>190 Ω</td><td>22.96</td><td>−9.24</td><td>−8.72</td><td>−10.75</td></tr><tr><td>200 Ω（v2）</td><td>22.76</td><td>−9.07</td><td>−8.61</td><td>−10.53</td></tr></table>
+<p>（測試平台用理想 LO，所以增益比完整系統低；IM3 斜率每一點都是 3.01，200 Ω 那一列和第五章一致，表示平台沒有改壞。）</p>
+<p><b>限制條件在 ff −40 °C</b>：冷、快的角落電晶體 g_m 最大，退化效果相對最弱，IIP3 最差。170 Ω 以下就跌破 −11 dBm。190 Ω 的增益又補不到 25 dB。所以答案是 <b>180 Ω</b>，而且 ff −40 °C 只剩 <b>0.03 dB 的餘裕</b>——這是要誠實寫在規格表上的。</p>
+<h3>2.4 用完整系統確認</h3>
+<pre><code>RX5G_WORK=/root/rx5g_ch6 TAG=v3r180 bash tools/run_corners.sh</code></pre>
+<table><tr><th></th><th>v2（200 Ω）</th><th>v3（180 Ω，v2 佈局）</th></tr><tr><td>typical 27 °C CG</td><td>24.79 dB</td><td><b>25.12 dB</b> ✔</td></tr><tr><td>15 角落最低／最高 CG</td><td>19.42 / 27.95 dB</td><td>19.68 / 28.37 dB</td></tr><tr><td>鎖定</td><td>15／15</td><td>15／15</td></tr></table>
+<blockquote><p><b>學到的</b>：一個電阻值同時影響兩個規格時，要把兩個規格<b>都</b>放在角落上看。只看 typical，150 Ω 看起來最好。</p></blockquote>
+<hr>
+<h2>3. 題目 B：系統雜訊指數</h2>
+<h3>3.1 為什麼不能直接套 Friis</h3>
+<p>課本的 Friis 公式是 F = F₁ + (F₂ − 1)/G₁。直接套會錯兩次：</p>
+<div class="fig"><img src="img/b_nf_friis.png"><div class="cap">SSB NF 的串級：鏡像頻帶也會被轉到 IF</div></div>
+<ol><li><b>鏡像摺疊</b>：這是單一混頻器（沒有 I/Q），LO 3.6 GHz 會同時把 3.5 GHz（訊號）和 3.7 GHz（鏡像）轉到 100 MHz。鏡像頻率還在 LNA 的頻帶裡，所以 LNA 在鏡像頻率的雜訊也會被轉進來。單邊帶（SSB）NF 要多乘一個 (1 + r)，r 是鏡像對訊號的增益比。這裡 r = 0.469（訊號 CG 24.59 dB、鏡像 21.30 dB）。</li><li><b>介面不是 50 Ω</b>：LNA 輸出直接接混頻器的閘極（高阻抗），不是 50 Ω。這時要用 LNA 到混頻器閘極的<b>電壓增益</b>（23.8 dB）來折算混頻器的雜訊，而不是 S21（4.7 dB）。用錯的話，手算會得到 16.9 dB。</li></ol>
+<h3>3.2 結果</h3>
+<div class="fig"><img src="img/f_nf_steps.png"><div class="cap">NF 的逐項累加</div></div>
+<table><tr><th>步驟</th><th>NF</th></tr><tr><td>LNA 單獨（S 參數模擬）</td><td>2.80 dB</td></tr><tr><td>＋鏡像摺疊</td><td>4.47 dB（+1.67）</td></tr><tr><td>＋混頻器</td><td><b>6.99 dB</b>（手算，範圍 6.45–7.46，看 LO 開關雜訊怎麼算）</td></tr><tr><td>模擬（暫態雜訊）</td><td><b>6.85 dB</b>（±1.4／−2.1 dB 的散佈）</td></tr></table>
+<h3>3.3 對得上，但要看清楚為什麼</h3>
+<p>模擬和手算只差 0.14 dB，看起來很漂亮，但拆開來看是<b>兩個誤差互相抵銷</b>：</p>
+<ul><li>暫態雜訊模擬少算了 LNA 的雜訊：LNA 鏈模擬是 3.16 dB，手算 4.47 dB（少 1.31 dB）。</li><li>混頻器的貢獻則是模擬比手算多（2.77 對 2.20 dB）。</li><li>把 LNA 的雜訊完整放進去，模擬應該會是約 7.46 dB。</li></ul>
+<blockquote><p><b>學到的</b>：模擬和手算「剛好對上」時更要拆開檢查。報告裡寫「差距能逐項解釋」比寫「誤差 &lt; 0.5 dB」誠實。v3 的 R_DEG 改小後混頻器增益略升，NF 會略好，本章沒有重跑（列為第七章項目）。</p></blockquote>
+<hr>
+<h2>4. 題目 C：電源箝位</h2>
+<h3>4.1 ESD 電流往哪裡走</h3>
+<p>第五章在 RF 焊墊上加了兩顆二極體：正向的 ESD 電流經 pd2nw 二極體流到 VDD18。問題是 <b>VDD18 到 GND 之間沒有路</b>，電流只能灌進 VDD18 上的電路和 decap，電壓會衝很高。</p>
+<div class="fig"><img src="img/b_esd_path.png"><div class="cap">ESD 電流路徑：箝位放在二極體旁（near）或在電源立管末端（far）</div></div>
+<h3>4.2 RC 觸發箝位的原理</h3>
+<div class="fig"><img src="img/s_clamp.png"><div class="cap">RC 觸發的 NMOS 箝位</div></div>
+<ul><li>平常（電源緩慢上升）：電容 C 跟著充電，RC 節點接近 VDD，經過奇數個反相器後 BigFET 的閘極是低電位，箝位關閉。</li><li>ESD 事件（10 ns 內衝上來）：RC（0.7 µs）來不及反應，RC 節點還在低電位，BigFET 閘極被拉高，大電晶體導通，把電流洩到 GND。</li></ul>
+<p>所以 RC 時間常數要<b>夠長</b>讓 ESD 期間（約 150 ns）保持導通，又要<b>夠短</b>讓正常上電（10 µs 以上）不會誤觸發。</p>
+<h3>4.3 模擬</h3>
+<p>元件前提：GF180MCU <b>沒有 1.8 V 元件</b>，本專案全部用 3.3 V 元件，VDD18 只是跑在 3.3 V 元件上的 1.8 V 電源。PDK 沒有給閘氧化層的暫態上限，本章假設 <b>6.5 V</b>（只有接面崩潰電壓：pd2nw 10.5 V、nd2ps 11 V）。</p>
+<p>另外，Fable 審核時抓到 v2 佈局的一個問題：二極體到 VDD18 的金屬帶只有 <b>2.5 µm 寬的 Metal4</b>，約 8 Ω，1.33 A 流過就有好幾伏的壓降。模擬裡把它算進去。</p>
+<div class="fig"><img src="img/f_clamp.png"><div class="cap">箝位的模擬結果</div></div>
+<table><tr><th>BigFET 寬度</th><th>箝位節點峰值（2.5 µm 帶／20 µm 帶，箝位在二極體旁）</th><th>10 µs 上電峰值電流</th><th>漏電（ff 85 °C）</th></tr><tr><td>沒有箝位</td><td>10.5 V（靠二極體崩潰才停住）</td><td>—</td><td>—</td></tr><tr><td>1000 µm</td><td>5.32／5.56 V</td><td>3.2 µA</td><td>0.14 µA</td></tr><tr><td><b>2000 µm</b></td><td><b>3.76／3.92 V</b></td><td><b>5.7 µA</b></td><td><b>0.28 µA</b></td></tr><tr><td>4000 µm</td><td>2.48／2.48 V</td><td>10.9 µA</td><td>0.55 µA</td></tr></table>
+<p>選 <b>2000 µm</b>：離 6.5 V 有 2.6 V 餘裕，漏電遠低於 1 µA。1 µs 的熱插拔會短暫導通，然後恢復到奈安培級漏電。估計面積約 0.0054 mm²（晶粒的 0.25%）。</p>
+<h3>4.4 誠實說明</h3>
+<ul><li>PDK 模型沒有 snapback 和熱效應，這只是<b>電路層級的趨勢驗證</b>。</li><li>只模擬了一種放電組合（RF 焊墊對 GND）；vdd33、vddv、IF、vtune、ibias 焊墊都沒有保護；沒有涵蓋 CDM。</li><li>箝位的佈局（多指 BigFET、280 kΩ 電阻、LVS）和把 Metal4 帶加寬，因為要動到 RF 焊墊旁的二極體區，留到第七章。所以 v3 的規格表寫「箝位：電路驗證」，<b>不寫 ESD ✔</b>。</li></ul>
+<hr>
+<h2>5. 題目 D：佈局面積最小化（本章重點）</h2>
+<h3>5.1 先量化：空白在哪裡</h3>
+<div class="fig"><img src="img/fp_v2_v3.png"><div class="cap">v2 與 v3 的平面圖（由產生器輸出的 area.json 畫出）</div></div>
+<p>v2 的晶粒 1860 × 1500 µm = 2.79 mm²，但所有區塊加起來只有約 1.08 mm²，<b>使用率 39%</b>。最大的空白在右下：混頻器右邊、Wilkinson 下面，約 0.4 mm²。原因是 LO 鏈（buffer → LPF → Wilkinson）沿著 x 方向一路往右排，Wilkinson 兩臂又上下疊放，再把兩組 LO 焊墊分別拉到上緣和下緣的最右邊。</p>
+<h3>5.2 初版與審核</h3>
+<p>這一步的流程是：<b>Opus 畫初版平面圖 → Fable 審核 → 修正 → 才改產生器</b>。</p>
+<p>初版的想法是：LPF 搬到 buffer 下方、Wilkinson 搬到右上、LO 焊墊改放右緣，晶粒寬 1460 µm。Fable 審核指出三個問題：</p>
+<ol><li>Wilkinson 的輸出電容加上右緣焊墊，1460 µm 放不下。</li><li>LO 路徑變成「往下再折回往上」，多了約 0.8 mm 的 MetalTop 走線。</li><li>Wilkinson 太靠近 VCO 的電感（86 µm，v2 是 452 µm）。</li></ol>
+<p>它建議改成 <b>「LO 鏈一路往下」</b>：LPF 在 buffer 下方、Wilkinson <b>轉成水平</b>放在右下、LO 焊墊放在下緣、IF 焊墊移到右緣。同樣 1460 µm 寬，但 LO 路徑比 v2 還短。</p>
+<h3>5.3 實作：寫死的座標</h3>
+<p>這個產生器（<code>layout_top.py</code>）的座標幾乎都是寫死的數字。所以策略是<b>只動右半部、左半部一個座標都不改</b>，並且：</p>
+<ul><li>先不縮晶粒（保持 1860 µm），改完跑 LVS，對了再縮。</li><li>每一步都 LVS（約 70 秒），DRC（約 5 分鐘）最後再跑。</li></ul>
+<pre><code>cp layout_top.py layout_top_v2.py
+python3 &lt;tutorial&gt;/tools/patch_v3_floorplan.py layout_top.py 1460
+RX5G_WORK=/root/rx5g_ch6L bash &lt;tutorial&gt;/tools/v3_build.sh
+RX5G_WORK=/root/rx5g_ch6L TAG=v3 bash &lt;tutorial&gt;/tools/chip_drc.sh main</code></pre>
+<p>Wilkinson 的擺法：兩個臂左右並排，左臂鏡射，讓兩臂的<b>外引線（輸出）在中間會合</b>，R_ISO 就放在兩個輸出中間，輸出往下直接接到焊墊。</p>
+<div class="fig"><img src="img/l_wilk_v3.png"><div class="cap">v3 的 Wilkinson：兩臂輸出在中間會合，R_ISO 在正中央，下面是 G-S-G-S-G 焊墊</div></div>
+<p>代價是兩臂的<b>輸入</b>在外側上角，共用輸入節點 fo 變成一條約 400 µm 的主幹。Fable 第二次審核（看實際佈局）認為這個取捨可以接受：輸出側完全對稱比輸入側對稱重要，輸入側的不對稱估計造成 1–2° 的相位差、&lt; 0.1 dB 的振幅差。</p>
+<h3>5.4 佈局對照</h3>
+<div class="fig"><img src="img/l_chip_v2_v3.png"><div class="cap">整顆晶片：v2 與 v3（同一比例，隱藏 Metal1 接地鋪銅）</div></div>
+<div class="fig"><img src="img/l_lo_v2_v3.png"><div class="cap">LO 鏈：v2 往右直排，v3 往下摺</div></div>
+<div class="fig"><img src="img/f_area.png"><div class="cap">面積的變化</div></div>
+<table><tr><th>項目</th><th>v2</th><th>v3</th></tr><tr><td>晶粒</td><td>1860 × 1500 µm = 2.79 mm²</td><td><b>1460 × 1500 µm = 2.19 mm²</b></td></tr><tr><td>使用率</td><td>39%</td><td>49%</td></tr><tr><td>焊墊</td><td>21 顆（LO 兩組 GSG 在上下緣）</td><td>19 顆（LO 一組 GSGSG 在下緣、IF 在右緣）</td></tr><tr><td>電感最小間距</td><td>L_T1–L_T2 24 µm</td><td>不變；Wilkinson 兩臂 70 µm（v2 66 µm）</td></tr></table>
+<h3>5.5 驗證</h3>
+<p><b>LVS</b>：第一次就 match（65 組全部相符），縮晶粒後再跑一次也是。</p>
+<p><b>DRC</b>：第一次跑出 5 處：3 處 MSLOT.1（寬金屬沒開槽，v2 就有）和 <b>2 處 M1.1（Metal1 寬度不足）</b>。M1.1 的位置在 R_ISO 旁邊：接地鋪銅的邊緣和電阻的 Metal1 之間留下一條 0.05 µm 的細縫。修法是在電阻周圍加一圈 3 µm 的 keep-out，讓鋪銅退開。修正後只剩 3 處 MSLOT.1。</p>
+<blockquote><p>這是很典型的佈局錯誤：<b>自動鋪銅</b>會填滿所有沒有被標成「禁區」的地方。新放的元件如果忘了加禁區，鋪銅就會貼著它長出細縫。</p></blockquote>
+<p><b>佈局後模擬</b>：</p>
+<pre><code>bash tools/sync_v3.sh                 # 定版佈局 → 主工作副本
+bash tools/post_v3_corners.sh         # 15 角落（讀 v3 的 routes.json）
+bash tools/post_v3_lna_lin.sh         # LNA 六角落、IIP3 三角落
+bash tools/post_v3_vco.sh             # VCO 調諧範圍</code></pre>
+<div class="fig"><img src="img/f_corners_v3.png"><div class="cap">15 角落系統增益：v2 佈局與 v3 佈局（同為 R_DEG 180 Ω）</div></div>
+<table><tr><th>項目</th><th>v2 佈局（R_DEG 180 Ω）</th><th>v3 佈局（R_DEG 180 Ω）</th></tr><tr><td>15 角落鎖定</td><td>15／15</td><td><b>15／15</b></td></tr><tr><td>CG 最低／最高</td><td>19.68 / 28.37 dB</td><td>19.65 / 28.33 dB</td></tr><tr><td>各角落 CG 差</td><td>—</td><td><b>−0.04 到 +0.06 dB</b></td></tr><tr><td>LO 振幅</td><td>—</td><td>差 &lt; 0.002 V</td></tr><tr><td>LNA 六角落最差 S11（3.3–3.8 GHz）</td><td>−10.7 dB</td><td>−10.7 dB</td></tr><tr><td>LNA typical NF @ 3.5 GHz</td><td>2.80 dB</td><td>2.80 dB</td></tr><tr><td>IIP3 typ／ss 85 °C／ff −40 °C</td><td>−9.42／−8.83／−10.97 dBm</td><td>同左（測試平台不含走線，是電路層級）</td></tr><tr><td>VCO 調諧範圍（V_TUNE 0–1.8 V）</td><td>—</td><td>typ 3.47–3.93、ss 3.37–3.78、ff 3.57–4.08 GHz，都涵蓋 3.600 GHz</td></tr></table>
+<p><b>縮了 21% 的面積，訊號路徑的表現幾乎沒變。</b> 原因是這次只搬了 LO 鏈的<b>輸出段</b>（LPF、Wilkinson、焊墊）。混頻器的 LO 直接取自 VCO 的共振腔，和 buffer 之後的走線無關；VCO、LNA、混頻器本身都沒動。真正會變的是 lo1／lo2 送出晶片的功率和匹配，目前的測試平台沒有量，列為第七章項目。</p>
+<h3>5.6 為什麼停在 2.19 mm²</h3>
+<p>晶粒寬度現在被「Wilkinson 兩臂 + 右緣焊墊」卡住，再縮只能砍高度。要到 2.0 mm²，得把 LNA 上方那排 vdd18 decap 搬走、上緣焊墊整排下移約 130 µm——這會動到 LNA 的電源網路，要重驗 S11 和 NF。v3 的必達目標（≤ 2.2 mm²）已經達成，這一步留給第七章。</p>
+<hr>
+<h2>6. v3 規格總表</h2>
+<table><tr><th>規格</th><th>目標</th><th>第四章</th><th>v2</th><th>v3</th><th></th></tr><tr><td>頻段 S11 &lt; −10 dB（3.3–3.8 GHz，六角落）</td><td>全部涵蓋</td><td>ff 角不涵蓋 3.3 GHz</td><td>最差 −10.7 dB</td><td>最差 −10.7 dB</td><td>✔</td></tr><tr><td>LNA NF（typical）</td><td>—</td><td>2.57 dB（沒有 ESD）</td><td>2.80 dB</td><td>2.80 dB</td><td></td></tr><tr><td>系統 CG（typical 27 °C）</td><td>≥ 25 dB</td><td>28.8 dB</td><td>24.8 dB ✘</td><td><b>25.12 dB</b></td><td>✔</td></tr><tr><td>系統 CG（15 角落最差）</td><td>—</td><td>−8.4 dB</td><td>19.4 dB</td><td>19.65 dB</td><td>✔</td></tr><tr><td>IIP3（typical）</td><td>≥ −11 dBm</td><td>−14.8 dBm</td><td>−9.1 dBm</td><td>−9.42 dBm</td><td>✔</td></tr><tr><td>IIP3（最差角落 ff −40 °C）</td><td>≥ −11 dBm</td><td>—</td><td>−10.5 dBm</td><td>−10.97 dBm</td><td>✔（餘裕 0.03 dB）</td></tr><tr><td>系統 SSB NF（typical）</td><td>—</td><td>—</td><td>—</td><td>6.85 dB（模擬，v2）／6.99 dB（手算）</td><td>參考</td></tr><tr><td>LO 鎖定（15 角落）</td><td>全部</td><td>—</td><td>全部</td><td>全部</td><td>✔</td></tr><tr><td>ESD</td><td>有</td><td>無</td><td>RF 雙二極體</td><td>RF 雙二極體＋VDD18 箝位（電路驗證）</td><td>部分</td></tr><tr><td>晶粒面積</td><td>≤ 2.2 mm²</td><td>2.79 mm²</td><td>2.79 mm²</td><td><b>2.19 mm²</b></td><td>✔</td></tr><tr><td>LVS／DRC</td><td>clean</td><td>LVS-lite</td><td>match／4 處 MSLOT</td><td>match／3 處 MSLOT</td><td>✔（MSLOT 留給填充）</td></tr></table>
+<hr>
+<h2>7. 總結：這一章學到的事</h2>
+<table><tr><th>題目</th><th>學到的</th></tr><tr><td>A</td><td>一個元件同時影響兩個規格時，兩個都要<b>在角落上</b>看；限制條件常常在最冷、最快的角落</td></tr><tr><td>B</td><td>Friis 公式要配合真實的介面（電壓增益、鏡像摺疊）；模擬和手算剛好對上時，更要拆開看</td></tr><tr><td>C</td><td>ESD 是一條<b>完整的電流路徑</b>，路徑上 2.5 µm 寬的金屬帶也是元件；RC 時間常數要同時滿足「ESD 期間導通」和「上電不誤觸發」</td></tr><tr><td>D</td><td>縮面積先<b>量化空白</b>；在寫死座標的產生器裡，只動一側、每步 LVS；自動鋪銅要記得給新元件禁區</td></tr><tr><td>審核</td><td>讓另一個模型審核計畫和佈局，抓到了「GF180 沒有 1.8 V 元件」「上電斜坡和 RC 同級一定會誤觸發」「間距規則比現況還嚴」「LO 路徑回折」這類自己容易忽略的錯</td></tr></table>
+<hr>
+<h2>8. 還沒做的（第七章的題目）</h2>
+<ol><li><b>箝位的佈局</b>：多指 BigFET、280 kΩ 電阻、反相器鏈；同時把二極體到 VDD18 的 Metal4 帶加寬到 20 µm，並把箝位放在 RF 焊墊旁。</li><li><b>2.0 mm²</b>：搬走 vdd18 decap、上緣焊墊下移，重驗 LNA。</li><li><b>MSLOT 開槽與密度填充</b>：填充要避開電感，否則電感的集總模型不成立。</li><li><b>R_DEG 180 Ω 的系統 NF</b>，以及把 LNA 雜訊完整放進暫態雜訊模擬。</li><li><b>lo1／lo2 的輸出功率與匹配</b>：Wilkinson 搬家後 CW、CF2 可能要微調；電感互耦需要電磁模擬。</li><li><b>I/Q 混頻器</b>（第五章題目 6）：架構改版。</li></ol>
+<hr>
+<h2>附錄：本章的模擬紀錄</h2>
+<table><tr><th>紀錄</th><th>內容</th></tr><tr><td><code>data/rdeg_sweep.jsonl</code>、<code>logs/rdeg_sweep.log</code></td><td>題目 A：R_DEG 掃描</td></tr><tr><td><code>data/corner_lock.jsonl</code>、<code>logs/corners_v3r180_summary.txt</code></td><td>題目 A：R_DEG 180 Ω 的 15 角落（v2 佈局）</td></tr><tr><td><code>data/nf_v2.json</code>、<code>data/nf_decomp_v2.json</code></td><td>題目 B：系統 NF 與分解</td></tr><tr><td><code>data/clamp_*.json</code>、<code>logs/clamp_*.log</code></td><td>題目 C：箝位</td></tr><tr><td><code>data/area_v2.json</code>、<code>data/area_v3.json</code></td><td>題目 D：區塊面積</td></tr><tr><td><code>lvs/report.txt</code>、<code>logs/chip_drc_v3_main.*</code></td><td>題目 D：LVS、DRC</td></tr><tr><td><code>data/post_v3.json</code>、<code>logs/post_v3_*.log</code></td><td>題目 D：佈局後模擬</td></tr><tr><td><code>gds/rx5g_top_v3.gds</code></td><td>v3 佈局</td></tr></table></body></html>

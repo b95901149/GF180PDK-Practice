@@ -1,0 +1,45 @@
+
+Note: No compatibility mode selected!
+
+
+Circuit: * clamp_hbm_w2000_mim_l0.28_s20_near_typical
+
+Doing analysis at TEMP = 27.000000 and TNOM = 27.000000
+
+Using SPARSE 1.3 as Direct Linear Solver
+
+Initial Transient Solution
+--------------------------
+
+Node                                   Voltage
+----                                   -------
+pad                               -2.39011e-15
+e1                                -2.99192e-15
+n1                                -2.99192e-15
+e2                                -2.99192e-15
+n2                                -2.99192e-15
+e3                                -2.99192e-15
+n3                                -2.99192e-15
+e4                                -2.99192e-15
+n4                                -2.99192e-15
+vtap                              -2.99192e-15
+bank                              -2.99192e-15
+cdl                               -2.99192e-15
+vc                                -2.99192e-15
+xclamp.xr.11                      -2.99192e-15
+xclamp.xr.21                      -2.99192e-15
+xclamp.a                          -2.99192e-15
+xclamp.n1                         -3.87903e-16
+xclamp.n2                         -3.33736e-16
+xclamp.n3                         -8.28487e-15
+vsns#branch                        3.63453e-27
+
+
+No. of Data Rows : 20301
+vpad_pk             =  7.877305e+00 at=  1.037500e-08
+vdiode_pk           =  3.915746e+00 at=  1.107500e-08
+vtap_pk             =  3.913230e+00 at=  1.132500e-08
+vbank_pk            =  3.905125e+00 at=  1.252500e-08
+iclamp_pk           =  1.283873e+00 at=  1.107500e-08
+vclamp_pk           =  3.915746e+00 at=  1.107500e-08
+ngspice-45.2 done

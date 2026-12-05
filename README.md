@@ -30,6 +30,8 @@
 | **LNA 設計**（ch3）：手算起點 → 最佳化 → 佈局後修正。 | **v2 改善**（ch5）：15 個製程角的佈局後模擬。 |
 | ![esd](assets/img/c5_esd.png) | ![chip5](assets/img/c5_chip.png) |
 | **RF 輸入 ESD 保護**（ch5）。 | **v2 全晶片**（ch5）：全晶片 LVS match。 |
+| ![](assets/img/c6_fp.png) | ![](assets/img/c6_chip.png) |
+| **v3 平面規劃**（ch6）：2.79 → 2.19 mm²。 | **v2 與 v3 同比例佈局**（ch6）：LVS match。 |
 
 ## 課程內容
 
@@ -41,8 +43,9 @@
 | ch3 | RX-5G LNA 設計實戰 | [md](chapters/03-lna-design/GUIDE_LNA_Design.md) · [pdf](chapters/03-lna-design/GUIDE_LNA_Design.pdf) | [▶ YouTube](https://youtu.be/4gvlmiyZvYQ) |
 | ch4 | RX-5G 接收前端系統專案（12 步） | [md](chapters/04-rx5g-system/GUIDE_RX5G_System.md) · [pdf](chapters/04-rx5g-system/GUIDE_RX5G_System.pdf) | [▶ YouTube](https://youtu.be/UiMsoICPFAQ) |
 | ch5 | 改善計畫：七個問題到 v2 晶片 | [md](chapters/05-rx5g-improve/GUIDE_RX5G_Improve.md) · [pdf](chapters/05-rx5g-improve/GUIDE_RX5G_Improve.pdf) | [▶ YouTube](https://youtu.be/5IbNAnoHK3Y) |
+| ch6 | v3：補增益、算雜訊、加箝位、縮面積 | [md](chapters/06-rx5g-v3/GUIDE_RX5G_v3.md) · [pdf](chapters/06-rx5g-v3/GUIDE_RX5G_v3.pdf) | （影片待製作） |
 
-建議順序 ch1 → ch2 → ch3 → ch4 → ch5；ch0 是整件事的起點，想先確認「開源模擬可不可信」可先讀。
+建議順序 ch1 → ch2 → ch3 → ch4 → ch5 → ch6；ch0 是整件事的起點，想先確認「開源模擬可不可信」可先讀。
 
 ## Claude 資源耗用
 
@@ -66,9 +69,12 @@ ch1–ch5 教材由一個連續的 Claude Opus 5.5 對話完成（2026-12-04 20:
 | ch3 | $6.75 | $0.17–0.19（NT$5–6） | 約 0.2% |
 | ch4 | $21.45 | $0.54–0.61（NT$17–20） | 約 0.5% |
 | ch5 | $33.57 | $0.84–0.96（NT$27–31） | 約 0.9% |
-| **ch1–ch5 合計** | **$87.35** | **$2.18–2.50（NT$70–80）** | **2.2–2.5%** |
+| ch6（多模型，見下） | $18.22 | $0.46–0.52（NT$15–17） | 約 0.5% |
+| **ch1–ch6 合計** | **$105.57** | **$2.64–3.02（NT$84–97）** | **2.6–3.0%** |
 | RX-5G 前置設計（估算，約等於一次 ch4） | ~$21.45 | ~$0.54–0.61（NT$17–20） | ~0.5% |
-| **含估算總計** | **~$108.80** | **~$2.72–3.11** | **~2.7–3.1%** |
+| **含估算總計** | **~$127.02** | **~$3.18–3.63（NT$102–116）** | **~3.2–3.6%** |
+
+ch6 起改成多模型分工：Opus 5.5 主筆（計畫、佈局、報告、網頁）；Fable 5.2 medium 審核計畫書、初版平面圖與初版佈局；Sonnet 5.5 撰寫並執行模擬自動化與出圖；Haiku 5.5 批次跑佈局後驗證。ch6 的 API 等值：Opus $8.07、Fable $5.46、Sonnet $4.62、Haiku $0.07（各依其牌價）。實測：做 ch6 期間帳號每週用量（所有模型）由 69% 升到約 71%。
 
 5 小時視窗檢查（[tools/claude_windows.py](tools/claude_windows.py)）：ch1–ch5 落在 3 個視窗（第 3 個只是收尾），最重的一個約 $59 API 等值，約占訂閱每週價值的 6–7%，用量合理。以上都是估計，不是帳單；ch0 與 RX-5G 前置設計沒有對話紀錄，RX-5G 一列為估算值。方法、欄位意義與限制見 [docs/USAGE.md](docs/USAGE.md)；統計腳本 [tools/claude_usage.py](tools/claude_usage.py)。
 

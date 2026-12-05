@@ -1,0 +1,12 @@
+  m1    gm=21.47 mS gamma=0.51 Sid=1.795e-22
+  m2    gm=13.99 mS gamma=0.52 Sid=1.169e-22
+  mrf1  gm=7.73 mS gamma=0.54 Sid=6.873e-23
+  mrf2  gm=7.73 mS gamma=0.54 Sid=6.872e-23
+  mtma  gm=2.83 mS gamma=0.87 Sid=4.265e-23
+  mtmb  gm=2.83 mS gamma=0.87 Sid=4.265e-23
+  mlo1  gm=2.57 mS gamma=0.65 Sid=4.187e-23
+  mlo2  gm=2.57 mS gamma=0.65 Sid=4.187e-23
+  mlo3  gm=2.57 mS gamma=0.65 Sid=4.187e-23
+  mlo4  gm=2.57 mS gamma=0.65 Sid=4.187e-23
+lna-only netlist: 50 noise sources kept (full: 73)
+F_lna_chain=2.069 (3.16 dB)  F_total=4.842  mixer term=2.773

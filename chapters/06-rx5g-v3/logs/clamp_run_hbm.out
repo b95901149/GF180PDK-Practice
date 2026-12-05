@@ -1,0 +1,14 @@
+HBM noclamp strap 2.5: pad 11.38  diode-end 10.47  tap 10.47 V
+HBM W=1000 strap 2.5 far: pad 9.96  clampnode 4.92  diode-end 7.01  tap 4.92  Iclamp 0.65 A
+HBM W=2000 strap 2.5 far: pad 9.67  clampnode 2.73  diode-end 6.39  tap 2.73  Iclamp 0.77 A
+HBM W=4000 strap 2.5 far: pad 9.47  clampnode 2.00  diode-end 5.98  tap 2.00  Iclamp 0.85 A
+HBM W=1000 strap 2.5 near: pad 9.14  clampnode 5.32  diode-end 5.32  tap 5.31  Iclamp 0.96 A
+HBM W=2000 strap 2.5 near: pad 8.30  clampnode 3.76  diode-end 3.76  tap 3.75  Iclamp 1.22 A
+HBM W=4000 strap 2.5 near: pad 7.28  clampnode 2.48  diode-end 2.48  tap 2.46  Iclamp 1.31 A
+HBM noclamp strap 20.0: pad 11.39  diode-end 10.49  tap 10.49 V
+HBM W=1000 strap 20.0 far: pad 9.15  clampnode 5.38  diode-end 5.89  tap 5.38  Iclamp 0.96 A
+HBM W=2000 strap 20.0 far: pad 8.31  clampnode 3.76  diode-end 4.49  tap 3.76  Iclamp 1.22 A
+HBM W=4000 strap 20.0 far: pad 7.30  clampnode 2.48  diode-end 3.27  tap 2.48  Iclamp 1.32 A
+HBM W=1000 strap 20.0 near: pad 8.96  clampnode 5.56  diode-end 5.56  tap 5.56  Iclamp 1.03 A
+HBM W=2000 strap 20.0 near: pad 7.88  clampnode 3.92  diode-end 3.92  tap 3.91  Iclamp 1.28 A
+HBM W=4000 strap 20.0 near: pad 6.53  clampnode 2.48  diode-end 2.48  tap 2.48  Iclamp 1.32 A

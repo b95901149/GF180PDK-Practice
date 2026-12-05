@@ -108,7 +108,7 @@
 
     <section id="usage" aria-labelledby="usage-h">
       <div class="sec-head"><span class="idx">04</span><h2 id="usage-h">Claude 資源耗用</h2>
-        <p>ch1–ch5 教材由連續的 Claude Opus 5.5 對話產出。下表是從對話紀錄統計的 token 數，並依 Claude API 牌價換算成「等值金額」，再依作者實測的訂閱價值倍率（約 35–40 倍）反推實際花費，對照每月 $100 的訂閱方案。ch0 與更早的 RX-5G 設計在另一台電腦完成，沒有紀錄；RX-5G 一列是依作者體感（約等於一次 ch4）的估算。</p></div>
+        <p>ch1–ch5 教材由連續的 Claude Opus 5.5 對話產出；ch6 起改成多模型分工：Opus 5.5 主筆，Fable 5.2 審核計畫與佈局，Sonnet／Haiku 跑模擬自動化。下表是從對話紀錄統計的 token 數，並依 Claude API 牌價換算成「等值金額」，再依作者實測的訂閱價值倍率（約 35–40 倍）反推實際花費，對照每月 $100 的訂閱方案。ch0 與更早的 RX-5G 設計在另一台電腦完成，沒有紀錄；RX-5G 一列是依作者體感（約等於一次 ch4）的估算。</p></div>
       <div class="table-wrap"><table id="ut"></table></div>
       <p id="winnote"></p>
       <p><a href="docs/USAGE.md">完整說明與統計方法 →</a></p>
@@ -187,7 +187,7 @@ $('tabs').innerHTML =
 const nVid = CH.filter(c => c.yt).length, tot = (S.usage && S.usage.total_opus) || null;
 $('stats').innerHTML = [
   [CH.length, '份圖文教材'], [nVid, '支配音影片'], [PL.length, '章規劃中'],
-  tot ? [fmt(tot.calls), '次 Claude 呼叫（ch1–ch5）'] : null
+  tot ? [fmt(tot.calls), '次 Claude 呼叫（ch1–ch6）'] : null
 ].filter(Boolean).map(s => `<div><b>${s[0]}</b><span>${s[1]}</span></div>`).join('');
 
 /* ---------- course cards ---------- */
@@ -224,7 +224,8 @@ const G = [
   ['c2_layout','02','共源極放大級佈局（KLayout）'],['c2_chip','02','含 seal ring 與金屬填充的整顆晶片'],['c2_lvs','02','LVS 比對通過'],
   ['c3_gain','03','LNA 增益與匹配'],['c3_layout','03','LNA 佈局'],
   ['c4_block','04','接收前端系統方塊圖'],['c4_chip','04','全晶片佈局 1.86 × 1.50 mm'],['c4_spec','04','系統規格達成情形'],
-  ['c5_corners','05','v2 在 15 個製程角的模擬'],['c5_esd','05','RF 輸入 ESD 保護'],['c5_chip','05','v2 全晶片']
+  ['c5_corners','05','v2 在 15 個製程角的模擬'],['c5_esd','05','RF 輸入 ESD 保護'],['c5_chip','05','v2 全晶片'],
+  ['c6_fp','06','v2 → v3 平面規劃（2.79 → 2.19 mm²）'],['c6_chip','06','v2 與 v3 同比例佈局'],['c6_wilk','06','v3 橫放的 Wilkinson 與 GSGSG 焊墊']
 ];
 $('gal').innerHTML = G.map(([f, n, cap]) => `
   <figure>
@@ -245,8 +246,8 @@ $('gal').innerHTML = G.map(([f, n, cap]) => `
     '<thead><tr><th scope="col">章</th><th scope="col">呼叫次數</th><th scope="col">輸出 tokens</th><th scope="col">寫入快取</th><th scope="col">讀取快取</th><th scope="col">API 等值</th><th scope="col">推估實際花費（USD／NT$）</th><th scope="col">占月費 $100</th></tr></thead>' +
     '<tbody>' + rows.map(c => `<tr><td><a href="#ch${c.n}">ch${+c.n} ${esc(c.label||'')}</a></td>${cell(c.usage)}<td>${usd(c.usage.cost)}</td><td>${real(c.usage.cost)}</td><td>${pct(c.usage.cost)}</td></tr>`).join('') +
     (K ? `<tr><td>RX-5G 前置設計（估算）</td><td colspan="4">依作者體感約等於一次 ch4，無紀錄</td><td>${usd(K.rx5g_est)}</td><td>${real(K.rx5g_est)}</td><td>${pct(K.rx5g_est)}</td></tr>` : '') + '</tbody>' +
-    (tot && K ? `<tfoot><tr><td>ch1–ch5 合計</td>${cell(tot)}<td>${usd(K.total)}</td><td>${real(K.total)}</td><td>${pct(K.total)}</td></tr><tr><td>含 RX-5G 估算總計</td><td colspan="4"></td><td>${usd(K.grand)}</td><td>${real(K.grand)}</td><td>${pct(K.grand)}</td></tr></tfoot>` : '') +
-    '<caption>單位：tokens；API 等值依 Opus 5.5 牌價（輸入 $4／輸出 $20／快取寫入 $8（1 小時）／快取讀取 $0.20，每百萬 tokens）。「推估實際花費」＝API 等值 ÷ 35–40（作者實測訂閱價值約為月費的 35–40 倍），新台幣以 1 USD ≈ NT$32 換算（假設匯率）。作者使用 $100／月訂閱方案（約 NT$3,200）。</caption>';
+    (tot && K ? `<tfoot><tr><td>ch1–ch6 合計</td>${cell(tot)}<td>${usd(K.total)}</td><td>${real(K.total)}</td><td>${pct(K.total)}</td></tr><tr><td>含 RX-5G 估算總計</td><td colspan="4"></td><td>${usd(K.grand)}</td><td>${real(K.grand)}</td><td>${pct(K.grand)}</td></tr></tfoot>` : '') +
+    '<caption>單位：tokens；API 等值依 Opus 5.5 牌價（輸入 $4／輸出 $20／快取寫入 $8（1 小時）／快取讀取 $0.20，每百萬 tokens）。「推估實際花費」＝API 等值 ÷ 35–40（作者實測訂閱價值約為月費的 35–40 倍），新台幣以 1 USD ≈ NT$32 換算（假設匯率）。作者使用 $100／月訂閱方案（約 NT$3,200）。ch6 起改為多模型分工（Opus 主筆、Fable 審核、Sonnet／Haiku 跑模擬），各依其牌價計算，明細見 docs/USAGE.md。</caption>';
 })();
 
 (function(){const K=S.usage&&S.usage.cost;if(!K||!K.windows)return;const w=K.windows,mx=Math.max(...w.map(x=>x.usd));

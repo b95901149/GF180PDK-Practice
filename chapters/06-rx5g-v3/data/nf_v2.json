@@ -1,0 +1,59 @@
+{
+  "rdeg": 200.0,
+  "band": "n78 3.3-3.8 GHz, RF 3.5 GHz, typical 27 C, ideal LO at v2 tank amplitude",
+  "sim_nf_ssb_dB": 6.849909027143363,
+  "sim_nf_scatter_dB": "+1.41 / -2.11 (1 sigma, PSD estimator)",
+  "sim_cg_dB": 24.585568005107376,
+  "sim_image_cg_dB": 21.296242282396204,
+  "hand_nf_dB": {
+    "mid": 6.9857249972088695,
+    "low": 6.448726633811239,
+    "high": 7.463571382406963,
+    "note": "low/high: LO-quad channel noise 0 / 100 % into the IF load"
+  },
+  "inputs": {
+    "lna_nf_sp_dB": 2.79894594,
+    "lna_s21_dB": 4.701105412709426,
+    "lna_voltage_gain_dB_vs_halfEMF": 23.81900187195162,
+    "av_lnaout_per_EMF": 7.761043148064609,
+    "mixer_gain_nf_bench_dB": 0.3832830665778779,
+    "image_ratio_r": 0.4688861748631226,
+    "gm_rf_S": 0.007732893,
+    "sid_rf": 6.87254555874847e-23,
+    "sid_lo": 4.18718033068905e-23,
+    "gm_sig_diff_S": 0.0021803811143506027,
+    "gate_divider_k": 0.45009601841628266,
+    "r_if_diff_load": 1748.2784361121428
+  },
+  "itemized_hand_calc": {
+    "lna_alone_dB": 2.79894594,
+    "plus_image_folding_dB": 4.468827372755366,
+    "image_folding_cost_dB": 1.6698814327553664,
+    "plus_mixer_dB": 6.9857249972088695,
+    "mixer_cost_dB": 2.5168976244535033,
+    "mixer_split_F": {
+      "pair": 1.1101610082057196,
+      "load": 0.5060232795659364,
+      "lo_quad_at_50pct": 0.5810156889835325
+    }
+  },
+  "simplified_variants_dB": {
+    "no_image_term": 6.130166485648251,
+    "power_friis_with_S21_and_full_x2_image": 16.870216483933135,
+    "note": "power_friis...: LNA gain taken as S21 into 50 ohm instead of the lnaout voltage gain"
+  },
+  "sim_decomposition": {
+    "F_source_plus_lna_chain_dB": 3.157299211468744,
+    "F_total_dB": 6.849909027143363,
+    "mixer_term_F": 2.7727678855358526,
+    "hand_F_lna_chain_dB": 4.468827372755366,
+    "hand_mixer_term_F": 2.1971999767551886,
+    "se_lna_chain": 0.17532347546997948
+  },
+  "gap_dB": {
+    "total_sim_minus_hand": -0.13581597006550616,
+    "lna_chain_sim_minus_hand": -1.3115281612866223,
+    "mixer_term_sim_minus_hand_F": 0.575567908780664
+  },
+  "sim_nf_if_lna_noise_fully_injected_dB": 7.459326565389205
+}

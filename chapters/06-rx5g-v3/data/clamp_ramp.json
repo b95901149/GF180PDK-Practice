@@ -1,0 +1,134 @@
+[
+ {
+  "ipk": 0.1835253,
+  "ipk_ramp": 0.1829409,
+  "iend": 4.511398e-10,
+  "wbig": 1000,
+  "tramp": 1e-06,
+  "corner": "typical",
+  "temp": 27.0,
+  "cap": "mim",
+  "lbig": 0.28
+ },
+ {
+  "ipk": 3.19076e-06,
+  "ipk_ramp": 3.19076e-06,
+  "iend": 4.511294e-10,
+  "wbig": 1000,
+  "tramp": 1e-05,
+  "corner": "typical",
+  "temp": 27.0,
+  "cap": "mim",
+  "lbig": 0.28
+ },
+ {
+  "ipk": 1.331155e-07,
+  "ipk_ramp": 1.331155e-07,
+  "iend": 4.511282e-10,
+  "wbig": 1000,
+  "tramp": 0.0001,
+  "corner": "typical",
+  "temp": 27.0,
+  "cap": "mim",
+  "lbig": 0.28
+ },
+ {
+  "ipk": 1.067326e-08,
+  "ipk_ramp": 1.067326e-08,
+  "iend": 4.511281e-10,
+  "wbig": 1000,
+  "tramp": 0.001,
+  "corner": "typical",
+  "temp": 27.0,
+  "cap": "mim",
+  "lbig": 0.28
+ },
+ {
+  "ipk": 0.3670206,
+  "ipk_ramp": 0.3659208,
+  "iend": 8.986541e-10,
+  "wbig": 2000,
+  "tramp": 1e-06,
+  "corner": "typical",
+  "temp": 27.0,
+  "cap": "mim",
+  "lbig": 0.28
+ },
+ {
+  "ipk": 5.722215e-06,
+  "ipk_ramp": 5.722215e-06,
+  "iend": 8.986431e-10,
+  "wbig": 2000,
+  "tramp": 1e-05,
+  "corner": "typical",
+  "temp": 27.0,
+  "cap": "mim",
+  "lbig": 0.28
+ },
+ {
+  "ipk": 2.186912e-07,
+  "ipk_ramp": 2.186912e-07,
+  "iend": 8.986419e-10,
+  "wbig": 2000,
+  "tramp": 0.0001,
+  "corner": "typical",
+  "temp": 27.0,
+  "cap": "mim",
+  "lbig": 0.28
+ },
+ {
+  "ipk": 1.667328e-08,
+  "ipk_ramp": 1.667328e-08,
+  "iend": 8.986419e-10,
+  "wbig": 2000,
+  "tramp": 0.001,
+  "corner": "typical",
+  "temp": 27.0,
+  "cap": "mim",
+  "lbig": 0.28
+ },
+ {
+  "ipk": 0.7339985,
+  "ipk_ramp": 0.7319136,
+  "iend": 1.795483e-09,
+  "wbig": 4000,
+  "tramp": 1e-06,
+  "corner": "typical",
+  "temp": 27.0,
+  "cap": "mim",
+  "lbig": 0.28
+ },
+ {
+  "ipk": 1.089525e-05,
+  "ipk_ramp": 1.089525e-05,
+  "iend": 1.79547e-09,
+  "wbig": 4000,
+  "tramp": 1e-05,
+  "corner": "typical",
+  "temp": 27.0,
+  "cap": "mim",
+  "lbig": 0.28
+ },
+ {
+  "ipk": 3.906007e-07,
+  "ipk_ramp": 3.906007e-07,
+  "iend": 1.795469e-09,
+  "wbig": 4000,
+  "tramp": 0.0001,
+  "corner": "typical",
+  "temp": 27.0,
+  "cap": "mim",
+  "lbig": 0.28
+ },
+ {
+  "ipk": 2.873072e-08,
+  "ipk_ramp": 2.873072e-08,
+  "iend": 1.795469e-09,
+  "wbig": 4000,
+  "tramp": 0.001,
+  "corner": "typical",
+  "temp": 27.0,
+  "cap": "mim",
+  "lbig": 0.28
+ }
+]

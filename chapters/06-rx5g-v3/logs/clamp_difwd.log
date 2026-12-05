@@ -1,0 +1,24 @@
+
+Note: No compatibility mode selected!
+
+
+Circuit: * clamp_difwd
+
+Doing analysis at TEMP = 27.000000 and TNOM = 27.000000
+
+Using SPARSE 1.3 as Direct Linear Solver
+
+No. of Data Rows : 7
+                                 * clamp_difwd
+                                 DC transfer characteristic  Sat Dec  5 14:24:08  2026
+--------------------------------------------------------------------------------
+Index   i-sweep         v(a)            
+--------------------------------------------------------------------------------
+0	1.000000e-03	8.612460e-01	
+1	2.010000e-01	1.533260e+00	
+2	4.010000e-01	1.969626e+00	
+3	6.010000e-01	2.389978e+00	
+4	8.010000e-01	2.805102e+00	
+5	1.001000e+00	3.216519e+00	
+6	1.201000e+00	3.625875e+00	
+ngspice-45.2 done

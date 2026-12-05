@@ -1,0 +1,16 @@
+ff         -40C VT=0.4585 LO=3.5998 CG= 28.37 LNA=25.20 mix= 3.17 LOpk=0.776 locked=True
+ff          27C VT=0.5400 LO=3.6013 CG= 25.82 LNA=24.08 mix= 1.74 LOpk=0.719 locked=True
+ff          85C VT=0.6054 LO=3.6008 CG= 23.83 LNA=23.16 mix= 0.68 LOpk=0.664 locked=True
+fs         -40C VT=0.6709 LO=3.6001 CG= 27.65 LNA=25.65 mix= 2.01 LOpk=0.726 locked=True
+fs          27C VT=0.7383 LO=3.6001 CG= 25.85 LNA=24.39 mix= 1.46 LOpk=0.679 locked=True
+fs          85C VT=0.7950 LO=3.6001 CG= 23.74 LNA=23.37 mix= 0.37 LOpk=0.632 locked=True
+sf         -40C VT=0.6040 LO=3.5991 CG= 26.71 LNA=24.49 mix= 2.22 LOpk=0.720 locked=True
+sf          27C VT=0.6793 LO=3.5993 CG= 23.95 LNA=23.00 mix= 0.95 LOpk=0.653 locked=True
+sf          85C VT=0.7402 LO=3.5996 CG= 21.26 LNA=21.80 mix=-0.54 LOpk=0.589 locked=True
+ss         -40C VT=0.8391 LO=3.6018 CG= 24.42 LNA=23.86 mix= 0.55 LOpk=0.692 locked=True
+ss          27C VT=0.9060 LO=3.5987 CG= 22.28 LNA=22.23 mix= 0.05 LOpk=0.632 locked=True
+ss          85C VT=0.9738 LO=3.6008 CG= 19.68 LNA=20.95 mix=-1.27 LOpk=0.569 locked=True
+typical    -40C VT=0.6352 LO=3.6002 CG= 27.36 LNA=25.11 mix= 2.25 LOpk=0.725 locked=True
+typical     27C VT=0.7063 LO=3.6001 CG= 25.12 LNA=23.76 mix= 1.36 LOpk=0.671 locked=True
+typical     85C VT=0.7656 LO=3.6002 CG= 22.68 LNA=22.64 mix= 0.03 LOpk=0.616 locked=True
+n=15 all_locked=True CG min=19.68 max=28.37

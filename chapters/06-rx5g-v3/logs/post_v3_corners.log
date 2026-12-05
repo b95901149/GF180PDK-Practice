@@ -1,0 +1,100 @@
+﻿v3 ff          85C VT=0.500  LO=3.5528 GHz  IF=  52.8 MHz  CG= 23.99 dB (LNA 23.15 + mixer  0.84)  LO,pk=0.651 V  I=3.77/9.95/3.27 mA
+v3 sf          27C VT=0.700  LO=3.6087 GHz  IF= 108.7 MHz  CG= 23.29 dB (LNA 23.00 + mixer  0.29)  LO,pk=0.656 V  I=3.45/8.59/2.97 mA
+v3 typical     27C VT=0.700  LO=3.5970 GHz  IF=  97.0 MHz  CG= 24.31 dB (LNA 23.76 + mixer  0.55)  LO,pk=0.669 V  I=3.55/9.24/3.04 mA
+v3 ff         -40C VT=0.400  LO=3.5761 GHz  IF=  76.1 MHz  CG= 28.67 dB (LNA 25.17 + mixer  3.50)  LO,pk=0.768 V  I=3.64/11.02/3.40 mA
+v3 ff          27C VT=0.450  LO=3.5625 GHz  IF=  62.5 MHz  CG= 25.81 dB (LNA 24.07 + mixer  1.74)  LO,pk=0.707 V  I=3.72/10.42/3.32 mA
+v3 ss          27C VT=1.100  LO=3.6407 GHz  IF= 140.7 MHz  CG= 20.68 dB (LNA 22.23 + mixer -1.55)  LO,pk=0.655 V  I=3.42/8.05/2.79 mA
+v3 sf         -40C VT=0.650  LO=3.6186 GHz  IF= 118.6 MHz  CG= 25.64 dB (LNA 24.50 + mixer  1.14)  LO,pk=0.727 V  I=3.37/9.30/3.04 mA
+v3 ss          85C VT=1.200  LO=3.6381 GHz  IF= 138.1 MHz  CG= 17.38 dB (LNA 20.94 + mixer -3.57)  LO,pk=0.590 V  I=3.47/7.59/2.73 mA
+v3 ss         -40C VT=1.000  LO=3.6428 GHz  IF= 142.8 MHz  CG= 22.28 dB (LNA 23.88 + mixer -1.60)  LO,pk=0.714 V  I=3.34/8.70/2.85 mA
+v3 fs         -40C VT=0.600  LO=3.5692 GHz  IF=  69.2 MHz  CG= 28.28 dB (LNA 25.60 + mixer  2.68)  LO,pk=0.721 V  I=3.59/10.20/3.14 mA
+v3 fs          85C VT=0.700  LO=3.5533 GHz  IF=  53.3 MHz  CG= 24.44 dB (LNA 23.36 + mixer  1.08)  LO,pk=0.621 V  I=3.72/9.30/3.05 mA
+v3 sf          85C VT=0.750  LO=3.6043 GHz  IF= 104.3 MHz  CG= 21.01 dB (LNA 21.80 + mixer -0.80)  LO,pk=0.590 V  I=3.51/8.09/2.90 mA
+v3 fs          27C VT=0.650  LO=3.5591 GHz  IF=  59.1 MHz  CG= 26.90 dB (LNA 24.37 + mixer  2.53)  LO,pk=0.671 V  I=3.67/9.71/3.09 mA
+v3 typical    -40C VT=0.600  LO=3.5848 GHz  IF=  84.8 MHz  CG= 27.84 dB (LNA 25.10 + mixer  2.74)  LO,pk=0.720 V  I=3.47/9.87/3.10 mA
+v3 typical     85C VT=0.750  LO=3.5924 GHz  IF=  92.4 MHz  CG= 21.66 dB (LNA 22.64 + mixer -0.98)  LO,pk=0.613 V  I=3.60/8.75/3.00 mA
+v3 typical    -40C VT=0.730  LO=3.6403 GHz  IF= 140.3 MHz  CG= 25.96 dB (LNA 25.14 + mixer  0.81)  LO,pk=0.740 V  I=3.47/9.87/3.10 mA
+v3 ff          85C VT=0.570  LO=3.5840 GHz  IF=  84.0 MHz  CG= 24.20 dB (LNA 23.16 + mixer  1.05)  LO,pk=0.660 V  I=3.77/9.95/3.27 mA
+v3 ss         -40C VT=1.100  LO=3.6575 GHz  IF= 157.5 MHz  CG= 21.42 dB (LNA 23.89 + mixer -2.47)  LO,pk=0.722 V  I=3.34/8.70/2.85 mA
+v3 sf          85C VT=0.890  LO=3.6676 GHz  IF= 167.6 MHz  CG= 17.61 dB (LNA 21.80 + mixer -4.19)  LO,pk=0.617 V  I=3.51/8.09/2.90 mA
+v3 ss          85C VT=1.300  LO=3.6429 GHz  IF= 142.9 MHz  CG= 16.98 dB (LNA 20.94 + mixer -3.97)  LO,pk=0.593 V  I=3.47/7.59/2.73 mA
+v3 sf          27C VT=0.850  LO=3.6726 GHz  IF= 172.6 MHz  CG= 19.98 dB (LNA 22.99 + mixer -3.02)  LO,pk=0.683 V  I=3.45/8.59/2.97 mA
+v3 sf         -40C VT=0.760  LO=3.6633 GHz  IF= 163.3 MHz  CG= 23.79 dB (LNA 24.51 + mixer -0.72)  LO,pk=0.742 V  I=3.37/9.30/3.04 mA
+v3 typical     27C VT=0.800  LO=3.6421 GHz  IF= 142.1 MHz  CG= 22.62 dB (LNA 23.77 + mixer -1.15)  LO,pk=0.685 V  I=3.55/9.24/3.04 mA
+v3 fs         -40C VT=0.720  LO=3.6211 GHz  IF= 121.1 MHz  CG= 26.76 dB (LNA 25.67 + mixer  1.08)  LO,pk=0.732 V  I=3.59/10.20/3.14 mA
+v3 ss          27C VT=1.180  LO=3.6484 GHz  IF= 148.4 MHz  CG= 19.89 dB (LNA 22.23 + mixer -2.34)  LO,pk=0.659 V  I=3.42/8.05/2.79 mA
+v3 ff         -40C VT=0.480  LO=3.6086 GHz  IF= 108.6 MHz  CG= 27.66 dB (LNA 25.20 + mixer  2.46)  LO,pk=0.779 V  I=3.64/11.02/3.40 mA
+v3 typical     85C VT=0.850  LO=3.6403 GHz  IF= 140.3 MHz  CG= 21.25 dB (LNA 22.64 + mixer -1.40)  LO,pk=0.629 V  I=3.60/8.75/3.00 mA
+v3 fs          85C VT=0.820  LO=3.6121 GHz  IF= 112.1 MHz  CG= 22.35 dB (LNA 23.37 + mixer -1.02)  LO,pk=0.635 V  I=3.72/9.30/3.05 mA
+v3 ff          27C VT=0.540  LO=3.6012 GHz  IF= 101.2 MHz  CG= 25.88 dB (LNA 24.08 + mixer  1.80)  LO,pk=0.719 V  I=3.72/10.42/3.32 mA
+LOCK v3 ff 27C  VT=0.540  locked=True  CG=25.88 dB
+v3 fs          27C VT=0.780  LO=3.6190 GHz  IF= 119.0 MHz  CG= 24.99 dB (LNA 24.40 + mixer  0.59)  LO,pk=0.683 V  I=3.67/9.71/3.09 mA
+v3 ff          85C VT=0.606  LO=3.6008 GHz  IF= 100.8 MHz  CG= 23.81 dB (LNA 23.16 + mixer  0.65)  LO,pk=0.664 V  I=3.77/9.95/3.27 mA
+LOCK v3 ff 85C  VT=0.606  locked=True  CG=23.81 dB
+v3 ss         -40C VT=0.709  LO=3.5553 GHz  IF=  55.3 MHz  CG= 26.97 dB (LNA 23.84 + mixer  3.12)  LO,pk=0.671 V  I=3.34/8.70/2.85 mA
+v3 typical    -40C VT=0.636  LO=3.6002 GHz  IF= 100.2 MHz  CG= 27.33 dB (LNA 25.11 + mixer  2.22)  LO,pk=0.725 V  I=3.47/9.87/3.10 mA
+LOCK v3 typical -40C  VT=0.636  locked=True  CG=27.33 dB
+v3 ss          85C VT=0.403  LO=3.3306 GHz  IF=-169.4 MHz  CG=-31.45 dB (LNA 21.03 + mixer -52.49)  LO,pk=0.448 V  I=3.47/7.59/2.73 mA
+v3 sf          85C VT=0.740  LO=3.5996 GHz  IF=  99.6 MHz  CG= 21.24 dB (LNA 21.80 + mixer -0.56)  LO,pk=0.588 V  I=3.51/8.09/2.90 mA
+LOCK v3 sf 85C  VT=0.740  locked=True  CG=21.24 dB
+v3 sf         -40C VT=0.604  LO=3.5991 GHz  IF=  99.1 MHz  CG= 26.69 dB (LNA 24.49 + mixer  2.20)  LO,pk=0.719 V  I=3.37/9.30/3.04 mA
+LOCK v3 sf -40C  VT=0.604  locked=True  CG=26.69 dB
+v3 fs         -40C VT=0.671  LO=3.6001 GHz  IF= 100.1 MHz  CG= 27.63 dB (LNA 25.65 + mixer  1.98)  LO,pk=0.725 V  I=3.59/10.20/3.14 mA
+LOCK v3 fs -40C  VT=0.671  locked=True  CG=27.63 dB
+v3 typical     27C VT=0.707  LO=3.6001 GHz  IF= 100.1 MHz  CG= 25.10 dB (LNA 23.76 + mixer  1.33)  LO,pk=0.670 V  I=3.55/9.24/3.04 mA
+LOCK v3 typical 27C  VT=0.707  locked=True  CG=25.10 dB
+v3 ss          27C VT=0.676  LO=3.5078 GHz  IF=   7.8 MHz  CG= 24.79 dB (LNA 22.09 + mixer  2.70)  LO,pk=0.589 V  I=3.42/8.05/2.79 mA
+v3 sf          27C VT=0.680  LO=3.5993 GHz  IF=  99.3 MHz  CG= 23.93 dB (LNA 23.00 + mixer  0.93)  LO,pk=0.653 V  I=3.45/8.59/2.97 mA
+LOCK v3 sf 27C  VT=0.680  locked=True  CG=23.93 dB
+v3 ff         -40C VT=0.459  LO=3.5998 GHz  IF=  99.8 MHz  CG= 28.33 dB (LNA 25.19 + mixer  3.14)  LO,pk=0.776 V  I=3.64/11.02/3.40 mA
+LOCK v3 ff -40C  VT=0.459  locked=True  CG=28.33 dB
+v3 typical     85C VT=0.766  LO=3.6002 GHz  IF= 100.2 MHz  CG= 22.66 dB (LNA 22.64 + mixer  0.01)  LO,pk=0.615 V  I=3.60/8.75/3.00 mA
+LOCK v3 typical 85C  VT=0.766  locked=True  CG=22.66 dB
+v3 fs          85C VT=0.795  LO=3.6001 GHz  IF= 100.1 MHz  CG= 23.71 dB (LNA 23.37 + mixer  0.35)  LO,pk=0.632 V  I=3.72/9.30/3.05 mA
+LOCK v3 fs 85C  VT=0.795  locked=True  CG=23.71 dB
+v3 fs          27C VT=0.739  LO=3.6001 GHz  IF= 100.1 MHz  CG= 25.82 dB (LNA 24.39 + mixer  1.43)  LO,pk=0.678 V  I=3.67/9.71/3.09 mA
+LOCK v3 fs 27C  VT=0.739  locked=True  CG=25.82 dB
+v3 ss         -40C VT=0.880  LO=3.6141 GHz  IF= 114.1 MHz  CG= 24.38 dB (LNA 23.87 + mixer  0.51)  LO,pk=0.698 V  I=3.34/8.70/2.85 mA
+v3 ss          85C VT=1.177  LO=3.6363 GHz  IF= 136.3 MHz  CG= 17.92 dB (LNA 20.94 + mixer -3.03)  LO,pk=0.589 V  I=3.47/7.59/2.73 mA
+v3 ss          27C VT=1.006  LO=3.6247 GHz  IF= 124.7 MHz  CG= 21.46 dB (LNA 22.23 + mixer -0.76)  LO,pk=0.646 V  I=3.42/8.05/2.79 mA
+v3 ss         -40C VT=0.839  LO=3.6018 GHz  IF= 101.8 MHz  CG= 24.38 dB (LNA 23.86 + mixer  0.51)  LO,pk=0.692 V  I=3.34/8.70/2.85 mA
+LOCK v3 ss -40C  VT=0.839  locked=True  CG=24.38 dB
+v3 ss          85C VT=1.085  LO=3.6251 GHz  IF= 125.1 MHz  CG= 18.76 dB (LNA 20.95 + mixer -2.18)  LO,pk=0.583 V  I=3.47/7.59/2.73 mA
+v3 ss          27C VT=0.937  LO=3.6075 GHz  IF= 107.5 MHz  CG= 20.85 dB (LNA 22.23 + mixer -1.38)  LO,pk=0.636 V  I=3.42/8.05/2.79 mA
+v3 ss          85C VT=0.880  LO=3.5704 GHz  IF=  70.4 MHz  CG= 21.04 dB (LNA 20.95 + mixer  0.08)  LO,pk=0.552 V  I=3.47/7.59/2.73 mA
+v3 ss          27C VT=0.906  LO=3.5987 GHz  IF=  98.7 MHz  CG= 22.25 dB (LNA 22.23 + mixer  0.02)  LO,pk=0.631 V  I=3.42/8.05/2.79 mA
+LOCK v3 ss 27C  VT=0.906  locked=True  CG=22.25 dB
+v3 ss          85C VT=0.991  LO=3.6053 GHz  IF= 105.3 MHz  CG= 19.58 dB (LNA 20.95 + mixer -1.37)  LO,pk=0.571 V  I=3.47/7.59/2.73 mA
+v3 ss          85C VT=0.974  LO=3.6008 GHz  IF= 100.8 MHz  CG= 19.65 dB (LNA 20.95 + mixer -1.30)  LO,pk=0.569 V  I=3.47/7.59/2.73 mA
+LOCK v3 ss 85C  VT=0.974  locked=True  CG=19.65 dB
+LOCK v3 ff -40C  VT=0.459  locked=True  CG=28.33 dB
+LOCK v3 ff 27C  VT=0.540  locked=True  CG=25.88 dB
+LOCK v3 ff 85C  VT=0.606  locked=True  CG=23.81 dB
+LOCK v3 fs -40C  VT=0.671  locked=True  CG=27.63 dB
+LOCK v3 fs 27C  VT=0.739  locked=True  CG=25.82 dB
+LOCK v3 fs 85C  VT=0.795  locked=True  CG=23.71 dB
+LOCK v3 sf -40C  VT=0.604  locked=True  CG=26.69 dB
+LOCK v3 sf 27C  VT=0.680  locked=True  CG=23.93 dB
+LOCK v3 sf 85C  VT=0.740  locked=True  CG=21.24 dB
+LOCK v3 ss -40C  VT=0.839  locked=True  CG=24.38 dB
+LOCK v3 ss 27C  VT=0.906  locked=True  CG=22.25 dB
+LOCK v3 ss 85C  VT=0.974  locked=True  CG=19.65 dB
+LOCK v3 typical -40C  VT=0.636  locked=True  CG=27.33 dB
+LOCK v3 typical 27C  VT=0.707  locked=True  CG=25.10 dB
+LOCK v3 typical 85C  VT=0.766  locked=True  CG=22.66 dB
+ff         -40C VT=0.4588 LO=3.5998 CG= 28.33 LNA=25.19 mix= 3.14 LOpk=0.776 locked=True
+ff          27C VT=0.5400 LO=3.6012 CG= 25.88 LNA=24.08 mix= 1.80 LOpk=0.719 locked=True
+ff          85C VT=0.6057 LO=3.6008 CG= 23.81 LNA=23.16 mix= 0.65 LOpk=0.664 locked=True
+fs         -40C VT=0.6712 LO=3.6001 CG= 27.63 LNA=25.65 mix= 1.98 LOpk=0.725 locked=True
+fs          27C VT=0.7387 LO=3.6001 CG= 25.82 LNA=24.39 mix= 1.43 LOpk=0.678 locked=True
+fs          85C VT=0.7954 LO=3.6001 CG= 23.71 LNA=23.37 mix= 0.35 LOpk=0.632 locked=True
+sf         -40C VT=0.6044 LO=3.5991 CG= 26.69 LNA=24.49 mix= 2.20 LOpk=0.719 locked=True
+sf          27C VT=0.6797 LO=3.5993 CG= 23.93 LNA=23.00 mix= 0.93 LOpk=0.653 locked=True
+sf          85C VT=0.7405 LO=3.5996 CG= 21.24 LNA=21.80 mix=-0.56 LOpk=0.588 locked=True
+ss         -40C VT=0.8394 LO=3.6018 CG= 24.38 LNA=23.86 mix= 0.51 LOpk=0.692 locked=True
+ss          27C VT=0.9062 LO=3.5987 CG= 22.25 LNA=22.23 mix= 0.02 LOpk=0.631 locked=True
+ss          85C VT=0.9741 LO=3.6008 CG= 19.65 LNA=20.95 mix=-1.30 LOpk=0.569 locked=True
+typical    -40C VT=0.6355 LO=3.6002 CG= 27.33 LNA=25.11 mix= 2.22 LOpk=0.725 locked=True
+typical     27C VT=0.7067 LO=3.6001 CG= 25.10 LNA=23.76 mix= 1.33 LOpk=0.670 locked=True
+typical     85C VT=0.7659 LO=3.6002 CG= 22.66 LNA=22.64 mix= 0.01 LOpk=0.615 locked=True
+n=15 all_locked=True CG min=19.65 max=28.33

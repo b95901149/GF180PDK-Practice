@@ -1,0 +1,35 @@
+
+Note: No compatibility mode selected!
+
+
+Circuit: * clamp_hbm_noclamp_s20_far_typical_d200
+
+Doing analysis at TEMP = 27.000000 and TNOM = 27.000000
+
+Using SPARSE 1.3 as Direct Linear Solver
+
+Initial Transient Solution
+--------------------------
+
+Node                                   Voltage
+----                                   -------
+pad                                5.20961e-19
+e1                                -7.53515e-19
+n1                                -7.53515e-19
+e2                                -7.53515e-19
+n2                                -7.53515e-19
+e3                                -7.53515e-19
+n3                                -7.53515e-19
+e4                                -7.53515e-19
+n4                                -7.53515e-19
+vtap                              -7.53515e-19
+bank                              -7.53515e-19
+cdl                               -7.53515e-19
+
+
+No. of Data Rows : 20288
+vpad_pk             =  9.910710e+00 at=  1.037500e-08
+vdiode_pk           =  9.078589e+00 at=  3.237500e-08
+vtap_pk             =  9.078589e+00 at=  3.242500e-08
+vbank_pk            =  9.078586e+00 at=  3.317500e-08
+ngspice-45.2 done

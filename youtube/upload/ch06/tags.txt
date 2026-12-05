@@ -1,0 +1,1 @@
+floorplan, area, ESD clamp, noise figure, GF180MCU, open source EDA, Claude Code, analog IC, tutorial

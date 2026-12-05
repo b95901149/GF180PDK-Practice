@@ -1,0 +1,74 @@
+[
+ {
+  "wbig": 1000,
+  "corner": "typical",
+  "temp": 27.0,
+  "cap": "mim",
+  "lbig": 0.28,
+  "ileak": 4.51128e-10
+ },
+ {
+  "wbig": 1000,
+  "corner": "typical",
+  "temp": 85.0,
+  "cap": "mim",
+  "lbig": 0.28,
+  "ileak": 1.24244e-08
+ },
+ {
+  "wbig": 1000,
+  "corner": "ff",
+  "temp": 85.0,
+  "cap": "mim",
+  "lbig": 0.28,
+  "ileak": 1.37895e-07
+ },
+ {
+  "wbig": 2000,
+  "corner": "typical",
+  "temp": 27.0,
+  "cap": "mim",
+  "lbig": 0.28,
+  "ileak": 8.98641e-10
+ },
+ {
+  "wbig": 2000,
+  "corner": "typical",
+  "temp": 85.0,
+  "cap": "mim",
+  "lbig": 0.28,
+  "ileak": 2.48455e-08
+ },
+ {
+  "wbig": 2000,
+  "corner": "ff",
+  "temp": 85.0,
+  "cap": "mim",
+  "lbig": 0.28,
+  "ileak": 2.75787e-07
+ },
+ {
+  "wbig": 4000,
+  "corner": "typical",
+  "temp": 27.0,
+  "cap": "mim",
+  "lbig": 0.28,
+  "ileak": 1.79547e-09
+ },
+ {
+  "wbig": 4000,
+  "corner": "typical",
+  "temp": 85.0,
+  "cap": "mim",
+  "lbig": 0.28,
+  "ileak": 4.96892e-08
+ },
+ {
+  "wbig": 4000,
+  "corner": "ff",
+  "temp": 85.0,
+  "cap": "mim",
+  "lbig": 0.28,
+  "ileak": 5.51572e-07
+ }
+]

@@ -3,12 +3,8 @@ window.SITE = {
  "pages": "https://b95901149.github.io/GF180PDK-Practice/",
  "planned": [
   {
-   "n": "06",
-   "title": "ch6：（規劃中）"
-  },
-  {
    "n": "07",
-   "title": "ch7：（規劃中）"
+   "title": "ch7：（規劃中）箝位佈局、2.0 mm²、金屬填充"
   }
  ],
  "chapters": [
@@ -226,6 +222,81 @@ window.SITE = {
    "yt_title": "[GF180PDK 實作練習] ch5：RX-5G 改善計畫——從七個問題到 v2 晶片",
    "yt_desc": "製程角、頻寬、完整 LVS、ESD、I/Q 鏡像抑制、線性度與電感 Q 最佳化，整合成 v2 全晶片。\n\n教材本文：https://github.com/b95901149/GF180PDK-Practice/tree/main/chapters/05-rx5g-improve\n\n📚 完整圖文教材（Markdown/PDF/HTML）與原始碼：https://github.com/b95901149/GF180PDK-Practice\n🌐 課程網頁：https://b95901149.github.io/GF180PDK-Practice/\n\n⚠️ 關於這支影片：本系列由作者在 Claude Code（Claude Opus 5.5，Medium 推理強度）協助下完成；作者本身沒有太多電路與佈局設計經驗，角色是審核 AI 產出的內容。目標是熟悉整套開源工具鏈（GF180MCU PDK、Xschem、ngspice、KLayout、Magic/Netgen），不是做出高性能的晶片，數據請當作學習範例。\n🔊 旁白為 AI 合成語音（Microsoft Edge neural TTS，zh-TW），字幕為內嵌字幕，另附 .srt。\n\n#GF180MCU #開源EDA #Xschem #ngspice #KLayout #RFIC #AI輔助設計",
    "yt_tags": "process corners, ESD, LVS, linearity, GF180MCU, open source EDA, Claude Code, analog IC, tutorial"
+  },
+  {
+   "n": "06",
+   "label": "v3 面積最小化",
+   "dir": "06-rx5g-v3",
+   "guide": "GUIDE_RX5G_v3",
+   "video": "RX5G_v3_tutorial",
+   "title": "ch6：RX-5G v3——補增益、算雜訊、加箝位、縮面積",
+   "short": "R_DEG 取捨補回系統增益、含鏡像摺疊的系統 NF、RC 觸發電源箝位，並把晶粒從 2.79 縮到 2.19 mm²（計畫與佈局經 Fable 審核）。",
+   "tags": [
+    "floorplan",
+    "area",
+    "ESD clamp",
+    "noise figure"
+   ],
+   "usage": {
+    "calls": 233,
+    "in": 494,
+    "out": 337930,
+    "cache_write": 1154497,
+    "cache_read": 32650974,
+    "by_model": [
+     {
+      "model": "fable",
+      "who": "subagent",
+      "calls": 10,
+      "in": 20,
+      "out": 57534,
+      "cache_write": 191971,
+      "cache_read": 422582,
+      "usd": 5.46
+     },
+     {
+      "model": "haiku",
+      "who": "subagent",
+      "calls": 25,
+      "in": 54,
+      "out": 21221,
+      "cache_write": 204055,
+      "cache_read": 2008602,
+      "usd": 0.07
+     },
+     {
+      "model": "opus",
+      "who": "main",
+      "calls": 86,
+      "in": 194,
+      "out": 106421,
+      "cache_write": 293886,
+      "cache_read": 17924972,
+      "usd": 8.07
+     },
+     {
+      "model": "sonnet",
+      "who": "subagent",
+      "calls": 112,
+      "in": 226,
+      "out": 152754,
+      "cache_write": 464585,
+      "cache_read": 12294818,
+      "usd": 4.62
+     }
+    ],
+    "cost": 18.22,
+    "cost_5m": 18.22
+   },
+   "yt": "",
+   "html": "chapters/06-rx5g-v3/GUIDE_RX5G_v3.html",
+   "pdf": "chapters/06-rx5g-v3/GUIDE_RX5G_v3.pdf",
+   "md": "chapters/06-rx5g-v3/GUIDE_RX5G_v3.md",
+   "video_file": "youtube/videos/ch06_RX5G_v3_tutorial.mp4",
+   "folder": "https://github.com/b95901149/GF180PDK-Practice/tree/main/chapters/06-rx5g-v3",
+   "yt_title": "[GF180PDK 實作練習] ch6：RX-5G v3——補增益、算雜訊、加箝位、縮面積",
+   "yt_desc": "R_DEG 取捨補回系統增益、含鏡像摺疊的系統 NF、RC 觸發電源箝位，並把晶粒從 2.79 縮到 2.19 mm²（計畫與佈局經 Fable 審核）。\n\n教材本文：https://github.com/b95901149/GF180PDK-Practice/tree/main/chapters/06-rx5g-v3\n\n📚 完整圖文教材（Markdown/PDF/HTML）與原始碼：https://github.com/b95901149/GF180PDK-Practice\n🌐 課程網頁：https://b95901149.github.io/GF180PDK-Practice/\n\n⚠️ 關於這支影片：本系列由作者在 Claude Code（Claude Opus 5.5，Medium 推理強度）協助下完成；作者本身沒有太多電路與佈局設計經驗，角色是審核 AI 產出的內容。目標是熟悉整套開源工具鏈（GF180MCU PDK、Xschem、ngspice、KLayout、Magic/Netgen），不是做出高性能的晶片，數據請當作學習範例。\n🔊 旁白為 AI 合成語音（Microsoft Edge neural TTS，zh-TW），字幕為內嵌字幕，另附 .srt。\n\n#GF180MCU #開源EDA #Xschem #ngspice #KLayout #RFIC #AI輔助設計",
+   "yt_tags": "floorplan, area, ESD clamp, noise figure, GF180MCU, open source EDA, Claude Code, analog IC, tutorial"
   }
  ],
  "usage": {
@@ -261,18 +332,60 @@ window.SITE = {
      "usd": 1.05
     }
    ],
-   "total": 87.35,
-   "total_5m": 81.61,
+   "total": 105.57,
+   "total_5m": 99.83,
+   "ch6_models": [
+    {
+     "model": "fable",
+     "who": "subagent",
+     "calls": 10,
+     "in": 20,
+     "out": 57534,
+     "cache_write": 191971,
+     "cache_read": 422582,
+     "usd": 5.46
+    },
+    {
+     "model": "haiku",
+     "who": "subagent",
+     "calls": 25,
+     "in": 54,
+     "out": 21221,
+     "cache_write": 204055,
+     "cache_read": 2008602,
+     "usd": 0.07
+    },
+    {
+     "model": "opus",
+     "who": "main",
+     "calls": 86,
+     "in": 194,
+     "out": 106421,
+     "cache_write": 293886,
+     "cache_read": 17924972,
+     "usd": 8.07
+    },
+    {
+     "model": "sonnet",
+     "who": "subagent",
+     "calls": 112,
+     "in": 226,
+     "out": 152754,
+     "cache_write": 464585,
+     "cache_read": 12294818,
+     "usd": 4.62
+    }
+   ],
    "rx5g_est": 21.45,
-   "grand": 108.8,
-   "grand_5m": 102.11
+   "grand": 127.02,
+   "grand_5m": 120.33
   },
   "total_opus": {
-   "calls": 771,
-   "in": 1588,
-   "out": 860847,
-   "cache_write": 1913280,
-   "cache_read": 274118077
+   "calls": 1004,
+   "in": 2082,
+   "out": 1198777,
+   "cache_write": 3067777,
+   "cache_read": 306769051
   },
   "publishing": [
    {

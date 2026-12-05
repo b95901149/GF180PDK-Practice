@@ -1,0 +1,53 @@
+{
+ "layout": "v3 (lay/routes.json, lay/rx5g_top.gds)",
+ "R_DEG": 180,
+ "reference": "v2 layout, same R_DEG 180: logs/corners_v3r180_summary.txt; ch5 v2 LNA and rdeg_sweep.jsonl",
+ "corners_15_locked": {
+  "all_locked": true,
+  "cg_min_db": 19.65,
+  "cg_max_db": 28.33,
+  "ref_cg_min_db": 19.68,
+  "ref_cg_max_db": 28.37,
+  "rows": [
+   {"corner": "ff", "temp": -40, "vt": 0.4588, "lo_ghz": 3.5998, "cg": 28.33, "ref_cg": 28.37, "lopk": 0.776},
+   {"corner": "ff", "temp": 27, "vt": 0.5400, "lo_ghz": 3.6012, "cg": 25.88, "ref_cg": 25.82, "lopk": 0.719},
+   {"corner": "ff", "temp": 85, "vt": 0.6057, "lo_ghz": 3.6008, "cg": 23.81, "ref_cg": 23.83, "lopk": 0.664},
+   {"corner": "fs", "temp": -40, "vt": 0.6712, "lo_ghz": 3.6001, "cg": 27.63, "ref_cg": 27.65, "lopk": 0.725},
+   {"corner": "fs", "temp": 27, "vt": 0.7387, "lo_ghz": 3.6001, "cg": 25.82, "ref_cg": 25.85, "lopk": 0.678},
+   {"corner": "fs", "temp": 85, "vt": 0.7954, "lo_ghz": 3.6001, "cg": 23.71, "ref_cg": 23.74, "lopk": 0.632},
+   {"corner": "sf", "temp": -40, "vt": 0.6044, "lo_ghz": 3.5991, "cg": 26.69, "ref_cg": 26.71, "lopk": 0.719},
+   {"corner": "sf", "temp": 27, "vt": 0.6797, "lo_ghz": 3.5993, "cg": 23.93, "ref_cg": 23.95, "lopk": 0.653},
+   {"corner": "sf", "temp": 85, "vt": 0.7405, "lo_ghz": 3.5996, "cg": 21.24, "ref_cg": 21.26, "lopk": 0.588},
+   {"corner": "ss", "temp": -40, "vt": 0.8394, "lo_ghz": 3.6018, "cg": 24.38, "ref_cg": 24.42, "lopk": 0.692},
+   {"corner": "ss", "temp": 27, "vt": 0.9062, "lo_ghz": 3.5987, "cg": 22.25, "ref_cg": 22.28, "lopk": 0.631},
+   {"corner": "ss", "temp": 85, "vt": 0.9741, "lo_ghz": 3.6008, "cg": 19.65, "ref_cg": 19.68, "lopk": 0.569},
+   {"corner": "typical", "temp": -40, "vt": 0.6355, "lo_ghz": 3.6002, "cg": 27.33, "ref_cg": 27.36, "lopk": 0.725},
+   {"corner": "typical", "temp": 27, "vt": 0.7067, "lo_ghz": 3.6001, "cg": 25.10, "ref_cg": 25.12, "lopk": 0.670},
+   {"corner": "typical", "temp": 85, "vt": 0.7659, "lo_ghz": 3.6002, "cg": 22.66, "ref_cg": 22.68, "lopk": 0.615}
+  ],
+  "log": "logs/post_v3_corners.log, data/corner_lock.jsonl (tag v3)"
+ },
+ "lna_six_corners_cex0.27": {
+  "worst_s11_in_3.3_3.8GHz_db": -10.7,
+  "ref_v2_worst_s11_db": -10.7,
+  "typical_nf_3.5GHz_db": 2.80,
+  "ref_v2_nf_db": 2.80,
+  "typical_s21_db": 4.70,
+  "worst_nf_in_band_db": 3.61,
+  "s11_below_-10dB_band_ghz": {"typical": [3.06, 3.97], "ff": [3.17, 4.13], "ss": [3.00, 3.84], "fs": [3.08, 4.01], "sf": [3.04, 3.94], "typical_85C": [3.07, 3.95]},
+  "log": "logs/post_v3_lna.log, data/esd_lna_cex0.27_v3.json"
+ },
+ "iip3_rdeg180": {
+  "typical_27C": {"cg_db": 23.16, "iip3_dbm": -9.42, "ref_v2_iip3_dbm": -9.42, "im3_slope": 3.01},
+  "ss_85C": {"cg_db": 20.05, "iip3_dbm": -8.83, "ref_v2_iip3_dbm": -8.83, "im3_slope": 3.01},
+  "ff_-40C": {"cg_db": 26.13, "iip3_dbm": -10.97, "ref_v2_iip3_dbm": -10.97, "im3_slope": 3.01},
+  "log": "logs/post_v3_lin.log, data/lin_tb.jsonl (names v3, v3ss85, v3ff-40)"
+ },
+ "vco_tuning_range": {
+  "typical_27C": {"f_lo_at_vt0_ghz": 3.4724, "f_lo_at_vt1.8_ghz": 3.9301},
+  "ss_27C": {"f_lo_at_vt0_ghz": 3.3723, "f_lo_at_vt1.8_ghz": 3.7820},
+  "ff_27C": {"f_lo_at_vt0_ghz": 3.5689, "f_lo_at_vt1.8_ghz": 4.0829},
+  "note": "tb_vco.osc, LO1 -18.5 to -19.3 dBm; 3.600 GHz lock is inside each range",
+  "log": "logs/post_v3_vco.log, data/vco_v3.json"
+ }
+}
