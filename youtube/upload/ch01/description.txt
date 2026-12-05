@@ -1,6 +1,7 @@
 60 個 PDK 元件的目錄、快速查電晶體參數、用 Xschem 畫電路圖並跑 ngspice。
 
 📄 PDF 報告下載：https://b95901149.github.io/GF180PDK-Practice/chapters/01-pdk-xschem/GUIDE_PDK_Xschem_WSL.pdf
+📄 English PDF: https://b95901149.github.io/GF180PDK-Practice/chapters/01-pdk-xschem/GUIDE_PDK_Xschem_WSL.en.pdf
 教材本文：https://github.com/b95901149/GF180PDK-Practice/tree/main/chapters/01-pdk-xschem
 
 📚 完整圖文教材（Markdown/PDF/HTML）與原始碼：https://github.com/b95901149/GF180PDK-Practice

@@ -1,0 +1,191 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>From Schematic to Tape-out GDS: GF180 Layout, DRC, and LVS Tutorial (WSL)</title><style>
+@page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+body { font-family: "Segoe UI", Arial, "Microsoft JhengHei", "Noto Sans CJK TC", sans-serif; font-size: 10.5pt; line-height: 1.6; color: #222; }
+h1 { font-size: 19pt; border-bottom: 3px solid #1f5f99; padding-bottom: 4px; color: #1f5f99; }
+h2 { font-size: 15pt; color: #1f5f99; border-bottom: 1px solid #ccd; padding-bottom: 2px; margin-top: 22px; page-break-after: avoid; }
+h3 { font-size: 12pt; color: #333; margin-top: 14px; page-break-after: avoid; }
+code { font-family: Consolas, "DejaVu Sans Mono", monospace; background: #f2f4f7; padding: 0 3px; border-radius: 3px; font-size: 9.5pt; }
+pre { background: #f5f7fa; border: 1px solid #dde3ea; border-left: 4px solid #1f5f99; padding: 8px 10px; font-size: 9pt; line-height: 1.4; white-space: pre-wrap; page-break-inside: avoid; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; margin: 8px 0; font-size: 9.5pt; page-break-inside: avoid; }
+th, td { border: 1px solid #c8d0da; padding: 3px 8px; vertical-align: top; }
+th { background: #e8eef5; }
+img { max-width: 100%; max-height: 105mm; display: block; margin: 8px auto 2px auto; border: 1px solid #ccc; box-shadow: 0 1px 4px rgba(0,0,0,.15); }
+.cap { text-align: center; font-size: 9pt; color: #555; margin-bottom: 10px; }
+.fig { page-break-inside: avoid; }
+blockquote { border-left: 4px solid #e0a800; background: #fff8e1; margin: 8px 0; padding: 6px 10px; }
+hr { border: none; border-top: 1px solid #ccd; margin: 18px 0; }
+</style></head><body><h1>From Schematic to Tape-out GDS: GF180 Layout, DRC, and LVS Tutorial (WSL)</h1>
+<blockquote><p>English translation of the Chinese original (GUIDE_Layout_DRC_WSL.md), made with Claude. If anything differs, the Chinese version is authoritative.</p></blockquote>
+<p>The first two tutorials taught "how to simulate" and "how to choose devices and draw a schematic." This one goes to the last step of making a chip: <b>draw the circuit as a layout, pass all design rule checks, and output a GDS file that you can hand to the foundry</b>. The audience is the same: students who have taken "Introduction to Microwave Systems" and do not have much measurement experience yet. So it explains more "why we do it this way," and how these steps relate to probing the chip on a probe station later.</p>
+<p>The chip we build is very small, but the flow is the same as a real tape-out:</p>
+<pre><code>rfin ──||── vg ──[ M1 ]── vd ──||── rfout        M1: nfet_03v3, W = 10 µm (4 fingers), L = 0.28 µm
+         C1     gate        drain  C2           C1, C2: 200 fF MIM capacitors (DC block)
+                 source, body = gnd               vg, vd: DC bias (fed in from probes)</code></pre>
+<p>This is an LNA core without inductors: one common-source transistor, with a DC-blocking capacitor at the input and at the output. If we add two sets of GSG RF probe pads and two DC pads on the chip, we can put it on a probe station and measure S-parameters with a network analyzer.</p>
+<p>When you finish, you should get the results in the table below:</p>
+<table><tr><th>Check</th><th>Target</th><th>Expected result</th></tr><tr><td>DRC main rules (660 rules)</td><td>Circuit block <code>rf_cs_stage</code></td><td>0 violations</td></tr><tr><td>LVS (layout vs. Xschem schematic)</td><td>Circuit block <code>rf_cs_stage</code></td><td>Match (Netlists match)</td></tr><tr><td>Density (before fill)</td><td>Whole chip</td><td>6 violations (expected, used to learn fill)</td></tr><tr><td>DRC main rules</td><td>Whole chip (with pads, seal ring, fill)</td><td>0 violations</td></tr><tr><td>Density (after fill)</td><td>Whole chip</td><td>0 violations, 33 to 45 % on each metal layer</td></tr><tr><td>Antenna rule</td><td>Whole chip</td><td>0 violations</td></tr><tr><td>File for the foundry</td><td><code>layout/chip_top.gds</code></td><td>600 µm × 440 µm, about 6 MB</td></tr></table>
+<hr>
+<h2>1. From schematic to chip: the whole flow</h2>
+<table><tr><th>Step</th><th>What to do</th><th>Tool</th><th>File in this tutorial</th></tr><tr><td>0</td><td>Draw the schematic, simulate</td><td>Xschem, ngspice</td><td><code>xschem/rf_cs_stage.sch</code></td></tr><tr><td>1</td><td>Generate the transistor layout</td><td>gLayout (Python)</td><td><code>tools/gen_fet.py</code></td></tr><tr><td>2</td><td>Place capacitors, route, add pins</td><td>KLayout (Python script)</td><td><code>tools/assemble.py</code></td></tr><tr><td>3</td><td><b>DRC</b>: check for violations of process rules</td><td>KLayout + PDK rule file</td><td><code>tools/run_drc.sh</code></td></tr><tr><td>4</td><td><b>LVS</b>: check that the layout equals the schematic</td><td>KLayout + PDK rule file</td><td><code>tools/run_lvs.sh</code></td></tr><tr><td>5</td><td>Chip top level: probe pads, ground, bias lines</td><td>KLayout</td><td><code>tools/chip_top.py</code></td></tr><tr><td>6</td><td>Add seal ring</td><td>PDK generator</td><td><code>tools/add_sealring.py</code></td></tr><tr><td>7</td><td>Metal fill</td><td>PDK fill script</td><td><code>fill_all.rb</code></td></tr><tr><td>8</td><td>Final sign-off: DRC, density, antenna</td><td>KLayout + PDK rule file</td><td><code>tools/run_drc.sh</code></td></tr><tr><td>9</td><td>Hand over the GDS</td><td>—</td><td><code>layout/chip_top.gds</code></td></tr></table>
+<p>The whole flow can run with one command (Section 12). But the first time, please go step by step and understand the output of each step.</p>
+<blockquote><p><b>What are DRC and LVS?</b></p>
+<ul><li><b>DRC</b> (Design Rule Check): the foundry process has limits. For example, a metal line cannot be thinner than 0.23 µm, and two metal lines cannot be closer than 0.28 µm. Otherwise the chip will have open or short circuits. DRC checks hundreds of such rules one by one. <b>The foundry will not accept a GDS that fails DRC.</b></li><li><b>LVS</b> (Layout Versus Schematic): it "works backward" from the layout to a circuit (which transistors and capacitors there are, and how they connect), then compares it with your schematic. DRC only cares whether it "can be made." LVS cares whether what is made "is the circuit you want."</li></ul></blockquote>
+<hr>
+<h2>2. Prepare the environment</h2>
+<h3>2.1 Required software</h3>
+<table><tr><th>Software</th><th>Where</th><th>Purpose</th></tr><tr><td>ciel GF180MCU PDK</td><td>WSL: <code>/root/.ciel/gf180mcuD</code></td><td>Layer definitions, DRC / LVS rules, fill script, seal ring</td></tr><tr><td>KLayout 0.30.0</td><td>WSL: <code>klayout</code></td><td>View layout, assemble, DRC, LVS</td></tr><tr><td>Xschem 3.4.4</td><td>WSL: <code>xschem</code></td><td>Reference schematic for LVS</td></tr><tr><td>gLayout 0.2.0 (with gdsfactory 7.7)</td><td>Windows: <code>D:\cursor\openPDK\tools\glayout-venv\</code></td><td>Generate the transistor layout (the tool used in Chipathon 2025)</td></tr><tr><td>KLayout 0.30.13</td><td>Windows: <code>D:\cursor\openPDK\tools\klayout\</code></td><td>Used only to run the antenna rule (see Section 9.3)</td></tr></table>
+<p>The files of this tutorial are in <code>docs/layout_drc_tutorial/</code>. Open a WSL Ubuntu terminal:</p>
+<pre><code>cd /mnt/d/cursor/openPDK/docs/layout_drc_tutorial
+export PDK_ROOT=/root/.ciel PDK=gf180mcuD</code></pre>
+<blockquote><p><b>Why are there two Windows programs?</b> WSL can run Windows <code>.exe</code> files directly (called WSL interop). So the flow is still typed in the WSL terminal, and only two steps borrow versions already installed on Windows. gLayout needs an older combination of Python packages, which is installed in a Windows conda environment. The Ubuntu package of KLayout 0.30.0 lacks a function that the antenna rule needs, but the Windows version 0.30.13 has it.</p></blockquote>
+<h3>2.2 Process option: first decide "which kind of wafer to build on"</h3>
+<p>GF180MCU is not just one process. The foundry offers several <b>metal stack combinations</b>, which the PDK calls variants:</p>
+<table><tr><th>variant</th><th>Metal layers</th><th>Top metal thickness</th><th>MIM capacitor position</th></tr><tr><td>A</td><td>3</td><td>30 kÅ</td><td>Between Metal2 and Metal3 (option A)</td></tr><tr><td>B</td><td>4</td><td>11 kÅ</td><td>Between the top two layers (option B)</td></tr><tr><td>C</td><td>5</td><td>9 kÅ</td><td>option B</td></tr><tr><td><b>D</b></td><td><b>5</b></td><td><b>11 kÅ</b></td><td><b>option B: between Metal4 and Metal5</b></td></tr></table>
+<p>The <code>gf180mcuD</code> installed by ciel on this machine is <b>variant D</b>, and this whole tutorial uses it. DRC and LVS must both specify <code>metal_level=5LM metal_top=11K mim_option=B</code>. <b>The variant must match your real order (or the shared MPW wafer)</b>, because different variants draw the MIM capacitor on different layers and have different rules.</p>
+<blockquote><p>The netlist of the previous LNA tutorial used <code>cap_mim_2f0_m2m3_noshield</code> (option A, Metal2/Metal3). That is fine for simulation only. But for tape-out it must match the variant, so this tutorial uses <code>cap_mim_2f0_m4m5_noshield</code> instead.</p></blockquote>
+<hr>
+<h2>3. Understand layout: GDS and layers</h2>
+<p>A chip is made layer by layer. The layout file (GDS) holds <b>the pattern of every mask layer</b>. Each shape belongs to a "layer / datatype" number. For example, Metal1 is 34/0. The layers used in this tutorial:</p>
+<table><tr><th>Layer</th><th>GDS number</th><th>Meaning</th></tr><tr><td>COMP</td><td>22/0</td><td>Active area (diffusion). Transistors and diodes are made here</td></tr><tr><td>Nplus / Pplus</td><td>32/0, 31/0</td><td>N+ / P+ implant. Decides whether the diffusion is N type or P type</td></tr><tr><td>Poly2</td><td>30/0</td><td>Polysilicon, the gate of the transistor</td></tr><tr><td>Contact</td><td>33/0</td><td>Contacts from diffusion and polysilicon up to Metal1</td></tr><tr><td>Metal1 to Metal5</td><td>34, 36, 42, 46, 81 /0</td><td>Five metal wiring layers. Metal5 is the 11 kÅ thick top metal</td></tr><tr><td>Via1 to Via4</td><td>35, 38, 40, 41 /0</td><td>Vias between two metal layers</td></tr><tr><td>FuseTop</td><td>75/0</td><td>Top plate of the MIM capacitor</td></tr><tr><td>CAP_MK, MIM_L_MK</td><td>117/5, 117/10</td><td>MIM capacitor marker layers: tell DRC / LVS "this is a capacitor"</td></tr><tr><td>DIODE_MK, LVPWELL</td><td>115/5, 204/0</td><td>Diode marker and P-well</td></tr><tr><td>Pad</td><td>37/0</td><td>Passivation opening: the probe touches metal here</td></tr><tr><td>Text labels</td><td>34/10, 36/10, 42/10, 81/10...</td><td>Pin / net names (datatype 10 is the text layer)</td></tr></table>
+<p>Imagine cutting the chip from the side: silicon substrate → diffusion and gate → Contact → Metal1 → Via1 → Metal2 → ... → Metal5 → passivation (open only at Pad). The MIM capacitor is a thin dielectric layer between Metal4 and Metal5, and the top plate is FuseTop.</p>
+<hr>
+<h2>4. Step 1: Generate the transistor with gLayout</h2>
+<p>The transistor is the part of the layout with the most rules and the most chances for errors, so we let gLayout generate it. It draws the gate, diffusion, contacts, and metal according to the PDK rules, plus the substrate tie ring around it.</p>
+<pre><code>cd tools
+PYTHONWARNINGS=ignore /mnt/d/cursor/openPDK/tools/glayout-venv/python.exe gen_fet.py 2&gt;/dev/null
+cd ..</code></pre>
+<div class="fig"><img src="img/t01_gen_fet.png"><div class="cap">gLayout generates the transistor and lists the terminal positions</div></div>
+<p>The output is <code>layout/m1_nfet.gds</code> (13.06 µm × 7.59 µm) and <code>layout/m1_ports.json</code>: the center coordinates of each terminal (gate, drain, source, substrate ring), which the routing in the next step needs.</p>
+<div class="fig"><img src="img/l01_m1_nfet.png"><div class="cap">M1: nfet_03v3 with 4 fingers</div></div>
+<p>In the picture you can see:</p>
+<ul><li><b>The 4 vertical bars in the middle are the gates</b> (Poly2). Each is 2.5 µm wide, so the total width is W = 4 × 2.5 = 10 µm. When a transistor is cut into several fingers, both the gate resistance and the drain area become smaller. This helps RF gain and fT.</li><li><b>One dummy gate on each side</b>: it makes the surroundings of the real fingers the same on both sides, so etching and stress are more uniform and matching is better. Their gate, source, and drain are all tied to ground.</li><li><b>The ring around the outside is the substrate tie ring</b>: P+ diffusion tied to ground. It keeps the substrate potential stable and prevents latch-up.</li><li>The metal bars on top are the drain bus and the source bus. The one at the bottom is the gate bus. All are in Metal2.</li></ul>
+<hr>
+<h2>5. Step 2: Assemble the circuit block</h2>
+<p><code>tools/assemble.py</code> puts the transistor, capacitors, routing, and pins together in KLayout to make <code>rf_cs_stage</code>:</p>
+<pre><code>klayout -b -r tools/assemble.py</code></pre>
+<p><code>-b</code> is batch mode (no window) and <code>-r</code> runs a script. Open the script to see which layer each shape is drawn on and why. We suggest reading it together with the pictures below.</p>
+<div class="fig"><img src="img/l02_rf_cs_stage.png"><div class="cap">rf_cs_stage: MIM capacitors on the left and right, M1 in the middle, antenna diode at the lower left</div></div>
+<h3>5.1 MIM capacitor</h3>
+<div class="fig"><img src="img/l03_mim_layers.png"><div class="cap">Layers of the MIM capacitor (only MIM-related layers shown)</div></div>
+<p>Following the PDK reference layout, one option B MIM capacitor is:</p>
+<ul><li><b>FuseTop</b> (top plate) 10 µm × 10 µm, 2 fF/µm² × 100 µm² = <b>200 fF</b>;</li><li><b>Metal5</b> covers the top plate and is tied to it with a full <b>Via4</b> array. This is the top terminal of the capacitor (<code>rfin</code> or <code>rfout</code>);</li><li><b>Metal4</b> is the bottom plate. It is 0.6 µm larger than the top plate on each side, and it extends 3 µm on the side near the transistor. It connects to Metal3 with <b>Via3</b>, and then to the transistor;</li><li><b>CAP_MK</b> marks the capacitor area. <b>MIM_L_MK</b> is a thin 0.1 µm strip at the bottom edge of the top plate. It tells LVS which side is the "length."</li></ul>
+<blockquote><p>The impedance of 200 fF at 3.5 GHz is 1/(2π·3.5G·200f) ≈ 227 Ω. As a DC-blocking capacitor this is actually on the large side. A real design would choose it according to the matching network. The point here is the flow.</p></blockquote>
+<h3>5.2 Routing: why does everything climb to Metal3 first?</h3>
+<p>The substrate tie ring around the transistor is made of Metal1 + Metal2. If the gate and drain wires were pulled outward on Metal2, they would hit the ground ring and <b>short</b>. So the script first places a Via2 on the gate and drain buses to climb to <b>Metal3</b>, and crosses over the ring from above. The source uses a Metal3 jumper (a Via2 at each end) to the ground ring, so the source and the substrate have the same potential.</p>
+<h3>5.3 Antenna protection diode</h3>
+<div class="fig"><img src="img/l04_antenna_diode.png"><div class="cap">Antenna diode on the gate net (N+ / P substrate)</div></div>
+<p>The small square at the lower left is a 1 µm × 2 µm <code>diode_nd2ps_03v3</code> (N+ diffusion on a P substrate), connected to the gate net vg. It is normally reverse biased and does not affect the circuit. Its purpose becomes clear only with the antenna rule in Section 9.3. For now, just know this: <b>every device in the layout must also be in the schematic</b>, so D1 is also drawn in the Xschem schematic.</p>
+<h3>5.4 Pins</h3>
+<p>Putting a text label (the datatype 10 text layer) on metal tells LVS "this piece of metal is called rfin." The five pins in this example are: <code>rfin</code>, <code>rfout</code> (Metal5, capacitor top plate), <code>vg</code>, <code>vd</code> (Metal3 routing), and <code>gnd</code> (Metal2 ground ring).</p>
+<h3>5.5 View the layout in KLayout</h3>
+<pre><code>GDS=layout/rf_cs_stage.gds klayout -e -rm tools/gui_view.py</code></pre>
+<p><code>gui_view.py</code> opens the file, loads the PDK layer colors (<code>gf180mcu.lyp</code>), and shows the whole layout. Using <code>klayout layout/rf_cs_stage.gds</code> directly also works, but the colors are the default ones. Later you can use <b>File → Load Layer Properties</b> to load <code>$PDK_ROOT/$PDK/libs.tech/klayout/tech/gf180mcu.lyp</code>.</p>
+<div class="fig"><img src="img/g01_klayout_main.png"><div class="cap">KLayout main window: cell hierarchy on the left, layer list on the right</div></div>
+<p>Common operations: scroll wheel to zoom, hold the middle button and drag to pan, <b>F2</b> to show the whole layout. Right-click a layer in the Layers panel on the right to hide / show it. The <b>Ruler</b> in the toolbar measures distances.</p>
+<hr>
+<h2>6. Step 3: DRC</h2>
+<pre><code>bash tools/run_drc.sh layout/rf_cs_stage.gds main</code></pre>
+<div class="fig"><img src="img/t02_assemble_drc.png"><div class="cap">DRC of the circuit block: 660 rules, 0 violations</div></div>
+<p><code>run_drc.sh</code> calls the official PDK rule file <code>gf180mcu.drc</code> with variant D. The result is saved in <code>drc/rf_cs_stage_main.lyrdb</code>. At the end, <code>drc_summary.py</code> lists the number of violations of each rule.</p>
+<h3>6.1 Make a mistake on purpose: see how DRC catches errors</h3>
+<p><code>tools/make_bad.py</code> copies the layout and adds two errors on purpose: a Metal1 line only 0.10 µm wide, and two Metal2 shapes only 0.15 µm apart:</p>
+<pre><code>klayout -b -r tools/make_bad.py -rd src=layout/rf_cs_stage.gds -rd dst=layout/rf_cs_stage_bad.gds
+bash tools/run_drc.sh layout/rf_cs_stage_bad.gds main</code></pre>
+<div class="fig"><img src="img/t03_drc_bad.png"><div class="cap">DRC catches two errors</div></div>
+<p>How to read rule names: <b>M1.1</b> = Metal1 rule 1 (minimum line width 0.23 µm). <b>M2.2a</b> = Metal2 rule 2a (minimum spacing 0.28 µm). The full description of each rule is in the GF180MCU design rule manual. The description text in the rule file also states the values directly.</p>
+<div class="fig"><img src="img/l05_drc_markers.png"><div class="cap">Violation locations (yellow boxes)</div></div>
+<p>Open the report in KLayout to jump to each violation one by one:</p>
+<pre><code>GDS=layout/rf_cs_stage_bad.gds RDB=drc/rf_cs_stage_bad_main.lyrdb klayout -e -rm tools/gui_view.py</code></pre>
+<div class="fig"><img src="img/g02_marker_browser.png"><div class="cap">Marker Browser: expand By Category and click a violation, and the view jumps to that location</div></div>
+<p>In the Marker Browser, expand <b>By Category</b> on the left and click a rule. The right side lists every violation of it. Click one, and the main window zooms to that location and marks it. When you draw a layout by hand, this is how you go around "run DRC → look at violations → fix → run again" several times until there are 0 violations.</p>
+<blockquote><p><b>A DRC reminder</b>: passing DRC only means "it can be made." It does not mean the circuit is right or that the performance is good. For example, if you draw the capacitor as 100 fF instead of 200 fF, DRC will not notice at all. That is the job of LVS and simulation.</p></blockquote>
+<hr>
+<h2>7. Step 4: LVS</h2>
+<h3>7.1 Reference schematic</h3>
+<p>LVS needs a "correct answer." It is the Xschem schematic <code>xschem/rf_cs_stage.sch</code>:</p>
+<div class="fig"><img src="img/x01_rf_cs_stage_sch.png"><div class="cap">Reference schematic for LVS</div></div>
+<p>It differs from the simulation schematic in three ways:</p>
+<ol><li><b>iopin</b> at the lower left marks the five pins of this block;</li><li>Everything that is in the layout must be drawn in: the <b>dummy transistors</b> (Mdum, two of them, all tied to ground) and the <b>antenna diode</b> (D1);</li><li>The MIM capacitor model must match the variant: <code>cap_mim_2f0_m4m5_noshield</code>.</li></ol>
+<h3>7.2 Run LVS</h3>
+<pre><code>bash tools/run_lvs.sh</code></pre>
+<div class="fig"><img src="img/t04_lvs.png"><div class="cap">LVS: schematic netlist and layout-extracted netlist</div></div>
+<p><code>run_lvs.sh</code> does three things:</p>
+<ol><li>It uses the Xschem "LVS netlist mode" (the same as the menu Simulation → LVS netlist: Top level is a .subckt) to output the schematic netlist <code>lvs/rf_cs_stage.spice</code>. This mode uses the <code>lvs_format</code> of each device and outputs device lines such as <code>M1</code>, <code>C1</code>, <code>D1</code>, instead of the subcircuit calls used for simulation;</li><li>It renames the MIM parameter names <code>c_width</code> / <code>c_length</code> written by Xschem to <code>W</code> / <code>L</code>, which the LVS rules understand, and computes the diode area expression (<code>area='1u * 2u'</code>) into a number;</li><li>It runs the PDK LVS rule file: it extracts a circuit from the layout (<code>lvs/rf_cs_stage_extracted.cir</code>) and compares it with the schematic.</li></ol>
+<p>Look at the two netlists in the picture. The schematic says "M1: W = 10 µm, nf = 4." The layout extraction gives "one W = 10 µm device" (the 4 fingers in parallel are merged). The dummies are merged into W = 5 µm, the two capacitors are A = 100 µm², and the diode is A = 2 µm². Everything matches, so it is <b>LVS CLEAN</b>.</p>
+<p>To see the comparison result for every device and every net:</p>
+<pre><code>klayout -b -r tools/lvs_report.py -rd db=lvs/rf_cs_stage.lvsdb</code></pre>
+<div class="fig"><img src="img/t05_lvs_report.png"><div class="cap">Item-by-item comparison result</div></div>
+<p>You can also look at it interactively in the KLayout <b>Netlist Browser</b> (click a net, and the whole net is highlighted in the layout):</p>
+<pre><code>GDS=layout/rf_cs_stage.gds LVSDB=lvs/rf_cs_stage.lvsdb klayout -e -rm tools/gui_view.py</code></pre>
+<div class="fig"><img src="img/g03_netlist_browser.png"><div class="cap">Netlist Browser: green means match</div></div>
+<h3>7.3 LVS errors we actually ran into</h3>
+<p>When we made this tutorial, LVS did not pass the first time. The problems below really happened, and each one is a very typical error:</p>
+<table><tr><th>LVS symptom</th><th>Cause</th><th>Fix</th></tr><tr><td>The extracted circuit has no capacitors, and <code>rfin</code> and <code>vg</code> merge into one net</td><td>The capacitor had no top plate layer (FuseTop). The via tied the two metal layers directly together, so the <b>capacitor was shorted</b></td><td>Draw FuseTop, CAP_MK, and MIM_L_MK following the PDK reference layout</td></tr><tr><td>The source becomes a separate net called <code>$I5</code></td><td>The routing from the source to the ground ring was not really connected</td><td>Use a Metal3 jumper with a Via2 at each end</td></tr><tr><td>The layout has two extra transistors, all tied to ground</td><td>Dummies that gLayout added automatically, not in the schematic</td><td>Add Mdum to the schematic</td></tr><tr><td>The schematic side has no devices at all</td><td>The netlist used subcircuit calls <code>XM1 ...</code>, which LVS cannot read</td><td>Use the Xschem LVS netlist mode</td></tr><tr><td>Capacitor "mismatch," area is 0 on the schematic side</td><td>The parameter names are <code>c_width</code> / <code>c_length</code>, but LVS reads <code>W</code> / <code>L</code></td><td>Rename them in the netlist</td></tr><tr><td>The anode of the diode is a separate net <code>$3</code></td><td>The P-well (LVPWELL) of the diode is not grounded</td><td>Use Metal1 to tie the P+ contact to the ground ring</td></tr></table>
+<blockquote><p>The first error is especially worth remembering: <b>DRC did not catch it at all</b> (a shorted capacitor is legal metal and vias by the rules). Only LVS can catch it. If you send the chip to the foundry without running LVS, what you measure when the chip comes back will be a straight-through wire, not an amplifier.</p></blockquote>
+<hr>
+<h2>8. Step 5: Chip top level: probe pads</h2>
+<p>The circuit block is only 49 µm × 11 µm, so a probe cannot even touch it. To measure it, you must add pads around it:</p>
+<pre><code>klayout -b -r tools/chip_top.py</code></pre>
+<div class="fig"><img src="img/l06_chip_nofill.png"><div class="cap">Chip top level: GSG RF pads on the left and right, DC pads on top and bottom, Metal5 ground ring around the outside</div></div>
+<p><code>chip_top.py</code> puts the circuit block in the center of a 600 µm × 440 µm chip and adds:</p>
+<table><tr><th>Item</th><th>Spec</th><th>What it connects to in measurement</th></tr><tr><td>Left GSG pad (G-S-G from top to bottom)</td><td>60 µm × 60 µm, pitch 100 µm</td><td>GSG probe → network analyzer port 1 (<code>rfin</code>)</td></tr><tr><td>Right GSG pad</td><td>Same as above</td><td>GSG probe → port 2 (<code>rfout</code>)</td></tr><tr><td><code>vg</code> pad (top)</td><td>60 µm × 60 µm</td><td>DC probe, gives the gate bias through a bias tee or directly</td></tr><tr><td><code>vd</code> pad (bottom)</td><td>60 µm × 60 µm</td><td>DC probe, gives the drain bias</td></tr><tr><td>Ground ring</td><td>Metal5, 10 µm wide</td><td>Ties all G pads and the circuit ground together</td></tr><tr><td>RF line</td><td>Metal5, 10 µm wide</td><td>From the S pad to the capacitor top plate</td></tr><tr><td>DC bias line</td><td>Metal5, 3 µm wide; at the circuit end it uses a Via to stack down to Metal3</td><td>—</td></tr></table>
+<p>A pad is made of Metal5 plus the <b>Pad layer</b> (passivation opening, inset 4 µm on each side from the metal). Where there is no Pad layer, the chip surface is covered with an insulating passivation layer and the probe cannot touch the metal.</p>
+<blockquote><p><b>For students who will use a probe station:</b></p>
+<ul><li>The <b>pitch</b> of the GSG pads must match the probes in your lab (commonly 100 µm or 150 µm). Confirm this before tape-out.</li><li>The 10 µm RF line here is not designed as a 50 Ω transmission line. It is just a short connection. A real design should run electromagnetic simulation on the pads and the connections together.</li><li>A pad has parasitic capacitance. In a real tape-out you usually put extra <b>open / short de-embedding structures</b> on the same chip (the same pads, only open or shorted in the middle). After measurement you subtract the effect of the pads, and only then can you see the S-parameters of the circuit itself.</li><li>In measurement, apply DC first: check that the current of vd matches the simulated operating point, then connect the network analyzer. Remember to set a current limit on the supply.</li></ul></blockquote>
+<hr>
+<h2>9. Steps 6 to 8: seal ring, fill, and final sign-off</h2>
+<h3>9.1 Seal ring</h3>
+<pre><code>klayout -b -r tools/add_sealring.py -rd input=layout/chip_top_nofill.gds \
+        -rd output=layout/chip_top_seal.gds -rd w=600 -rd h=440</code></pre>
+<p>A <b>seal ring</b> is a "wall" along the chip edge, stacked from every metal layer and via. When the wafer is diced, it stops cracks and also keeps moisture from seeping in from the side. Every chip that is taped out needs one. This script calls the PDK's own seal ring generator (<code>libs.tech/klayout/tech/pymacros/sealring_cells</code>).</p>
+<div class="fig"><img src="img/l07_sealring_corner.png"><div class="cap">Seal ring (lower left corner of the chip)</div></div>
+<h3>9.2 Density and fill</h3>
+<p>First run the density rules on the chip without fill:</p>
+<pre><code>klayout -b -r tools/chip_top.py
+klayout -b -r tools/add_sealring.py -rd input=layout/chip_top_nofill.gds -rd output=layout/chip_top_seal.gds -rd w=600 -rd h=440
+bash tools/run_drc.sh layout/chip_top_seal.gds density</code></pre>
+<div class="fig"><img src="img/t06_chip_density.png"><div class="cap">Before fill: Metal1 to 4 are only about 12 %, 6 violations</div></div>
+<p>The foundry requires the <b>coverage</b> of each layer over the whole chip to be within a range (for example, metal must be above 30 %, and Poly2 above 14 %). Chemical mechanical polishing (CMP) flattens the wafer. If a region has too few shapes, it gets polished lower, which affects every layer above it. Most of our chip is empty, so naturally it fails.</p>
+<p>The fix is <b>fill</b>: automatically place small squares that connect to no circuit (dummy fill) in the empty areas to bring the density up:</p>
+<pre><code>klayout -b -r $PDK_ROOT/$PDK/libs.tech/klayout/tech/drc/filler_generation/fill_all.rb \
+        -rd input=layout/chip_top_seal.gds -rd output=layout/chip_top.gds</code></pre>
+<div class="fig"><img src="img/l08_chip_filled.png"><div class="cap">Whole chip after fill</div></div>
+<div class="fig"><img src="img/l09_fill_zoom.png"><div class="cap">Zoomed in: fill squares automatically avoid the circuit and the routing</div></div>
+<blockquote><p><b>Be careful with fill in RF circuits</b>: when metal fill squares are too close to inductors, transmission lines, or MIM capacitors, they add parasitic capacitance and change the inductance and Q. A real RF design draws "fill block" areas over these devices and includes the fill in the electromagnetic simulation. The fill in this example is not treated specially. It is used only to show the flow.</p></blockquote>
+<h3>9.3 Final sign-off: main rules, density, antenna</h3>
+<p>Before tape-out, run all the checks on <b>the GDS you will actually hand over</b>:</p>
+<pre><code>bash tools/run_drc.sh layout/chip_top.gds main
+bash tools/run_drc.sh layout/chip_top.gds density
+bash tools/run_drc.sh layout/chip_top.gds antenna
+sha256sum layout/chip_top.gds</code></pre>
+<div class="fig"><img src="img/t07_fill_signoff.png"><div class="cap">Final sign-off: all three have 0 violations</div></div>
+<p>What is the <b>antenna rule</b>? When metal is etched during the process, plasma makes the metal wires collect charge. If a long metal line connects only to the gate of a transistor (the gate oxide is very thin, only 2.8 µm² here), the charge has nowhere to go and may break down the oxide. The chip is then damaged before it even leaves the factory. Rule ANT.16_i_ANT.7 requires:</p>
+<blockquote><p>Metal5 side area ÷ (gate area + 2 × diode area) &lt; 400</p></blockquote>
+<p>In this example, vg connects to a 60 µm pad and a Metal5 bias line about 200 µm long. The first time we ran the antenna rule, the ratio was <b>494, a violation</b>. The fix is the antenna diode in Section 5.3: it gives the charge a path to the substrate, and the ratio drops to about 1383 ÷ (2.8 + 2 × 2) ≈ <b>203</b>, which passes. The drain (vd) does not need one, because it is itself connected to a diffusion.</p>
+<p>The final <code>sha256sum</code> is the "fingerprint" of this GDS. Provide it with your files at tape-out. The receiver can then confirm that the file they received is the one you checked. (Each time you write the GDS again, the timestamp in the file header is different, so the fingerprint changes too.)</p>
+<hr>
+<h2>10. Pre-tape-out checklist</h2>
+<p>When you really send a chip to the foundry (or to an MPW shared wafer), the organizer has its own specifications. <b>Always read their documents first.</b> They usually check these items:</p>
+<table><tr><th>Item</th><th>Status in this tutorial</th></tr><tr><td>Format: GDSII, a single top cell, name meets the requirement</td><td><code>chip_top.gds</code>, top cell <code>chip_top</code></td></tr><tr><td>Process option (variant / metal layers / MIM option) matches the order</td><td>variant D (5LM, 11 kÅ, MIM B)</td></tr><tr><td>Chip size fits the assigned area</td><td>600 µm × 440 µm</td></tr><tr><td>Seal ring (some shared services add it for you; check whether you must add it)</td><td>Added (PDK generator)</td></tr><tr><td>Fill (some services fill uniformly for you; check)</td><td>Filled (PDK fill script)</td></tr><tr><td>DRC: main rules, density, antenna all 0 violations</td><td>✔</td></tr><tr><td>LVS match</td><td>Circuit block ✔ (the top level only adds pads and connections)</td></tr><tr><td>Pad list and probe layout drawing</td><td>Table in Section 8</td></tr><tr><td>File fingerprint (SHA-256)</td><td><code>layout/chip_top.gds.sha256</code></td></tr></table>
+<hr>
+<h2>11. Common errors</h2>
+<table><tr><th>Symptom</th><th>Cause and fix</th></tr><tr><td>Lots of DRC violations, all near the MIM</td><td>Wrong variant (for example, you drew option B but ran with <code>mim_option=A</code>). DRC, LVS, and the MIM model in the schematic must all match.</td></tr><tr><td>LVS cannot extract the capacitor</td><td>FuseTop, CAP_MK, or MIM_L_MK is missing, or the variant is wrong.</td></tr><tr><td>LVS cannot extract the diode</td><td>DIODE_MK or LVPWELL is missing (the LVS rules of this PDK version use LVPWELL as the anode of <code>diode_nd2ps</code>).</td></tr><tr><td>The schematic side of LVS has no devices</td><td>The netlist was not made in LVS mode (the device lines are <code>X...</code> instead of <code>M...</code> / <code>C...</code>). Use <code>tools/run_lvs.sh</code>.</td></tr><tr><td>The antenna rule gives <code>undefined method 'evaluate_nets'</code></td><td>KLayout is too old (0.30.0). <code>run_drc.sh</code> automatically switches to the Windows 0.30.13. You can also upgrade the WSL KLayout to 0.30.1 or newer.</td></tr><tr><td>All density rules are violated</td><td>Fill has not been done yet, or you ran it on the wrong file (use <code>chip_top.gds</code>, not <code>chip_top_seal.gds</code>).</td></tr><tr><td><code>gen_fet.py</code> fails with a module not found error</td><td>Use <code>tools/glayout-venv/python.exe</code> (the Windows conda environment), not the WSL <code>python3</code>.</td></tr><tr><td>Opening the PDK in Magic crashes (segmentation fault)</td><td>The Ubuntu package of Magic 8.3.105 is too old and is not compatible with the tech file of this PDK version. This tutorial uses the KLayout flow instead. To use Magic, install a newer version separately.</td></tr></table>
+<hr>
+<h2>12. Run the whole flow with one command</h2>
+<p>Once you are familiar with each step, you can use <code>tools/flow.sh</code> to run everything from start to end (about 1 minute):</p>
+<pre><code>cd /mnt/d/cursor/openPDK/docs/layout_drc_tutorial
+bash tools/flow.sh</code></pre>
+<p>It runs all the steps of Sections 4 to 9 in order, and at the end prints the size and SHA-256 of <code>chip_top.gds</code>. Step 1 (gLayout) runs only if <code>layout/m1_nfet.gds</code> does not exist.</p>
+<hr>
+<h2>13. Exercises</h2>
+<ol><li><b>Change the capacitor size</b>: Change <code>SIDE = 10.0</code> in <code>assemble.py</code> to 7.0 (about 100 fF) and rerun <code>flow.sh</code>. Does DRC pass? What about LVS? What must you change in the schematic to make LVS pass?</li><li><b>Leave the source unconnected on purpose</b>: Comment out the source jumper in part 3 of <code>assemble.py</code>, run LVS, and see how the report describes this error.</li><li><b>Remove the antenna diode</b>: Comment out the diode section (and delete D1 in the schematic too), rerun the whole flow, and see what the ratio of ANT.16_i_ANT.7 becomes.</li><li><b>Change the pad pitch</b>: If the probes in your lab are 150 µm pitch, which parameter in <code>chip_top.py</code> must you change? Is the chip height still enough?</li><li><b>Think about it</b>: Why does the drain bias line also have a pad and a long metal line, but no antenna problem?</li></ol>
+<hr>
+<h2>Appendix A: Retake screenshots, rebuild the PDF and video</h2>
+<pre><code>cd /mnt/d/cursor/openPDK/docs/layout_drc_tutorial
+klayout -z -r tools/render.py                     # Layout pictures img/l*.png (PDK colors)
+bash tools/shoot_layout.sh                         # Terminal, KLayout, and Xschem screens (Xvfb virtual screen)
+python3 tools/md2pdf.py GUIDE_Layout_DRC_WSL.md    # → .html / .pdf
+python3 tools/make_video.py                        # → video/ (Microsoft neural voice narration, needs internet)</code></pre>
+<h2>Appendix B: Files of this tutorial</h2>
+<table><tr><th>File</th><th>Purpose</th></tr><tr><td><code>tools/gen_fet.py</code></td><td>Step 1: gLayout generates M1</td></tr><tr><td><code>tools/assemble.py</code></td><td>Step 2: MIM, routing, antenna diode, pins</td></tr><tr><td><code>tools/run_drc.sh</code>, <code>tools/drc_summary.py</code></td><td>DRC (main / density / antenna) and summary</td></tr><tr><td><code>tools/make_bad.py</code></td><td>Makes a layout with deliberate violations (DRC exercise)</td></tr><tr><td><code>tools/run_lvs.sh</code>, <code>tools/lvs_netlist.tcl</code>, <code>tools/eval_params.py</code>, <code>tools/lvs_report.py</code></td><td>LVS and comparison report</td></tr><tr><td><code>tools/chip_top.py</code></td><td>Chip top level: pads, ground ring, routing</td></tr><tr><td><code>tools/add_sealring.py</code></td><td>Add the seal ring</td></tr><tr><td><code>tools/flow.sh</code></td><td>Run the whole flow with one command</td></tr><tr><td><code>tools/gui_view.py</code></td><td>Open a file in KLayout and apply the PDK colors and DRC / LVS results</td></tr><tr><td><code>xschem/rf_cs_stage.sch</code></td><td>LVS reference schematic</td></tr><tr><td><code>layout/chip_top.gds</code></td><td>Final file for the foundry</td></tr></table></body></html>

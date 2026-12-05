@@ -12,34 +12,50 @@ CH = [
  dict(n="00", label="ngspice×ADS 報告", dir="00-ngspice-ads-report", guide="GUIDE_ngspice_LNA", video="ngspice_LNA_tutorial",
   title="ch0：起點報告——ngspice 模擬與 ADS 一致性比對",
   short="以開源 ngspice + GF180 PDK 模擬 RX-5G LNA，並和商用 ADS 比對，說明開源工具的結果可不可信。",
+  label_en="ngspice×ADS report", title_en="ch0: Starting report — ngspice simulation vs. ADS consistency check",
+  short_en="Simulate the RX-5G LNA with open-source ngspice and the GF180 PDK, compare it with commercial ADS, and see whether open-source results can be trusted.",
   tags=["ngspice","ADS","LNA","GF180MCU"]),
  dict(n="01", label="PDK＋Xschem", dir="01-pdk-xschem", guide="GUIDE_PDK_Xschem_WSL", video="PDK_Xschem_tutorial",
   title="ch1：GF180 PDK 元件導覽與 Xschem 繪圖",
   short="60 個 PDK 元件的目錄、快速查電晶體參數、用 Xschem 畫電路圖並跑 ngspice。",
+  label_en="PDK + Xschem", title_en="ch1: GF180 PDK device tour and Xschem schematics",
+  short_en="A catalog of 60 PDK devices, quick transistor parameter lookups, and drawing schematics in Xschem that run in ngspice.",
   tags=["Xschem","PDK","GF180MCU","ngspice"]),
  dict(n="02", label="佈局 DRC/LVS", dir="02-layout-drc-lvs", guide="GUIDE_Layout_DRC_WSL", video="Layout_DRC_tutorial",
   title="ch2：從電路圖到送廠 GDS——佈局、DRC 與 LVS",
   short="KLayout 佈局一級共源極放大器，加 GSG pad、seal ring、金屬填充，DRC 與 LVS 全過。",
+  label_en="Layout DRC/LVS", title_en="ch2: From schematic to tape-out GDS — layout, DRC and LVS",
+  short_en="Lay out a common-source amplifier in KLayout, add GSG pads, a seal ring and metal fill, and pass both DRC and LVS.",
   tags=["KLayout","DRC","LVS","GDS"]),
  dict(n="03", label="LNA 設計", dir="03-lna-design", guide="GUIDE_LNA_Design", video="LNA_Design_tutorial",
   title="ch3：RX-5G LNA 設計實戰——從學理、PDK 到最佳化",
   short="手算起點、偏壓、輸入匹配、雜訊預算、疊接與穩定度、螺旋電感與數值最佳化。",
+  label_en="LNA design", title_en="ch3: RX-5G LNA design in practice — from theory and the PDK to optimization",
+  short_en="Hand-calculated starting point, bias, input matching, noise budget, cascode and stability, spiral inductors and numerical optimization.",
   tags=["LNA","RF design","spiral inductor","optimization"]),
  dict(n="04", label="RX-5G 系統", dir="04-rx5g-system", guide="GUIDE_RX5G_System", video="RX5G_System_tutorial",
   title="ch4：RX-5G 接收前端系統專案 step by step",
   short="n78 接收前端：LNA、混頻器、VCO、LO 緩衝器、濾波器，從規格到全晶片 GDS 的 12 個步驟。",
+  label_en="RX-5G system", title_en="ch4: The RX-5G receiver front-end project, step by step",
+  short_en="An n78 receiver front end: LNA, mixer, VCO, LO buffer and filter, from specs to a full-chip GDS in 12 steps.",
   tags=["receiver","mixer","VCO","system design"]),
  dict(n="05", label="改善計畫 v2", dir="05-rx5g-improve", guide="GUIDE_RX5G_Improve", video="RX5G_Improve_tutorial",
   title="ch5：RX-5G 改善計畫——從七個問題到 v2 晶片",
   short="製程角、頻寬、完整 LVS、ESD、I/Q 鏡像抑制、線性度與電感 Q 最佳化，整合成 v2 全晶片。",
+  label_en="Improvements v2", title_en="ch5: RX-5G improvement plan — from seven issues to the v2 chip",
+  short_en="Process corners, bandwidth, full LVS, ESD, I/Q image rejection, linearity and inductor Q optimization, merged into the v2 full chip.",
   tags=["process corners","ESD","LVS","linearity"]),
  dict(n="06", label="v3 縮面積 beta", dir="06-rx5g-v3", guide="GUIDE_RX5G_v3", video="RX5G_v3_tutorial",
   title="ch6（beta）：RX-5G v3——補增益、算雜訊、加箝位、縮面積",
   short="R_DEG 取捨補回系統增益、含鏡像摺疊的系統 NF、RC 觸發電源箝位，並把晶粒從 2.79 縮到 2.19 mm²（計畫與佈局經 Fable 審核）。",
+  label_en="v3 area beta", title_en="ch6 (beta): RX-5G v3 — recover gain, compute noise, add a clamp, shrink the die",
+  short_en="Trade off R_DEG to recover system gain, compute system NF including image folding, add an RC-triggered power clamp, and shrink the die from 2.79 to 2.19 mm² (plan and layout reviewed by Fable).",
   tags=["floorplan","area","ESD clamp","noise figure"]),
  dict(n="07", label="v3.1 2.0 mm² beta", dir="07-rx5g-v31", guide="GUIDE_RX5G_v31", video="RX5G_v31_tutorial",
   title="ch7（beta）：RX-5G v3.1——2.0 mm²、把箝位畫進佈局、量 LO 輸出",
   short="上排焊墊下移把晶粒縮到 1.993 mm²；gLayout 畫出 VDD18 電源箝位並通過 LVS；依實際走線電阻重跑 HBM，誠實列出沒過關的 9 V 與 15 V（計畫與佈局經 Fable 審核）。",
+  label_en="v3.1 2.0 mm² beta", title_en="ch7 (beta): RX-5G v3.1 — 2.0 mm², the clamp in the layout, LO output measured",
+  short_en="Moving the top pad row down shrinks the die to 1.993 mm²; the VDD18 power clamp is drawn with gLayout and passes LVS; HBM rerun with the real route resistance honestly reports the failing 9 V and 15 V (plan and layout reviewed by Fable).",
   tags=["ESD clamp","layout","HBM","area"]),
 ]
 u = json.load(open(R/"docs"/"data_usage.json"))
@@ -67,7 +83,7 @@ U7 = json.load(open(R/"docs"/"data_usage_ch7.json"))
 CH7 = {k: sum(r[k] for r in U7["rows"]) for k in ("calls","in","out","cache_write","cache_read")}
 CH7["by_model"] = U7["rows"]
 # Future chapters: add a dict to CH above (and copy its folder into chapters/) -- the page picks it up automatically.
-PLANNED = [dict(n="08", title="ch8：（規劃中）每個電源焊墊的箝位、重畫 RF 二極體、金屬開槽")]
+PLANNED = [dict(n="08", title="ch8：（規劃中）每個電源焊墊的箝位、重畫 RF 二極體、金屬開槽", title_en="ch8: (planned) a clamp at every supply pad, redrawn RF diodes, metal slotting")]
 for c in CH:
     if c["usage"]: c["usage"]["cost"] = round(cost(c["usage"]), 2); c["usage"]["cost_5m"] = round(cost(c["usage"], "cache_write_5m"), 2)
 CH[6]["usage"] = dict(CH6, cost=U6["total_usd"], cost_5m=U6["total_usd"])
@@ -79,6 +95,11 @@ COST["ch7_models"] = U7["rows"]
 COST["rx5g_est"] = CH[4]["usage"]["cost"]          # user's estimate: earlier RX-5G design ~ one ch4 session
 COST["grand"] = round(COST["total"] + COST["rx5g_est"], 2)
 COST["grand_5m"] = round(COST["total_5m"] + CH[4]["usage"]["cost_5m"], 2)
+# English guide files (GUIDE_x.en.md/.html/.pdf) are picked up when they exist in chapters/<dir>/
+for c in CH:
+    for k in ("html", "pdf", "md"):
+        p = f"chapters/{c['dir']}/{c['guide']}.en.{k}"
+        if (R/p).exists(): c[f"{k}_en"] = p
 site = dict(repo=REPO_URL, pages=PAGES, planned=PLANNED, chapters=[
   dict(c, yt=YT_IDS[c["n"]], html=f"chapters/{c['dir']}/{c['guide']}.html", pdf=f"chapters/{c['dir']}/{c['guide']}.pdf",
        md=f"chapters/{c['dir']}/{c['guide']}.md", video_file=f"youtube/videos/ch{c['n']}_{c['video']}.mp4", folder=f"{REPO_URL}/tree/main/chapters/{c['dir']}") for c in CH],
@@ -142,7 +163,7 @@ for c in CH:
     d = R/"youtube"/"upload"/f"ch{c['n']}"; d.mkdir(parents=True, exist_ok=True)
     title = f"[GF180PDK 實作練習] {c['title']}"
     (d/"title.txt").write_text(title[:100], encoding="utf-8")
-    (d/"description.txt").write_text(f"{c['short']}\n\n📄 PDF 報告下載：{PAGES}chapters/{c['dir']}/{c['guide']}.pdf\n教材本文：{REPO_URL}/tree/main/chapters/{c['dir']}{common}", encoding="utf-8")
+    (d/"description.txt").write_text(f"{c['short']}\n\n📄 PDF 報告下載：{PAGES}chapters/{c['dir']}/{c['guide']}.pdf\n" + (f"📄 English PDF: {PAGES}{c['pdf_en']}\n" if c.get('pdf_en') else "") + f"教材本文：{REPO_URL}/tree/main/chapters/{c['dir']}{common}", encoding="utf-8")
     (d/"tags.txt").write_text(", ".join(c["tags"] + ["GF180MCU","open source EDA","Claude Code","analog IC","tutorial"]), encoding="utf-8")
 print("ok")
 

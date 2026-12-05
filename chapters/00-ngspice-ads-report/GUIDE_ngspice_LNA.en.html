@@ -1,0 +1,167 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>ngspice Tutorial: Simulating the RX-5G LNA with the GF180 PDK (Windows)</title><style>
+@page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+body { font-family: "Segoe UI", Arial, "Microsoft JhengHei", "Noto Sans CJK TC", sans-serif; font-size: 10.5pt; line-height: 1.6; color: #222; }
+h1 { font-size: 19pt; border-bottom: 3px solid #1f5f99; padding-bottom: 4px; color: #1f5f99; }
+h2 { font-size: 15pt; color: #1f5f99; border-bottom: 1px solid #ccd; padding-bottom: 2px; margin-top: 22px; page-break-after: avoid; }
+h3 { font-size: 12pt; color: #333; margin-top: 14px; page-break-after: avoid; }
+code { font-family: Consolas, "DejaVu Sans Mono", monospace; background: #f2f4f7; padding: 0 3px; border-radius: 3px; font-size: 9.5pt; }
+pre { background: #f5f7fa; border: 1px solid #dde3ea; border-left: 4px solid #1f5f99; padding: 8px 10px; font-size: 9pt; line-height: 1.4; white-space: pre-wrap; page-break-inside: avoid; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; margin: 8px 0; font-size: 9.5pt; page-break-inside: avoid; }
+th, td { border: 1px solid #c8d0da; padding: 3px 8px; vertical-align: top; }
+th { background: #e8eef5; }
+img { max-width: 100%; max-height: 105mm; display: block; margin: 8px auto 2px auto; border: 1px solid #ccc; box-shadow: 0 1px 4px rgba(0,0,0,.15); }
+.cap { text-align: center; font-size: 9pt; color: #555; margin-bottom: 10px; }
+.fig { page-break-inside: avoid; }
+blockquote { border-left: 4px solid #e0a800; background: #fff8e1; margin: 8px 0; padding: 6px 10px; }
+hr { border: none; border-top: 1px solid #ccd; margin: 18px 0; }
+</style></head><body><h1>ngspice Tutorial: Simulating the RX-5G LNA with the GF180 PDK (Windows)</h1>
+<blockquote><p>English translation of the Chinese original (GUIDE_ngspice_LNA.md), made with Claude. If anything differs, the Chinese version is authoritative.</p></blockquote>
+<p>This tutorial shows you how to run a 3.5 GHz low-noise amplifier (LNA) in ngspice on Windows. You will do three things in order:</p>
+<ol><li>DC operating point (<code>op</code>): check that the transistor bias is correct.</li><li>S-parameters (<code>sp</code>): look at input match S11, gain S21, and output match S22.</li><li>Noise figure (<code>.noise</code>): compute the NF of the LNA.</li></ol>
+<p>At the end you will learn batch mode, which saves the results to text files so that Python or Excel can plot them.</p>
+<p>When you finish, you should get the numbers in the table below at 3.5 GHz. If your numbers match this table, your environment and your steps are correct.</p>
+<table><tr><th>Item</th><th>Expected value</th></tr><tr><td>M1 drain current Id</td><td>3.563 mA</td></tr><tr><td>M1 transconductance gm</td><td>21.51 mS</td></tr><tr><td>S11</td><td>−14.51 dB</td></tr><tr><td>S21</td><td>6.51 dB</td></tr><tr><td>S22</td><td>−2.18 dB</td></tr><tr><td>NF</td><td>2.35 dB</td></tr></table>
+<hr>
+<h2>1. Prepare the environment</h2>
+<h3>1.1 Required software and files</h3>
+<table><tr><th>Item</th><th>Location (relative to the project root <code>openPDK\</code>)</th></tr><tr><td>ngspice-41 (windowed version)</td><td><code>tools\Spice64\bin\ngspice.exe</code></td></tr><tr><td>ngspice-41 (command-line version)</td><td><code>tools\Spice64\bin\ngspice_con.exe</code></td></tr><tr><td>GF180MCU ngspice models</td><td><code>pdk\Chipathon2025\models_updated_2025.07.19\ngspice\</code></td></tr><tr><td>Netlists for this tutorial</td><td><code>docs\ngspice_tutorial\</code></td></tr></table>
+<p>ngspice has two executables:</p>
+<ul><li><code>ngspice.exe</code>: has its own window. You can type commands and plot. Good for learning and debugging.</li><li><code>ngspice_con.exe</code>: runs inside a terminal (PowerShell). Good for running many netlists at once (batch mode).</li></ul>
+<p>First open PowerShell and check that ngspice runs. The commands below list the ngspice files and print the version:</p>
+<pre><code>cd D:\clin\openPDK\openPDK
+dir tools\Spice64\bin\ngspice*
+tools\Spice64\bin\ngspice_con.exe -v</code></pre>
+<p>If you see <code>ngspice-41 : Circuit level simulation program</code>, ngspice is ready.</p>
+<div class="fig"><img src="img/s01_spice64_bin.png"><div class="cap">Check the ngspice version</div></div>
+<blockquote><p>If your project is on another drive or in another folder, replace <code>D:\clin\openPDK\openPDK</code> with your own path. All PDK paths in the netlists of this tutorial are relative paths. As long as the folder structure stays the same, they work wherever you move the project.</p></blockquote>
+<h3>1.2 Contents of the tutorial folder</h3>
+<p>Open <code>docs\ngspice_tutorial\</code>. It has three netlists, one for each step:</p>
+<table><tr><th>File</th><th>Content</th></tr><tr><td><code>lna_1_op.cir</code></td><td>Step 1: DC operating point</td></tr><tr><td><code>lna_2_sp.cir</code></td><td>Step 2: S-parameters</td></tr><tr><td><code>lna_3_noise.cir</code></td><td>Step 3: noise figure</td></tr></table>
+<div class="fig"><img src="img/s02_tutorial_folder.png"><div class="cap">Tutorial folder</div></div>
+<p>The circuit is exactly the same in all three netlists. Only the <code>.control</code> section at the end (which analysis to run) is different.</p>
+<h3>1.3 The circuit to simulate</h3>
+<p>This is a cascode LNA with inductive source degeneration:</p>
+<ul><li>The input goes through CIN and LG to the gate of M1. LS is connected to the source of M1. Together with LG and CEX, it sets the 50 Ω input match.</li><li>M2 is stacked on top of M1 (cascode). This raises the gain and the reverse isolation.</li><li>LD, CD, and CC form the output match. RBG gives the gate of M1 its bias from VB.</li></ul>
+<div class="fig"><img src="img/lna_schematic.png"><div class="cap">LNA circuit (drawn in xschem)</div></div>
+<p>The inductors in the netlist are not ideal inductors. They are equivalent models of spiral inductors (a series L and R, plus a capacitance and a resistance to the substrate). The capacitors are the PDK MIM capacitor <code>cap_mim_2f0_m2m3_noshield</code>. RBG is the polysilicon resistor <code>ppolyf_u_1k</code>. The transistors are <code>nfet_03v3</code> (3.3 V NMOS, BSIM4 model).</p>
+<hr>
+<h2>2. Understand the netlist</h2>
+<p>Open <code>lna_2_sp.cir</code> with Notepad (right-click the file, then "Open with", then Notepad). An ngspice netlist has four parts from top to bottom.</p>
+<h3>2.1 Title and PDK models</h3>
+<div class="fig"><img src="img/s03_notepad_top.png"><div class="cap">Top of the netlist: title and PDK models</div></div>
+<ul><li>The first line is always the title. ngspice treats the first line as the circuit name, not as a component.</li><li>Lines that start with <code>*</code> are comments.</li><li><code>.include</code> reads <code>design.ngspice</code>. This file sets global PDK parameters (for example, it turns off mismatch).</li><li><p><code>.lib file_name section_name</code> reads only one section of the file:</p>
+<ul><li><code>typical</code>: transistor typical corner (the others are <code>ff</code>, <code>ss</code>, <code>fs</code>, <code>sf</code>)</li><li><code>mimcap_typical</code>: MIM capacitor</li><li><code>res_typical</code>: resistor</li></ul></li><li>Next is the spiral inductor subcircuit <code>.subckt ind_lg p1 p2 sub</code> … <code>.ends</code>. <code>Ls</code> and <code>Rs</code> are the series inductance and resistance. <code>Cox</code>, <code>Rsi</code>, and <code>Csi</code> are the parasitics to the substrate.</li></ul>
+<h3>2.2 The LNA subcircuit</h3>
+<div class="fig"><img src="img/s04_notepad_lna_subckt.png"><div class="cap">LNA subcircuit</div></div>
+<p><code>.subckt lna rfin out vdd vb gnd</code> defines the LNA itself. The pins are, in order: input, output, supply, bias, ground. The first letter of a component name sets the component type:</p>
+<table><tr><th>Starts with</th><th>Component</th><th>Example</th></tr><tr><td><code>R</code></td><td>Resistor</td><td><code>Rm1g g1l m1_gi 4.345</code></td></tr><tr><td><code>C</code></td><td>Capacitor</td><td><code>Ccinbp n1 gnd 2.5500e-14</code></td></tr><tr><td><code>L</code></td><td>Inductor</td><td><code>Ls p1 m 4.13262e-09</code></td></tr><tr><td><code>V</code> / <code>I</code></td><td>Voltage source / current source</td><td><code>Vdd vdd 0 1.8</code></td></tr><tr><td><code>X</code></td><td>Subcircuit (all PDK components are subcircuits)</td><td><code>Xm1 d1 m1_gi s1 gnd nfet_03v3 w=100u l=0.28u nf=10 m=2 ...</code></td></tr></table>
+<p>The <code>Xm1</code> line means: the drain, gate, source, and bulk of M1 connect to <code>d1</code>, <code>m1_gi</code>, <code>s1</code>, and <code>gnd</code>. The width is 100 µm, the length is 0.28 µm, there are 10 fingers, and there are 2 devices in parallel (m=2).</p>
+<p>The <code>.subckt bias</code> that follows is the bias circuit. It uses a current mirror to make the VB that the LNA needs.</p>
+<h3>2.3 Supply, ports, and analysis commands</h3>
+<div class="fig"><img src="img/s05_notepad_bottom.png"><div class="cap">End of the netlist: supply, ports, and .control</div></div>
+<ul><li><code>Vdd vdd 0 1.8</code>: the 1.8 V supply. <code>0</code> is ground.</li><li><code>Xlna rfin out vdd vb 0 lna</code>: places the LNA subcircuit.</li><li><code>V1 rfin 0 dc 0 ac 1 portnum 1 z0 50</code>: port 1 (input), 50 Ω. <code>portnum</code> is the port number that ngspice uses for S-parameters. <code>z0</code> is the reference impedance.</li><li><code>V2 out 0 ... portnum 2 z0 50</code>: port 2 (output).</li><li>Between <code>.control</code> and <code>.endc</code> is the ngspice script: which analysis to run, what to plot, and what to print.</li><li>The netlist must end with <code>.end</code>.</li></ul>
+<hr>
+<h2>3. Start ngspice</h2>
+<ol><li><p>Go to <code>tools\Spice64\bin\</code> and double-click <code>ngspice.exe</code>. The window below appears. The top is the output area. The bottom line is the command input box. <code>ngspice 1 -&gt;</code> is the prompt.</p>
+<div class="fig"><img src="img/s06_ngspice_start.png"><div class="cap">ngspice just started</div></div></li><li><p>In the input box, type <code>cd</code> to change to the tutorial folder (note: paths in ngspice use forward slashes <code>/</code>), then press Enter:</p>
+<pre><code>cd D:/clin/openPDK/openPDK/docs/ngspice_tutorial</code></pre>
+<div class="fig"><img src="img/s07_type_cd.png"><div class="cap">Type the cd command</div></div></li></ol>
+<blockquote><p>Why <code>cd</code>? The PDK paths in the netlist are relative paths (<code>../../pdk/...</code>). ngspice starts from the folder that contains the netlist file, so the models do not depend on the current folder. But the file name after <code>source</code> and the files saved by <code>wrdata</code> are relative to the current folder. If you <code>cd</code> to the tutorial folder first, you can type short file names, and the output data stays in the tutorial folder.</p></blockquote>
+<hr>
+<h2>4. Step 1: DC operating point (op)</h2>
+<p>In the input box, type:</p>
+<pre><code>source lna_1_op.cir</code></pre>
+<p><code>source</code> reads the netlist and runs the <code>.control</code> section automatically. The <code>.control</code> of this netlist is:</p>
+<pre><code>op
+print v(vb) v(xlna.g1l) v(xlna.s1) v(xlna.d1) v(xlna.d2)
+print @m.xlna.xm1.m0[id] @m.xlna.xm1.m0[gm]
+print @m.xlna.xm2.m0[id] @m.xlna.xm2.m0[gm]</code></pre>
+<div class="fig"><img src="img/s08_op_result.png"><div class="cap">Operating point result</div></div>
+<p>How to read these names:</p>
+<ul><li><code>v(xlna.g1l)</code>: the voltage of node <code>g1l</code> inside subcircuit <code>xlna</code>. A node inside a subcircuit is named as "instance name.node name".</li><li><code>@m.xlna.xm1.m0[id]</code>: an internal device parameter. In the PDK <code>nfet_03v3</code> subcircuit, the real BSIM4 transistor is called <code>m0</code>, so the full name of M1 is <code>m.xlna.xm1.m0</code>. <code>[id]</code> is the drain current and <code>[gm]</code> is the transconductance.</li></ul>
+<table><tr><th>Quantity</th><th>Result</th><th>Meaning</th></tr><tr><td>v(vb) = v(xlna.g1l)</td><td>0.901 V</td><td>Gate bias of M1 (RBG carries no DC current, so the two are equal)</td></tr><tr><td>v(xlna.s1)</td><td>9.2 mV</td><td>Source of M1, tied to ground through the small resistance of LS</td></tr><tr><td>v(xlna.d1)</td><td>0.667 V</td><td>Drain of M1 / source of M2</td></tr><tr><td>v(xlna.d2)</td><td>1.769 V</td><td>Drain of M2, tied to 1.8 V through LD</td></tr><tr><td>M1 Id</td><td>3.563 mA</td><td>Current of the whole LNA</td></tr><tr><td>M1 gm</td><td>21.51 mS</td><td>Sets the gain and the real part of the input match</td></tr></table>
+<p>M1 and M2 are in cascode, so they carry the same current. The operating point must be right first. Only then do the S-parameters and noise that follow mean anything.</p>
+<hr>
+<h2>5. Step 2: S-parameters (sp)</h2>
+<pre><code>source lna_2_sp.cir</code></pre>
+<p>The <code>.control</code> of this netlist:</p>
+<pre><code>sp lin 201 2.5g 4.5g
+let s11db = db(S_1_1)
+let s21db = db(S_2_1)
+let s22db = db(S_2_2)
+plot s11db s21db s22db ylabel &#x27;dB&#x27; xlabel &#x27;frequency (Hz)&#x27;
+print frequency[100] s11db[100] s21db[100] s22db[100]
+wrdata lna_sp.txt s11db s21db s22db</code></pre>
+<ul><li><code>sp lin 201 2.5g 4.5g</code>: a linear sweep of 201 points from 2.5 to 4.5 GHz (one point every 10 MHz).</li><li><code>S_1_1</code>, <code>S_2_1</code>, and so on are complex vectors made by the sp analysis. <code>db()</code> takes 20·log10|S|.</li><li><code>print vector[100]</code> prints point 100 (the index starts at 0).</li><li><code>wrdata</code> saves vectors to a text file (Section 7).</li></ul>
+<p>After the run, the ngspice output area prints the values at 3.5 GHz (point 100 = 2.5 GHz + 100 × 10 MHz):</p>
+<div class="fig"><img src="img/s09_sp_text.png"><div class="cap">S-parameter text result</div></div>
+<p>A plot window also appears:</p>
+<div class="fig"><img src="img/s10_sp_plot.png"><div class="cap">S-parameter curves</div></div>
+<p>How to read it:</p>
+<ul><li><b>S11</b> (input reflection): lower is better. At 3.5 GHz it is −14.5 dB, which means only about 3.5 % of the power is reflected. The minimum is near 3.7 GHz. A typical LNA needs S11 &lt; −10 dB.</li><li><b>S21</b> (gain): 6.5 dB at 3.5 GHz. It is higher at low frequency and falls as frequency rises.</li><li><b>S22</b> (output reflection): −2.2 dB. The output match is weak. The output of this LNA connects to a mixer, not to 50 Ω, so the design does not push S22 down.</li></ul>
+<p>Tips for the plot window:</p>
+<ul><li>Hold the left mouse button and drag a box on the plot to zoom in on that area.</li><li>Click once with the left button on the plot. The output area prints the coordinates of the cursor position.</li></ul>
+<hr>
+<h2>6. Step 3: Noise figure (noise)</h2>
+<pre><code>source lna_3_noise.cir</code></pre>
+<p>This netlist changes the two ports to the connections used for noise analysis:</p>
+<pre><code>Vs src 0 dc 0 ac 1
+Rs src rfin 50
+RL out 0 50 noisy=0</code></pre>
+<ul><li><code>Vs</code>: the input signal source.</li><li><code>Rs</code>: the 50 Ω source resistance. Its thermal noise is the "reference noise" in the definition of NF.</li><li><code>RL</code>: the 50 Ω load. <code>noisy=0</code> means the load adds no noise (NF counts only the noise that the LNA itself adds).</li></ul>
+<p>The <code>.control</code>:</p>
+<pre><code>noise v(out) Vs lin 201 2.5g 4.5g
+setplot noise1
+let k = 1.380649e-23
+let nf = 10*log10(1 + (inoise_spectrum^2 - 4*k*300.15*50) / (4*k*290*50))
+plot nf ylabel &#x27;NF (dB)&#x27; xlabel &#x27;frequency (Hz)&#x27;
+print frequency[100] nf[100]
+wrdata lna_nf.txt nf</code></pre>
+<ul><li><code>noise v(out) Vs ...</code>: runs a noise analysis with <code>v(out)</code> as the output and <code>Vs</code> as the input.</li><li>ngspice makes two sets of results: <code>noise1</code> (the noise spectrum versus frequency) and <code>noise2</code> (the integrated values). <code>setplot noise1</code> switches to the spectrum set.</li><li><code>inoise_spectrum</code> is the input-referred noise voltage (V/√Hz). It includes the thermal noise 4kTRs of the source resistance Rs itself.</li><li><p>The definition of NF uses a source resistance at T0 = 290 K as the reference. The circuit temperature is 27 °C (300.15 K), so the formula is written as:</p>
+<p>NF = 10·log10( 1 + (inoise² − 4kT·Rs) / (4kT0·Rs) )</p></li></ul>
+<div class="fig"><img src="img/s11_noise_text.png"><div class="cap">Noise text result</div></div>
+<div class="fig"><img src="img/s12_nf_plot.png"><div class="cap">NF curve</div></div>
+<p>The NF at 3.5 GHz is 2.35 dB. The lowest NF is near 3.45 GHz, and it gets worse toward higher frequency.</p>
+<blockquote><p><b>Note</b>: The ngspice <code>sp</code> analysis can also take the <code>donoise</code> parameter to compute NF directly. But on the ngspice-41 used in this project, the NF from <code>sp</code> (about 4.3 dB) does not agree with <code>.noise</code>. A cross-check with ADS confirmed that <code>.noise</code> is the correct one (ADS gives 2.39 dB). Use the <code>.noise</code> method in this section to compute NF.</p></blockquote>
+<hr>
+<h2>7. Batch mode and exporting data</h2>
+<p>When you change parameters and rerun many times, opening a window each time is slow. Use the batch mode (<code>-b</code>) of the command-line version <code>ngspice_con.exe</code> instead:</p>
+<pre><code>cd D:\clin\openPDK\openPDK\docs\ngspice_tutorial
+chcp 65001
+D:\clin\openPDK\openPDK\tools\Spice64\bin\ngspice_con.exe -b lna_2_sp.cir</code></pre>
+<ul><li><code>chcp 65001</code> switches the terminal to UTF-8, so the Chinese comments in the netlist do not turn into garbled text.</li><li>Batch mode cannot plot. <code>plot</code> is skipped (you see <code>Warning: command 'plot' is not available during batch simulation</code>, which is normal), but <code>print</code> and <code>wrdata</code> still run.</li><li>Add <code>-o run.log</code> to save all output to a file: <code>ngspice_con.exe -b -o run.log lna_2_sp.cir</code>.</li></ul>
+<div class="fig"><img src="img/s14_batch_mode.png"><div class="cap">Batch mode</div></div>
+<p><code>wrdata lna_sp.txt s11db s21db s22db</code> creates <code>lna_sp.txt</code> in the tutorial folder. Open it with Notepad:</p>
+<div class="fig"><img src="img/s13_wrdata_txt.png"><div class="cap">Data exported by wrdata</div></div>
+<p>Each line is one frequency point. The columns are "frequency, s11db, frequency, s21db, frequency, s22db": the frequency column is repeated before each vector. An example that reads it with Python:</p>
+<pre><code>import numpy as np
+import matplotlib.pyplot as plt
+
+d = np.loadtxt(&quot;lna_sp.txt&quot;)
+f = d[:, 0] / 1e9
+plt.plot(f, d[:, 1], label=&quot;S11&quot;)
+plt.plot(f, d[:, 3], label=&quot;S21&quot;)
+plt.plot(f, d[:, 5], label=&quot;S22&quot;)
+plt.xlabel(&quot;GHz&quot;); plt.ylabel(&quot;dB&quot;); plt.grid(); plt.legend(); plt.show()</code></pre>
+<p>Excel can also open it directly: "Data → From Text/CSV", and choose "Space" as the delimiter.</p>
+<hr>
+<h2>8. Common interactive commands</h2>
+<p>You can type these commands directly in the input box of the ngspice window (they are most useful after a netlist has run):</p>
+<table><tr><th>Command</th><th>What it does</th></tr><tr><td><code>source file_name.cir</code></td><td>Read and run a netlist</td></tr><tr><td><code>display</code></td><td>List the vectors in the current result set</td></tr><tr><td><code>setplot</code></td><td>List all result sets (op1, sp1, noise1, ...). <code>setplot sp1</code> switches to one</td></tr><tr><td><code>plot vector ...</code></td><td>Plot, for example <code>plot db(S_1_1)</code></td></tr><tr><td><code>print vector ...</code></td><td>Print values, for example <code>print s21db[100]</code></td></tr><tr><td><code>let new_vector = expression</code></td><td>Compute a new vector, for example <code>let mag = mag(S_2_1)</code></td></tr><tr><td><code>wrdata file_name vector ...</code></td><td>Save vectors to a text file</td></tr><tr><td><code>show m.xlna.xm1.m0</code></td><td>List all operating-point parameters of M1 (Vth, gds, Cgs, ...)</td></tr><tr><td><code>listing</code></td><td>List the netlist that ngspice actually read (check whether .include was read)</td></tr><tr><td><code>reset</code></td><td>Clear the results of the previous analysis</td></tr><tr><td><code>quit</code></td><td>Exit</td></tr></table>
+<hr>
+<h2>9. Exercises</h2>
+<p>After each exercise, compare S11, S21, and NF at 3.5 GHz, and think about why they change this way.</p>
+<ol><li><b>Change the source inductor</b>: In <code>.subckt ind_ls</code>, change <code>Ls p1 m 5.59481e-10</code> to <code>7e-10</code> and rerun Step 2. Which way does the S11 minimum move? The real part of the input impedance ≈ gm·LS/Cgs, so a larger LS makes the real part larger.</li><li><b>Change the bias</b>: Change <code>Ib vdd33 ibias 0.0001</code> (100 µA) to <code>0.00008</code> and rerun Steps 1 to 3. How do Id, gm, S21, and NF change?</li><li><b>Change the corner</b>: Change <code>.lib ... typical</code> to <code>.lib ... ss</code> (slow transistors) and look at the change in S21 and NF.</li><li><b>Change the temperature</b>: Add <code>option temp=85</code> as the first line of <code>.control</code> (and change 300.15 in the NF formula to 358.15). See how much Id and NF change. At 85 °C the Id of M1 is about 3.62 mA.</li></ol>
+<hr>
+<h2>10. Common errors</h2>
+<table><tr><th>Message</th><th>Cause and fix</th></tr><tr><td>Cannot find <code>design.ngspice</code> or <code>sm141064.ngspice</code></td><td>The netlist was moved out of <code>docs\ngspice_tutorial\</code>, so <code>../../pdk/...</code> no longer points to the right place. Put the netlist back, or change <code>.include</code> / <code>.lib</code> to the full PDK path.</td></tr><tr><td><code>lna_1_op.cir: No such file or directory</code></td><td>The current folder is wrong, or the file name is misspelled. Check with <code>cd</code>.</td></tr><tr><td><code>cd: too many args</code></td><td>The path contains a space. Use a folder path without spaces, or wrap the path in quotes.</td></tr><tr><td>Chinese text in the terminal is garbled</td><td>Run <code>chcp 65001</code> first.</td></tr><tr><td><code>Warning: command 'plot' is not available during batch simulation</code></td><td>Batch mode cannot plot. This is normal. Look at the <code>wrdata</code> output instead.</td></tr><tr><td>ngspice closes by itself when you use <code>meas sp ...</code></td><td>In this Windows ngspice-41, <code>meas</code> on sp results crashes. Use <code>print vector[index]</code> to get a single value instead.</td></tr><tr><td><code>unknown subckt: nfet_03v3</code></td><td>The <code>.lib ... typical</code> line was not read. Check the path and the section name.</td></tr></table>
+<hr>
+<h2>Appendix A: Install Xschem (Windows)</h2>
+<blockquote><p>Status: <b>in progress</b>. Xschem does not provide an official Windows installer. It provides only Linux source code. On Windows, first install MSYS2, then build Xschem with the MinGW compiler and Tcl/Tk from MSYS2. A.1 below is confirmed. A.2 and later will be filled in after a successful build on a local machine.</p></blockquote>
+<h3>A.1 Install MSYS2</h3>
+<ol><li>Download the installer <code>msys2-x86_64-20261120.exe</code> (about 81 MB) from <a href="https://www.msys2.org/">https://www.msys2.org/</a> (the 2026-11-20 release of GitHub <code>msys2/msys2-installer</code>).</li><li>Double-click to run it. Use the default install path <code>C:\msys64</code> (the path must not contain spaces or Chinese characters).</li><li><p>When the install finishes, the <b>MSYS2 UCRT64</b> terminal opens. First update the packages:</p>
+<pre><code>pacman -Suy</code></pre>
+<p>If it asks you to close the terminal, close it, reopen "MSYS2 UCRT64" from the Start menu, and run <code>pacman -Suy</code> once more.</p></li></ol>
+<h3>A.2 Build Xschem (to be added)</h3>
+<p>To be added after local build verification: the required packages (gcc, make, tcl, tk, cairo, and so on), getting the source code, <code>./configure</code>, <code>make</code>, <code>make install</code>, and setting the ngspice path in Xschem (Simulation → Configure simulators and tools).</p></body></html>

@@ -1,6 +1,7 @@
 以開源 ngspice + GF180 PDK 模擬 RX-5G LNA，並和商用 ADS 比對，說明開源工具的結果可不可信。
 
 📄 PDF 報告下載：https://b95901149.github.io/GF180PDK-Practice/chapters/00-ngspice-ads-report/GUIDE_ngspice_LNA.pdf
+📄 English PDF: https://b95901149.github.io/GF180PDK-Practice/chapters/00-ngspice-ads-report/GUIDE_ngspice_LNA.en.pdf
 教材本文：https://github.com/b95901149/GF180PDK-Practice/tree/main/chapters/00-ngspice-ads-report
 
 📚 完整圖文教材（Markdown/PDF/HTML）與原始碼：https://github.com/b95901149/GF180PDK-Practice

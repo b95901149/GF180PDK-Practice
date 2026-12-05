@@ -1,6 +1,7 @@
 手算起點、偏壓、輸入匹配、雜訊預算、疊接與穩定度、螺旋電感與數值最佳化。
 
 📄 PDF 報告下載：https://b95901149.github.io/GF180PDK-Practice/chapters/03-lna-design/GUIDE_LNA_Design.pdf
+📄 English PDF: https://b95901149.github.io/GF180PDK-Practice/chapters/03-lna-design/GUIDE_LNA_Design.en.pdf
 教材本文：https://github.com/b95901149/GF180PDK-Practice/tree/main/chapters/03-lna-design
 
 📚 完整圖文教材（Markdown/PDF/HTML）與原始碼：https://github.com/b95901149/GF180PDK-Practice

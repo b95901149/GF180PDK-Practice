@@ -1,6 +1,7 @@
 上排焊墊下移把晶粒縮到 1.993 mm²；gLayout 畫出 VDD18 電源箝位並通過 LVS；依實際走線電阻重跑 HBM，誠實列出沒過關的 9 V 與 15 V（計畫與佈局經 Fable 審核）。
 
 📄 PDF 報告下載：https://b95901149.github.io/GF180PDK-Practice/chapters/07-rx5g-v31/GUIDE_RX5G_v31.pdf
+📄 English PDF: https://b95901149.github.io/GF180PDK-Practice/chapters/07-rx5g-v31/GUIDE_RX5G_v31.en.pdf
 教材本文：https://github.com/b95901149/GF180PDK-Practice/tree/main/chapters/07-rx5g-v31
 
 📚 完整圖文教材（Markdown/PDF/HTML）與原始碼：https://github.com/b95901149/GF180PDK-Practice

@@ -1,6 +1,7 @@
 R_DEG 取捨補回系統增益、含鏡像摺疊的系統 NF、RC 觸發電源箝位，並把晶粒從 2.79 縮到 2.19 mm²（計畫與佈局經 Fable 審核）。
 
 📄 PDF 報告下載：https://b95901149.github.io/GF180PDK-Practice/chapters/06-rx5g-v3/GUIDE_RX5G_v3.pdf
+📄 English PDF: https://b95901149.github.io/GF180PDK-Practice/chapters/06-rx5g-v3/GUIDE_RX5G_v3.en.pdf
 教材本文：https://github.com/b95901149/GF180PDK-Practice/tree/main/chapters/06-rx5g-v3
 
 📚 完整圖文教材（Markdown/PDF/HTML）與原始碼：https://github.com/b95901149/GF180PDK-Practice
