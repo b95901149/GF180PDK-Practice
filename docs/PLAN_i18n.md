@@ -40,3 +40,10 @@
 3. 首頁成果圖的圖說（`G` 陣列）中英各一。
    Gallery captions in both languages.
 4. 章節 README 中英並列。Chapter README side by side.
+5. 每次更新網站，都在 `build_site_data.py` 的 `UPDATES` 最上面加一行（時間、中文、English），網站的「最後更新」標籤、浮動視窗、完整紀錄表與 `docs/CHANGELOG.md` 都由它產生。
+   Every site update adds one line at the top of `UPDATES` in `build_site_data.py` (time, Chinese, English); the last-updated badge, the pop-up panel, the full log table and `docs/CHANGELOG.md` are all generated from it.
+
+## 預設語言 / Default language
+
+2026-12-05 起網站預設英文，使用者可用右上角按鈕切成中文（記在 `localStorage.lang`，或用 `?lang=zh`）。
+Since 2026-12-05 the site opens in English; visitors can switch to Chinese with the top-right button (saved in `localStorage.lang`, or `?lang=zh`).

@@ -8,6 +8,59 @@ window.SITE = {
    "title_en": "ch8: (planned) a clamp at every supply pad, redrawn RF diodes, metal slotting"
   }
  ],
+ "updates": [
+  {
+   "date": "2026-12-05 17:30",
+   "zh": "網站預設改為英文（右上角可切換中文）；新增「最後更新」標籤、浮動更新視窗與完整更新紀錄",
+   "en": "English is now the default (switch to Chinese at the top right); added a last-updated badge, a pop-up update panel and this full update log"
+  },
+  {
+   "date": "2026-12-05 16:54",
+   "zh": "ch6、ch7 影片上架 YouTube；兩章拿掉 beta 標示",
+   "en": "ch6 and ch7 videos are on YouTube; the beta label is removed from both chapters"
+  },
+  {
+   "date": "2026-12-05 16:32",
+   "zh": "英文版上線：語言切換、ch0–ch7 英文教材（md／html／pdf）、README 中英並列",
+   "en": "English edition: language switch, English guides (md/html/pdf) for ch0–ch7, bilingual READMEs"
+  },
+  {
+   "date": "2026-12-05 16:22",
+   "zh": "ch6、ch7 配音影片與字幕完成；YouTube 說明加上 PDF 報告下載連結",
+   "en": "Narrated videos and subtitles for ch6 and ch7; PDF report links in the YouTube descriptions"
+  },
+  {
+   "date": "2026-12-05 15:52",
+   "zh": "網站預設淺色主題，深色改由右上角按鈕切換",
+   "en": "Light theme by default; dark theme only through the button at the top right"
+  },
+  {
+   "date": "2026-12-05 15:47",
+   "zh": "新增第 7 章：RX-5G v3.1——1.993 mm²、箝位畫進佈局、HBM、LO 輸出",
+   "en": "Added chapter 7: RX-5G v3.1 — 1.993 mm², the clamp in the layout, HBM, LO output"
+  },
+  {
+   "date": "2026-12-05 14:55",
+   "zh": "新增第 6 章：RX-5G v3——補增益、系統 NF、電源箝位、面積 2.79 → 2.19 mm²",
+   "en": "Added chapter 6: RX-5G v3 — gain recovery, system NF, power clamp, area 2.79 → 2.19 mm²"
+  },
+  {
+   "date": "2026-12-05 12:04",
+   "zh": "Claude 資源耗用表：API 等值、推估實際花費（USD／NT$）與 5 小時視窗檢查",
+   "en": "Claude usage table: API-equivalent cost, estimated real cost (USD/NT$) and a 5-hour window check"
+  },
+  {
+   "date": "2026-12-05 11:57",
+   "zh": "網站改版：章節分頁、響應式版面、淺色／深色主題",
+   "en": "Site redesign: chapter tabs, responsive layout, light/dark themes"
+  },
+  {
+   "date": "2026-12-05 11:50",
+   "zh": "首次發佈：ch0–ch5 教材、課程網站、YouTube 上傳工具",
+   "en": "First release: guides for ch0–ch5, the course site and the YouTube upload kit"
+  }
+ ],
+ "last_update": "2026-12-05 17:30",
  "chapters": [
   {
    "n": "00",

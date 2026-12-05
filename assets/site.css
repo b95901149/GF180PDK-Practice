@@ -38,6 +38,23 @@ code{font-family:var(--mono);font-size:.9em;background:var(--surface-2);padding:
 .lang-btn{width:auto;padding:0 10px;font-size:13px;font-weight:600;letter-spacing:.02em}
 /* bilingual static text: <x class="zh">…</x><x class="en">…</x>; <html lang> picks one */
 html[lang="en"] .zh,html:not([lang="en"]) .en{display:none!important}
+/* ---------- "last updated" badge + floating update panel ---------- */
+.upd{position:relative;flex:none;margin-left:-6px}
+.upd-btn{display:flex;align-items:center;gap:6px;height:28px;padding:0 10px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--mut);font:12px/1 var(--sans);cursor:pointer;white-space:nowrap}
+.upd-btn b{color:var(--ink);font-weight:600}
+.upd-btn:hover,.upd-btn[aria-expanded="true"]{border-color:var(--ac);color:var(--ac)}
+.upd-btn .dot{width:7px;height:7px;border-radius:50%;background:#2ea043;box-shadow:0 0 0 3px color-mix(in srgb,#2ea043 22%,transparent)}
+.upd-pop{position:absolute;top:38px;left:0;width:min(380px,calc(100vw - 32px));z-index:30;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.18);padding:14px 16px 12px}
+.upd-pop h2{margin:0 0 8px;font-size:14px}
+.upd-pop ul{list-style:none;margin:0;padding:0;max-height:min(55vh,360px);overflow:auto}
+.upd-pop li{display:grid;gap:2px;padding:8px 0;border-top:1px solid var(--line);font-size:13px;line-height:1.5}
+.upd-pop li:first-child{border-top:0}
+.upd-pop time{font:11px/1.4 var(--mono);color:var(--mut)}
+.upd-pop .all{display:inline-block;margin-top:8px;font-size:13px;font-weight:600}
+.last-upd{margin:-4px 0 14px;font-size:14px;color:var(--mut)}
+.table-wrap .upd-table th,.table-wrap .upd-table td{text-align:left;font-family:var(--sans);font-size:14px;line-height:1.55}
+.table-wrap .upd-table td:first-child{white-space:nowrap;font-family:var(--mono);font-size:13px;color:var(--mut)}
+@media (max-width:720px){.upd-btn{font-size:0;gap:0;padding:0 9px}.upd-btn .dot{margin:0}.upd-pop{position:fixed;top:64px;left:16px}}
 .tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;margin-left:auto;mask-image:linear-gradient(90deg,#000 92%,transparent)}
 .tabs::-webkit-scrollbar{display:none}
 .tabs a{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:46px;padding:6px 14px;border-radius:10px;color:var(--mut);text-decoration:none;font-size:1.05rem;font-weight:500;line-height:1.2}

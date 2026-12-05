@@ -1,16 +1,16 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>GF180PDK 實作練習：用開源工具鏈走完 RF 晶片流程</title>
-<meta name="description" content="GF180MCU 開源 PDK 實作練習：Xschem、ngspice、KLayout、Magic/Netgen，由 Claude Code 協助完成的圖文教材與影片。">
+<title>GF180PDK Practice: an RF chip flow with open-source tools</title>
+<meta name="description" content="GF180MCU open-PDK practice course: Xschem, ngspice, KLayout, Magic/Netgen. Illustrated guides (English and Chinese) and videos made with Claude Code.">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#f6f7f9">
 <script>/* light by default; dark only if chosen with the theme button */
 try{if(localStorage.getItem("theme")==="dark"){document.documentElement.dataset.theme="dark";}}catch(e){}
-/* language: ?lang=en|zh wins, then the saved choice; default Chinese */
-try{var q=new URLSearchParams(location.search).get("lang");if(q)localStorage.setItem("lang",q);if((q||localStorage.getItem("lang"))==="en"){document.documentElement.lang="en";}}catch(e){}</script>
+/* language: ?lang=en|zh wins, then the saved choice; default English */
+try{var q=new URLSearchParams(location.search).get("lang");if(q)localStorage.setItem("lang",q);if((q||localStorage.getItem("lang"))==="zh"){document.documentElement.lang="zh-Hant";}}catch(e){}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='4' width='24' height='24' rx='4' fill='%230a6a85'/%3E%3Crect x='10' y='10' width='12' height='12' rx='1.5' fill='none' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="assets/site.css">
 </head>
@@ -19,10 +19,14 @@ try{var q=new URLSearchParams(location.search).get("lang");if(q)localStorage.set
 
 <header class="topbar">
   <div class="wrap">
-    <a class="brand" href="#home" aria-label="GF180PDK 實作練習 首頁">
+    <a class="brand" href="#home" aria-label="GF180PDK Practice home">
       <svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="4" width="24" height="24" rx="5" fill="var(--ac)"/><rect x="10" y="10" width="12" height="12" rx="1.5" fill="none" stroke="var(--bg)" stroke-width="2"/><g stroke="var(--ac)" stroke-width="2"><path d="M10 1v3M16 1v3M22 1v3M10 28v3M16 28v3M22 28v3M1 10h3M1 16h3M1 22h3M28 10h3M28 16h3M28 22h3"/></g></svg>
       <span>GF180PDK <span class="full"><span class="zh">實作練習</span><span class="en">Practice</span></span></span>
     </a>
+    <div class="upd">
+      <button class="upd-btn" id="updBtn" type="button" aria-expanded="false" aria-controls="updPop"></button>
+      <div class="upd-pop" id="updPop" role="dialog" aria-labelledby="updPopH" hidden></div>
+    </div>
     <nav class="tabs" id="tabs" aria-label="Chapters"></nav>
     <button class="theme-btn lang-btn" id="langBtn" type="button"></button>
     <button class="theme-btn" id="themeBtn" type="button"></button>
@@ -38,6 +42,7 @@ try{var q=new URLSearchParams(location.search).get("lang");if(q)localStorage.set
       <div>
         <p class="eyebrow">Open-source PDK · GF180MCU · 0.18 µm</p>
         <h1>GF180PDK <span><span class="zh">實作練習</span><span class="en">Practice</span></span></h1>
+        <p class="last-upd" id="lastUpd"></p>
         <p class="lead zh">用開源工具鏈與 GlobalFoundries 0.18 µm（GF180MCU）開源 PDK，從電路圖、模擬一路走到 DRC／LVS 通過的 GDS——每一步都有圖文教材、可重跑的腳本與配音影片。</p>
         <p class="lead en">Take an RF chip from schematic and simulation all the way to a DRC/LVS-clean GDS with open-source tools and the GlobalFoundries 0.18 µm (GF180MCU) open PDK. Every step comes with an illustrated guide, scripts you can rerun, and narrated videos (Chinese).</p>
         <ul class="chips" aria-label="Tools">
@@ -94,7 +99,7 @@ try{var q=new URLSearchParams(location.search).get("lang");if(q)localStorage.set
       <p class="en"><strong>Please read this first:</strong> everything here was set up and developed with the help of <strong>Claude Code (Claude Opus 5.5, medium reasoning effort)</strong>. The author <strong>has little layout and circuit design experience</strong> and acts as the reviewer of the AI's output. The goal is to <strong>learn the whole open-source tool chain</strong> and show how useful an open PDK is for teaching, <strong>not to build a high-performance chip</strong>. Specs and data in the guides are learning examples, not a production-ready design. The English guides are translations of the Chinese originals, made with Claude; the Chinese version is authoritative.</p>
     </div>
 
-    <div class="stats" id="stats" aria-label="課程概況"></div>
+    <div class="stats" id="stats" aria-label="Overview"></div>
 
     <section id="about" aria-labelledby="about-h">
       <div class="sec-head"><span class="idx">01</span><h2 id="about-h"><span class="zh">這個專案是什麼？</span><span class="en">What is this project?</span></h2></div>
@@ -134,6 +139,13 @@ try{var q=new URLSearchParams(location.search).get("lang");if(q)localStorage.set
         <li><h3><span class="zh">比對與回報</span><span class="en">Compare and report</span></h3><p class="zh">結果和教材不同？到 <a class="gh-issues" href="#" target="_blank" rel="noopener">GitHub</a> 看原始檔或提出 issue。</p><p class="en">Getting different results? Check the sources or open an issue on <a class="gh-issues" href="#" target="_blank" rel="noopener">GitHub</a>.</p></li>
       </ol>
     </section>
+
+    <section id="updates" aria-labelledby="updates-h">
+      <div class="sec-head"><span class="idx">06</span><h2 id="updates-h"><span class="zh">更新紀錄</span><span class="en">Update log</span></h2>
+        <p class="zh">網站與教材的每一次更新（時間為台灣時間 UTC+8，最新在上）。</p>
+        <p class="en">Every update to the site and guides (Taiwan time, UTC+8, newest first).</p></div>
+      <div class="table-wrap"><table id="updTable" class="upd-table"></table></div>
+    </section>
   </div>
 </div>
 
@@ -156,6 +168,7 @@ try{var q=new URLSearchParams(location.search).get("lang");if(q)localStorage.set
       <ul>
         <li><a id="ft-gh" href="#" target="_blank" rel="noopener"><span class="zh">GitHub 儲存庫</span><span class="en">GitHub repository</span></a></li>
         <li><a class="zh" href="docs/INSTALL.md">安裝說明</a><a class="en" href="docs/INSTALL.en.md">Installation</a></li>
+        <li><a href="#updates"><span class="zh">更新紀錄</span><span class="en">Update log</span></a></li>
         <li><a href="docs/USAGE.md"><span class="zh">Claude 資源耗用</span><span class="en">Claude usage (Chinese)</span></a></li>
         <li><a class="zh" href="docs/THIRD_PARTY.md">第三方授權</a><a class="en" href="docs/THIRD_PARTY.en.md">Third-party licenses</a> · <a href="LICENSE">LICENSE</a></li>
       </ul>
@@ -175,6 +188,7 @@ const fmt = n => (n || 0).toLocaleString('en-US');
 const short = n => n >= 1e6 ? (n/1e6).toFixed(n >= 1e8 ? 0 : 1) + 'M' : n >= 1e3 ? Math.round(n/1e3) + 'k' : String(n);
 const plainTitle = t => String(t).replace(/^ch\d+[：:]\s*/, '');
 const ytLink = c => c.yt ? 'https://youtu.be/' + c.yt : '';
+const chTag = c => c.appendix ? T('附錄 ' + c.n, 'Appx ' + c.n) : 'ch' + (+c.n);
 const ext = 'target="_blank" rel="noopener"';
 /* language: T('中文','English'); F(c,'title') picks c.title_en in English when it exists */
 let EN = document.documentElement.lang === 'en';
@@ -194,11 +208,35 @@ const ICON = {
 document.querySelectorAll('.gh-issues').forEach(a => { if (S.repo) a.href = S.repo + '/issues'; });
 if (CH[1]) $('cta-start').href = '#ch' + CH[1].n;
 
+/* ---------- update log: badge + floating panel + full table ---------- */
+const UP = S.updates || [];
+function renderUpdates(){
+  if (!UP.length) return;
+  const last = UP[0], day = s => s.slice(0, 10);
+  const row = u => `<li><time datetime="${esc(u.date)}">${esc(u.date)}</time><span>${esc(T(u.zh, u.en))}</span></li>`;
+  $('updBtn').innerHTML = `<span class="dot" aria-hidden="true"></span>${T('更新於 ', 'Updated ')}<b>${esc(day(last.date))}</b>`;
+  $('updBtn').title = T('最近更新內容', 'What changed recently');
+  $('updPop').innerHTML = `<h2 id="updPopH">${T('最近更新', 'Recent updates')}</h2><ul>${UP.slice(0, 5).map(row).join('')}</ul>` +
+    `<a class="all" href="#updates">${T('看完整更新紀錄 →', 'Full update log →')}</a>`;
+  $('lastUpd').innerHTML = `${T('最後更新：', 'Last updated: ')}<a href="#updates">${esc(last.date)}${T('（UTC+8）', ' (UTC+8)')}</a> · ${esc(T(last.zh, last.en))}`;
+  $('updTable').innerHTML = `<thead><tr><th scope="col">${T('時間（UTC+8）', 'Time (UTC+8)')}</th><th scope="col">${T('更新內容', 'What changed')}</th></tr></thead><tbody>` +
+    UP.map(u => `<tr><td><time datetime="${esc(u.date)}">${esc(u.date)}</time></td><td>${esc(T(u.zh, u.en))}</td></tr>`).join('') + '</tbody>';
+}
+(function(){
+  const b = $('updBtn'), p = $('updPop');
+  const show = on => { p.hidden = !on; b.setAttribute('aria-expanded', on ? 'true' : 'false'); };
+  b.addEventListener('click', e => { e.stopPropagation(); show(p.hidden); });
+  p.addEventListener('click', e => { e.stopPropagation(); if (e.target.closest('a')) show(false); });
+  document.addEventListener('click', () => show(false));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !p.hidden) { show(false); b.focus(); } });
+})();
+
 function renderHome(){
+renderUpdates();
 /* ---------- nav tabs ---------- */
 $('tabs').innerHTML =
   `<a href="#home" data-k="home">${T('首頁','Home')}</a>` +
-  CH.map(c => `<a href="#ch${c.n}" data-k="ch${c.n}" title="${esc(plainTitle(F(c,'title')))}"><b class="tn">ch${+c.n}</b><span class="tl">${esc(F(c,'label') || '')}</span></a>`).join('') +
+  CH.map(c => `<a href="#ch${c.n}" data-k="ch${c.n}" title="${esc(plainTitle(F(c,'title')))}"><b class="tn">${chTag(c)}</b><span class="tl">${esc(F(c,'label') || '')}</span></a>`).join('') +
   PL.map(c => `<a class="pl" href="#ch${c.n}" data-k="ch${c.n}" title="${T('規劃中','Planned')}"><b class="tn">ch${+c.n}</b><span class="tl">${T('規劃中','Planned')}</span></a>`).join('') +
   (S.repo ? `<a class="gh" href="${esc(S.repo)}" ${ext}>GitHub</a>` : '');
 
@@ -304,7 +342,7 @@ function fitFrame(fr){
 function chapterView(c){
   const i = CH.indexOf(c), prev = CH[i-1], next = CH[i+1] || PL[0];
   const u = c.usage, title = F(c,'title'), html = F(c,'html'), pdf = F(c,'pdf'), md = F(c,'md');
-  const crumb = `<nav class="crumb" aria-label="Breadcrumb"><a href="#home">${T('首頁','Home')}</a> / <a href="#courses">${T('課程','Chapters')}</a> / ch${+c.n}</nav>`;
+  const crumb = `<nav class="crumb" aria-label="Breadcrumb"><a href="#home">${T('首頁','Home')}</a> / <a href="#courses">${T('課程','Chapters')}</a> / ${chTag(c)}</nav>`;
   return `
   ${crumb}
   <div class="ch-head">
