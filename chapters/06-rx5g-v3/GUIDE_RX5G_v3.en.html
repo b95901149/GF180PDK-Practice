@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Chapter 6 (Extended Practice, beta): RX-5G v3 - Recover Gain, Calculate Noise, Add a Clamp, Shrink the Area</title><style>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Chapter 6 (Extended Practice): RX-5G v3 - Recover Gain, Calculate Noise, Add a Clamp, Shrink the Area</title><style>
 @page { size: A4; margin: 16mm 15mm 16mm 15mm; }
 body { font-family: "Segoe UI", Arial, "Microsoft JhengHei", "Noto Sans CJK TC", sans-serif; font-size: 10.5pt; line-height: 1.6; color: #222; }
 h1 { font-size: 19pt; border-bottom: 3px solid #1f5f99; padding-bottom: 4px; color: #1f5f99; }
@@ -15,7 +15,7 @@ img { max-width: 100%; max-height: 105mm; display: block; margin: 8px auto 2px a
 .fig { page-break-inside: avoid; }
 blockquote { border-left: 4px solid #e0a800; background: #fff8e1; margin: 8px 0; padding: 6px 10px; }
 hr { border: none; border-top: 1px solid #ccd; margin: 18px 0; }
-</style></head><body><h1>Chapter 6 (Extended Practice, beta): RX-5G v3 - Recover Gain, Calculate Noise, Add a Clamp, Shrink the Area</h1>
+</style></head><body><h1>Chapter 6 (Extended Practice): RX-5G v3 - Recover Gain, Calculate Noise, Add a Clamp, Shrink the Area</h1>
 <blockquote><p>English translation of the Chinese original (GUIDE_RX5G_v3.md), made with Claude. If anything differs, the Chinese version is authoritative.</p></blockquote>
 <p>At the end of Chapter 5, the v2 chip still had a few open items (Chapter 5, Section 12): the system gain was 0.2 dB short of the spec, the system NF had not been rerun, ESD had only the RF input diodes, and the chip had a large empty area. This chapter turns them into <b>v3</b>, and focuses on <b>understanding how the circuit maps to the layout</b>: every topic comes with a block model, a schematic, and a layout comparison.</p>
 <table><tr><th>#</th><th>Topic</th><th>Method</th><th>Result</th></tr><tr><td>A</td><td>System gain 0.2 dB short</td><td>Sweep R_DEG 150-200 Ω and check IIP3 at three corners at the same time</td><td>R_DEG <b>200 → 180 Ω</b>, typical CG <b>25.12 dB</b> ✔</td></tr><tr><td>B</td><td>System NF</td><td>Simulate v2, and hand-calculate with a Friis formula that includes image folding</td><td>Simulation 6.85 dB, hand calculation 6.99 dB, the gap is explained term by term</td></tr><tr><td>C</td><td>Rail clamp</td><td>Circuit simulation of an RC-triggered NMOS clamp (HBM, power-up, leakage)</td><td>BigFET 2000 µm: clamp node 3.92 V ✔ (layout left for Chapter 7)</td></tr><tr><td>D</td><td>Minimize layout area</td><td>Quantify the v2 floorplan → rearrange the LO chain → Fable review → LVS/DRC</td><td><b>2.79 → 2.19 mm² (−21%)</b>, LVS match ✔</td></tr><tr><td>E</td><td>Metal slotting and density</td><td>-</td><td>Postponed to Chapter 7 (only 3 MSLOT.1 left)</td></tr></table>

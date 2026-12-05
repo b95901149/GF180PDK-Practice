@@ -6,7 +6,7 @@ USER, REPO = "b95901149", "GF180PDK-Practice"
 REPO_URL = f"https://github.com/{USER}/{REPO}"
 PAGES = f"https://{USER}.github.io/{REPO}/"
 # ---- fill these after each upload: the 11-character ID in https://youtu.be/<ID> ----
-YT_IDS = {"07": "", "06": "", "00": "Z3XDuYYxHmo", "01": "1cRDTIwkcOw", "02": "N-MNAevWBaY", "03": "4gvlmiyZvYQ", "04": "UiMsoICPFAQ", "05": "5IbNAnoHK3Y"}
+YT_IDS = {"07": "yA4LhjQ0ZEA", "06": "KklO-6KZdfg", "00": "Z3XDuYYxHmo", "01": "1cRDTIwkcOw", "02": "N-MNAevWBaY", "03": "4gvlmiyZvYQ", "04": "UiMsoICPFAQ", "05": "5IbNAnoHK3Y"}
 
 CH = [
  dict(n="00", label="ngspice×ADS 報告", dir="00-ngspice-ads-report", guide="GUIDE_ngspice_LNA", video="ngspice_LNA_tutorial",
@@ -45,16 +45,16 @@ CH = [
   label_en="Improvements v2", title_en="ch5: RX-5G improvement plan — from seven issues to the v2 chip",
   short_en="Process corners, bandwidth, full LVS, ESD, I/Q image rejection, linearity and inductor Q optimization, merged into the v2 full chip.",
   tags=["process corners","ESD","LVS","linearity"]),
- dict(n="06", label="v3 縮面積 beta", dir="06-rx5g-v3", guide="GUIDE_RX5G_v3", video="RX5G_v3_tutorial",
-  title="ch6（beta）：RX-5G v3——補增益、算雜訊、加箝位、縮面積",
+ dict(n="06", label="v3 縮面積", dir="06-rx5g-v3", guide="GUIDE_RX5G_v3", video="RX5G_v3_tutorial",
+  title="ch6：RX-5G v3——補增益、算雜訊、加箝位、縮面積",
   short="R_DEG 取捨補回系統增益、含鏡像摺疊的系統 NF、RC 觸發電源箝位，並把晶粒從 2.79 縮到 2.19 mm²（計畫與佈局經 Fable 審核）。",
-  label_en="v3 area beta", title_en="ch6 (beta): RX-5G v3 — recover gain, compute noise, add a clamp, shrink the die",
+  label_en="v3 area", title_en="ch6: RX-5G v3 — recover gain, compute noise, add a clamp, shrink the die",
   short_en="Trade off R_DEG to recover system gain, compute system NF including image folding, add an RC-triggered power clamp, and shrink the die from 2.79 to 2.19 mm² (plan and layout reviewed by Fable).",
   tags=["floorplan","area","ESD clamp","noise figure"]),
- dict(n="07", label="v3.1 2.0 mm² beta", dir="07-rx5g-v31", guide="GUIDE_RX5G_v31", video="RX5G_v31_tutorial",
-  title="ch7（beta）：RX-5G v3.1——2.0 mm²、把箝位畫進佈局、量 LO 輸出",
+ dict(n="07", label="v3.1 2.0 mm²", dir="07-rx5g-v31", guide="GUIDE_RX5G_v31", video="RX5G_v31_tutorial",
+  title="ch7：RX-5G v3.1——2.0 mm²、把箝位畫進佈局、量 LO 輸出",
   short="上排焊墊下移把晶粒縮到 1.993 mm²；gLayout 畫出 VDD18 電源箝位並通過 LVS；依實際走線電阻重跑 HBM，誠實列出沒過關的 9 V 與 15 V（計畫與佈局經 Fable 審核）。",
-  label_en="v3.1 2.0 mm² beta", title_en="ch7 (beta): RX-5G v3.1 — 2.0 mm², the clamp in the layout, LO output measured",
+  label_en="v3.1 2.0 mm²", title_en="ch7: RX-5G v3.1 — 2.0 mm², the clamp in the layout, LO output measured",
   short_en="Moving the top pad row down shrinks the die to 1.993 mm²; the VDD18 power clamp is drawn with gLayout and passes LVS; HBM rerun with the real route resistance honestly reports the failing 9 V and 15 V (plan and layout reviewed by Fable).",
   tags=["ESD clamp","layout","HBM","area"]),
 ]

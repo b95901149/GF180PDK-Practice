@@ -1,4 +1,4 @@
-# Chapter 6 (Extended Practice, beta): RX-5G v3 - Recover Gain, Calculate Noise, Add a Clamp, Shrink the Area
+# Chapter 6 (Extended Practice): RX-5G v3 - Recover Gain, Calculate Noise, Add a Clamp, Shrink the Area
 
 > English translation of the Chinese original (GUIDE_RX5G_v3.md), made with Claude. If anything differs, the Chinese version is authoritative.
 

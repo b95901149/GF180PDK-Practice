@@ -1,5 +1,5 @@
-# 第七章（延伸實戰，beta）：RX-5G v3.1——2.0 mm²、把箝位畫進佈局、量 LO 輸出
-# Chapter 7 (extended practice, beta): RX-5G v3.1 — 2.0 mm², Clamp Drawn into the Layout, LO Output Measured
+# 第七章（延伸實戰）：RX-5G v3.1——2.0 mm²、把箝位畫進佈局、量 LO 輸出
+# Chapter 7 (extended practice): RX-5G v3.1 — 2.0 mm², Clamp Drawn into the Layout, LO Output Measured
 
 English guide: [GUIDE_RX5G_v31.en.md](GUIDE_RX5G_v31.en.md) | 中文教學：[GUIDE_RX5G_v31.md](GUIDE_RX5G_v31.md)
 

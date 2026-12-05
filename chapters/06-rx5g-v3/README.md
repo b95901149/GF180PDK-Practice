@@ -1,5 +1,5 @@
-# 第六章（延伸實戰，beta）：RX-5G v3——補增益、算雜訊、加箝位、縮面積
-# Chapter 6 (extended practice, beta): RX-5G v3 — Recovering Gain, Calculating Noise, Adding a Clamp, Shrinking Area
+# 第六章（延伸實戰）：RX-5G v3——補增益、算雜訊、加箝位、縮面積
+# Chapter 6 (extended practice): RX-5G v3 — Recovering Gain, Calculating Noise, Adding a Clamp, Shrinking Area
 
 English guide: [GUIDE_RX5G_v3.en.md](GUIDE_RX5G_v3.en.md) | 中文教學：[GUIDE_RX5G_v3.md](GUIDE_RX5G_v3.md)
 

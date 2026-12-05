@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><title>第六章（延伸實戰，beta）：RX-5G v3——補增益、算雜訊、加箝位、縮面積</title><style>
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><title>第六章（延伸實戰）：RX-5G v3——補增益、算雜訊、加箝位、縮面積</title><style>
 @page { size: A4; margin: 16mm 15mm 16mm 15mm; }
 body { font-family: "Microsoft JhengHei", "Noto Sans CJK TC", sans-serif; font-size: 10.5pt; line-height: 1.6; color: #222; }
 h1 { font-size: 19pt; border-bottom: 3px solid #1f5f99; padding-bottom: 4px; color: #1f5f99; }
@@ -15,7 +15,7 @@ img { max-width: 100%; max-height: 105mm; display: block; margin: 8px auto 2px a
 .fig { page-break-inside: avoid; }
 blockquote { border-left: 4px solid #e0a800; background: #fff8e1; margin: 8px 0; padding: 6px 10px; }
 hr { border: none; border-top: 1px solid #ccd; margin: 18px 0; }
-</style></head><body><h1>第六章（延伸實戰，beta）：RX-5G v3——補增益、算雜訊、加箝位、縮面積</h1>
+</style></head><body><h1>第六章（延伸實戰）：RX-5G v3——補增益、算雜訊、加箝位、縮面積</h1>
 <p>第五章結束時，v2 晶片還留下幾件事（第五章第 12 節）：系統增益差規格 0.2 dB、系統 NF 沒有重跑、ESD 只有 RF 輸入的二極體，還有晶片上一大片空白。這一章把它們做成 <b>v3</b>，並把重點放在<b>看懂電路與佈局的對應</b>：每個題目都附上區塊圖（block model）、電路圖和佈局對照。</p>
 <table><tr><th>#</th><th>題目</th><th>做法</th><th>結果</th></tr><tr><td>A</td><td>系統增益差 0.2 dB</td><td>掃 R_DEG 150–200 Ω，同時看三個角落的 IIP3</td><td>R_DEG <b>200 → 180 Ω</b>，typical CG <b>25.12 dB</b> ✔</td></tr><tr><td>B</td><td>系統 NF</td><td>v2 跑模擬，並用含鏡像摺疊的 Friis 公式手算</td><td>模擬 6.85 dB，手算 6.99 dB，差距逐項解釋</td></tr><tr><td>C</td><td>電源箝位（rail clamp）</td><td>RC 觸發 NMOS 箝位的電路模擬（HBM、上電、漏電）</td><td>BigFET 2000 µm：箝位節點 3.92 V ✔（佈局留給第七章）</td></tr><tr><td>D</td><td>佈局面積最小化</td><td>量化 v2 平面圖 → 重排 LO 鏈 → Fable 審核 → LVS／DRC</td><td><b>2.79 → 2.19 mm²（−21%）</b>，LVS match ✔</td></tr><tr><td>E</td><td>金屬開槽與密度</td><td>—</td><td>延後到第七章（只剩 3 處 MSLOT.1）</td></tr></table>
 <blockquote><p><b>本章的分工</b>（作者用 Claude Code 完成，作者本人只做審閱）：計畫、佈局與報告由 Opus 5.5 撰寫；計畫書、初版平面圖和初版佈局各由 <b>Fable 5.2（medium）審核一次</b>；模擬自動化（掃描、角落、雜訊、箝位）交給 Sonnet 撰寫並執行，佈局後驗證由 Haiku 批次執行。審核意見與修訂紀錄保留在 [PLAN_v3.md](PLAN_v3.md) 第 7 節。</p></blockquote>

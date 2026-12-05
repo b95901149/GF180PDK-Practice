@@ -1,4 +1,4 @@
-# Chapter 7 (extended practice, beta): RX-5G v3.1 — 2.0 mm², clamp drawn into the layout, LO output measured
+# Chapter 7 (extended practice): RX-5G v3.1 — 2.0 mm², clamp drawn into the layout, LO output measured
 
 > English translation of the Chinese original (GUIDE_RX5G_v31.md), made with Claude. If anything differs, the Chinese version is authoritative.
 
