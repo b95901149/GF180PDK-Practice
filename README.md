@@ -59,10 +59,11 @@
 | ch5 | 改善計畫：七個問題到 v2 晶片<br>Improvement plan: seven issues to the v2 chip | [md](chapters/05-rx5g-improve/GUIDE_RX5G_Improve.md) · [pdf](chapters/05-rx5g-improve/GUIDE_RX5G_Improve.pdf) | [md](chapters/05-rx5g-improve/GUIDE_RX5G_Improve.en.md) · [pdf](chapters/05-rx5g-improve/GUIDE_RX5G_Improve.en.pdf) | [▶ YouTube](https://youtu.be/5IbNAnoHK3Y) |
 | ch6 | v3：補增益、算雜訊、加箝位、縮面積<br>v3: recover gain, compute noise, add a clamp, shrink the die | [md](chapters/06-rx5g-v3/GUIDE_RX5G_v3.md) · [pdf](chapters/06-rx5g-v3/GUIDE_RX5G_v3.pdf) | [md](chapters/06-rx5g-v3/GUIDE_RX5G_v3.en.md) · [pdf](chapters/06-rx5g-v3/GUIDE_RX5G_v3.en.pdf) | [▶ YouTube](https://youtu.be/KklO-6KZdfg) |
 | ch7 | v3.1：2.0 mm²、把箝位畫進佈局、量 LO 輸出<br>v3.1: 2.0 mm², the clamp in the layout, LO output | [md](chapters/07-rx5g-v31/GUIDE_RX5G_v31.md) · [pdf](chapters/07-rx5g-v31/GUIDE_RX5G_v31.pdf) | [md](chapters/07-rx5g-v31/GUIDE_RX5G_v31.en.md) · [pdf](chapters/07-rx5g-v31/GUIDE_RX5G_v31.en.pdf) | [▶ YouTube](https://youtu.be/yA4LhjQ0ZEA) |
+| ch8 | v4：I/Q 混頻器、ESD 收尾、電感互耦、DRC 全清與密度填充<br>v4: I/Q mixer, ESD finished, inductor coupling, clean DRC and density fill | [md](chapters/08-rx5g-v4/GUIDE_RX5G_v4.md) · [pdf](chapters/08-rx5g-v4/GUIDE_RX5G_v4.pdf) | [md](chapters/08-rx5g-v4/GUIDE_RX5G_v4.en.md) · [pdf](chapters/08-rx5g-v4/GUIDE_RX5G_v4.en.pdf) | [▶ YouTube](https://youtu.be/AtzMF6UnqPo) |
 
-建議順序 ch1 → ch2 → ch3 → ch4 → ch5 → ch6 → ch7；ch0 是整件事的起點，想先確認「開源模擬可不可信」可先讀。
+建議順序 ch1 → ch2 → ch3 → ch4 → ch5 → ch6 → ch7 → ch8；ch0 是整件事的起點，想先確認「開源模擬可不可信」可先讀。
 
-Suggested order: ch1 → ch2 → ch3 → ch4 → ch5 → ch6 → ch7. ch0 is where it all started; read it first if you want to know whether open-source simulation can be trusted.
+Suggested order: ch1 → ch2 → ch3 → ch4 → ch5 → ch6 → ch7 → ch8. ch0 is where it all started; read it first if you want to know whether open-source simulation can be trusted.
 
 ## Claude 資源耗用 · Claude usage
 

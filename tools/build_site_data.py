@@ -10,7 +10,7 @@ FEED = PAGES + "feed.xml"   # RSS built from UPDATES below; every UPDATES line b
 #      subscribe-page link here and re-run. Empty = the site points readers to Blogtrottr instead.
 FOLLOW_IT_URL = ""
 # ---- fill these after each upload: the 11-character ID in https://youtu.be/<ID> ----
-YT_IDS = {"B": "GtPaLKm3qR8", "A": "9OikLILZyog", "07": "yA4LhjQ0ZEA", "06": "KklO-6KZdfg", "00": "Z3XDuYYxHmo", "01": "1cRDTIwkcOw", "02": "N-MNAevWBaY", "03": "4gvlmiyZvYQ", "04": "UiMsoICPFAQ", "05": "5IbNAnoHK3Y"}
+YT_IDS = {"08": "AtzMF6UnqPo","B": "GtPaLKm3qR8", "A": "9OikLILZyog", "07": "yA4LhjQ0ZEA", "06": "KklO-6KZdfg", "00": "Z3XDuYYxHmo", "01": "1cRDTIwkcOw", "02": "N-MNAevWBaY", "03": "4gvlmiyZvYQ", "04": "UiMsoICPFAQ", "05": "5IbNAnoHK3Y"}
 
 CH = [
  dict(n="00", label="ngspice×ADS 報告", dir="00-ngspice-ads-report", guide="GUIDE_ngspice_LNA", video="ngspice_LNA_tutorial",
@@ -87,6 +87,8 @@ APPX = [a for a in APPX if (R/"chapters"/a["dir"]).exists()]   # show an appendi
 
 # ---- update log (newest first; Taiwan time UTC+8). Add one line per site update: (time, 中文, English).
 UPDATES = [
+ ("2026-12-06 19:30", "第 8 章影片上架 YouTube（中文配音與字幕）；第 8 章頁面內嵌影片",
+                      "Chapter 8 video is on YouTube (Chinese narration and subtitles) and embedded on its page"),
  ("2026-12-06 18:40", "第 8 章影片完成（約 13 分鐘，中文配音與字幕）：上傳資料夾加入 ch08",
                       "Chapter 8 video done (about 13 minutes, Chinese narration and subtitles); the upload folder now includes ch08"),
  ("2026-12-06 21:00", "新增第 8 章：RX-5G v4——I/Q 混頻器、20 顆焊墊的 ESD、電感互耦萃取、主 DRC 0 錯誤與密度填充、最終完整版圖；更正第 6 章的 NF 結論（中英文、PDF）",

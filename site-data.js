@@ -12,6 +12,11 @@ window.SITE = {
  ],
  "updates": [
   {
+   "date": "2026-12-06 19:30",
+   "zh": "第 8 章影片上架 YouTube（中文配音與字幕）；第 8 章頁面內嵌影片",
+   "en": "Chapter 8 video is on YouTube (Chinese narration and subtitles) and embedded on its page"
+  },
+  {
    "date": "2026-12-06 18:40",
    "zh": "第 8 章影片完成（約 13 分鐘，中文配音與字幕）：上傳資料夾加入 ch08",
    "en": "Chapter 8 video done (about 13 minutes, Chinese narration and subtitles); the upload folder now includes ch08"
@@ -117,7 +122,7 @@ window.SITE = {
    "en": "First release: guides for ch0–ch5, the course site and the YouTube upload kit"
   }
  ],
- "last_update": "2026-12-06 18:40",
+ "last_update": "2026-12-06 19:30",
  "chapters": [
   {
    "n": "00",
@@ -553,7 +558,7 @@ window.SITE = {
    "html_en": "chapters/08-rx5g-v4/GUIDE_RX5G_v4.en.html",
    "pdf_en": "chapters/08-rx5g-v4/GUIDE_RX5G_v4.en.pdf",
    "md_en": "chapters/08-rx5g-v4/GUIDE_RX5G_v4.en.md",
-   "yt": null,
+   "yt": "AtzMF6UnqPo",
    "html": "chapters/08-rx5g-v4/GUIDE_RX5G_v4.html",
    "pdf": "chapters/08-rx5g-v4/GUIDE_RX5G_v4.pdf",
    "md": "chapters/08-rx5g-v4/GUIDE_RX5G_v4.md",
