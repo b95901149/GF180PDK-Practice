@@ -1,0 +1,954 @@
+{
+ "meta": {
+  "source": "data/segments_v31.json (layout_top.py v3.1)",
+  "rsh": {
+   "typical": {
+    "M1": 0.09,
+    "M2": 0.09,
+    "M3": 0.09,
+    "M4": 0.09,
+    "MT": 0.04
+   },
+   "ss": {
+    "M1": 0.102,
+    "M2": 0.102,
+    "M3": 0.102,
+    "M4": 0.102,
+    "MT": 0.049
+   },
+   "ff": {
+    "M1": 0.078,
+    "M2": 0.078,
+    "M3": 0.078,
+    "M4": 0.078,
+    "MT": 0.031
+   }
+  },
+  "limits": {
+   "gate_oxide_V": 6.5,
+   "mim_V": 6.0,
+   "junction_pd2nw_V": 10.5,
+   "junction_nd2ps_V": 11.0,
+   "note": "gate 6.5 V = project assumption (ch6); MIM 6 V = 'usable for Volt <= 6V' in sm141064.ngspice header line 91 (operating rating, ESD dielectric breakdown is not documented in the PDK files); junction = bv of the diode models (10.5 / 11 V)"
+  }
+ },
+ "pads": [
+  {
+   "pad": "gnd_rf1",
+   "x": 60,
+   "y": 650,
+   "kind": "ground",
+   "behind": [
+    {
+     "element": "Metal1 ground plane (every ground pad is one net)",
+     "limit": "-",
+     "limit_V": null
+    }
+   ],
+   "protection_v31": "-",
+   "paths": {
+    "return: pad stack Metal1-MT 80 um square, ties into the Metal1 plane": {
+     "R_typ": 0.1,
+     "R_ss": 0.11333333333333334,
+     "R_ff": 0.08666666666666667,
+     "legs": [
+      {
+       "name": "plane spreading to the nearest clamp/diode ground tap (<100 um)",
+       "layer": "-",
+       "w": null,
+       "L": null,
+       "src": "est",
+       "note": "0.09 ohm/sq plane, estimate as hbm_v31.py",
+       "sq": null,
+       "R_typ": 0.1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "pad": "rfin",
+   "x": 60,
+   "y": 750,
+   "kind": "signal",
+   "behind": [
+    {
+     "element": "CIN 3 pF MIM, pad on its top plate",
+     "limit": "MIM 2 fF/um2 dielectric",
+     "limit_V": 6.0
+    },
+    {
+     "element": "LG -> g1: M1 gate (nfet_03v3 100 um x 2), seen through CIN/(CIN+Cg1) = 0.84 x pad",
+     "limit": "gate oxide (3.3 V device)",
+     "limit_V": 6.5
+    },
+    {
+     "element": "RF diodes pd2nw -> vdd18, nd2ps -> gnd (100 um each)",
+     "limit": "junction bv 10.5 / 11 V",
+     "limit_V": 10.5
+    }
+   ],
+   "protection_v31": "dual diode 100 um pd2nw + nd2ps; pd2nw -> vdd18 -> clamp (BigFET 2000 um)",
+   "paths": {
+    "PS (pad+ vs gnd): pad -> pd2nw -> vdd18 -> clamp -> gnd": {
+     "R_typ": 2.0542499999999997,
+     "R_ss": 2.3343099999999994,
+     "R_ff": 1.7741899999999997,
+     "legs": [
+      {
+       "name": "pad -> diode stacks (MT 10 um, x 100 -> 116.8)",
+       "layer": "MT",
+       "w": 10,
+       "L": 16.799999999999997,
+       "src": "routes",
+       "sq": 1.6799999999999997,
+       "R_typ": 0.0672
+      },
+      {
+       "name": "N-well tap stack Metal1-4, 2.5 um x 99 um, fed at one end: /3 for the distributed diode current",
+       "layer": "M4",
+       "w": 10.0,
+       "L": 33.0,
+       "src": "rect",
+       "note": "4 layers in parallel (ideal vias)",
+       "sq": 3.3,
+       "R_typ": 0.297
+      },
+      {
+       "name": "vdd18 strap, Metal4 10 um from y 800.1 to 926, then 128 - 119.45 um to the riser",
+       "layer": "M4",
+       "w": 10.0,
+       "L": 134.45,
+       "src": "rect",
+       "note": "place_esd rects",
+       "sq": 13.444999999999999,
+       "R_typ": 1.2100499999999998
+      },
+      {
+       "name": "vdd18 bus x 100-128 -> clamp drains (5 straps) + gLayout rails",
+       "layer": "-",
+       "w": null,
+       "L": null,
+       "src": "est",
+       "note": "hbm_v31.py r_cl_v31 (0.38 ohm typ.) incl. tie ring",
+       "sq": null,
+       "R_typ": 0.38
+      },
+      {
+       "name": "clamp ground return (tie ring + Metal1 plane to gnd_rf2)",
+       "layer": "-",
+       "w": null,
+       "L": null,
+       "src": "est",
+       "note": "hbm_v31.py estimate 0.1 ohm",
+       "sq": null,
+       "R_typ": 0.1
+      }
+     ]
+    },
+    "NS (pad- vs gnd): gnd -> nd2ps forward -> pad": {
+     "R_typ": 1.1306036697247706,
+     "R_ss": 1.2875108256880732,
+     "R_ff": 0.9736965137614679,
+     "legs": [
+      {
+       "name": "pad -> diode stacks (MT 10 um, x 100 -> 116.8)",
+       "layer": "MT",
+       "w": 10,
+       "L": 16.799999999999997,
+       "src": "routes",
+       "sq": 1.6799999999999997,
+       "R_typ": 0.0672
+      },
+      {
+       "name": "nd2ps P+ tie plate Metal1, 4.36 um x 114 um fed at the pad-side end: /3",
+       "layer": "M1",
+       "w": 4.36,
+       "L": 38.0,
+       "src": "rect",
+       "note": "place_esd rect",
+       "sq": 8.715596330275229,
+       "R_typ": 0.7844036697247706
+      },
+      {
+       "name": "Metal1 plate -> gnd_rf1 pad plate (x 96 -> 108.4, 4 um)",
+       "layer": "M1",
+       "w": 4.0,
+       "L": 12.4,
+       "src": "rect",
+       "note": "place_esd rect",
+       "sq": 3.1,
+       "R_typ": 0.27899999999999997
+      }
+     ]
+    },
+    "PD (pad+ vs vdd18 pad grounded): pd2nw -> strap -> riser -> vdd18 pad": {
+     "R_typ": 13.93425,
+     "R_ss": 15.798309999999999,
+     "R_ff": 12.07019,
+     "legs": [
+      {
+       "name": "pad -> diode stacks (MT 10 um, x 100 -> 116.8)",
+       "layer": "MT",
+       "w": 10,
+       "L": 16.799999999999997,
+       "src": "routes",
+       "sq": 1.6799999999999997,
+       "R_typ": 0.0672
+      },
+      {
+       "name": "N-well tap stack Metal1-4, 2.5 um x 99 um, fed at one end: /3 for the distributed diode current",
+       "layer": "M4",
+       "w": 10.0,
+       "L": 33.0,
+       "src": "rect",
+       "note": "4 layers in parallel (ideal vias)",
+       "sq": 3.3,
+       "R_typ": 0.297
+      },
+      {
+       "name": "vdd18 strap, Metal4 10 um from y 800.1 to 926, then 128 - 119.45 um to the riser",
+       "layer": "M4",
+       "w": 10.0,
+       "L": 134.45,
+       "src": "rect",
+       "note": "place_esd rects",
+       "sq": 13.444999999999999,
+       "R_typ": 1.2100499999999998
+      },
+      {
+       "name": "riser (125,921)->(125,1218) 6 um",
+       "layer": "M4",
+       "w": 6,
+       "L": 297.0,
+       "src": "routes",
+       "sq": 49.5,
+       "R_typ": 4.455
+      },
+      {
+       "name": "(125,1218)->(300,1218)",
+       "layer": "M4",
+       "w": 6,
+       "L": 175.0,
+       "src": "routes",
+       "sq": 29.166666666666668,
+       "R_typ": 2.625
+      },
+      {
+       "name": "(300,1218)->(300,1290)",
+       "layer": "M4",
+       "w": 6,
+       "L": 72.0,
+       "src": "routes",
+       "sq": 12.0,
+       "R_typ": 1.08
+      },
+      {
+       "name": "bus (300,1290)->(510,1290)",
+       "layer": "M4",
+       "w": 6,
+       "L": 210.0,
+       "src": "routes",
+       "sq": 35.0,
+       "R_typ": 3.15
+      },
+      {
+       "name": "(510,1290)->pad edge (580,1290)",
+       "layer": "M4",
+       "w": 6,
+       "L": 70.0,
+       "src": "routes",
+       "sq": 11.666666666666666,
+       "R_typ": 1.0499999999999998
+      }
+     ]
+    }
+   }
+  },
+  {
+   "pad": "gnd_rf2",
+   "x": 60,
+   "y": 850,
+   "kind": "ground",
+   "behind": [
+    {
+     "element": "Metal1 ground plane (every ground pad is one net)",
+     "limit": "-",
+     "limit_V": null
+    }
+   ],
+   "protection_v31": "-",
+   "paths": {
+    "return: pad stack Metal1-MT 80 um square, ties into the Metal1 plane": {
+     "R_typ": 0.1,
+     "R_ss": 0.11333333333333334,
+     "R_ff": 0.08666666666666667,
+     "legs": [
+      {
+       "name": "plane spreading to the nearest clamp/diode ground tap (<100 um)",
+       "layer": "-",
+       "w": null,
+       "L": null,
+       "src": "est",
+       "note": "0.09 ohm/sq plane, estimate as hbm_v31.py",
+       "sq": null,
+       "R_typ": 0.1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "pad": "gnd_lo_a",
+   "x": 968,
+   "y": 60,
+   "kind": "ground",
+   "behind": [
+    {
+     "element": "Metal1 ground plane (every ground pad is one net)",
+     "limit": "-",
+     "limit_V": null
+    }
+   ],
+   "protection_v31": "-",
+   "paths": {
+    "return: pad stack Metal1-MT 80 um square, ties into the Metal1 plane": {
+     "R_typ": 0.1,
+     "R_ss": 0.11333333333333334,
+     "R_ff": 0.08666666666666667,
+     "legs": [
+      {
+       "name": "plane spreading to the nearest clamp/diode ground tap (<100 um)",
+       "layer": "-",
+       "w": null,
+       "L": null,
+       "src": "est",
+       "note": "0.09 ohm/sq plane, estimate as hbm_v31.py",
+       "sq": null,
+       "R_typ": 0.1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "pad": "lo1",
+   "x": 1068,
+   "y": 60,
+   "kind": "signal",
+   "behind": [
+    {
+     "element": "CW 0.64 pF MIM pad -> gnd, Wilkinson arm LWB, RISO 100 ohm to lo2, CWA 1.28 pF + CF2 0.7 pF MIM on fo, LF/CF1, CBO 2 pF MIM",
+     "limit": "MIM 2 fF/um2 dielectric",
+     "limit_V": 6.0
+    },
+    {
+     "element": "DC-floating: no path to a rail except the MIM caps",
+     "limit": "-",
+     "limit_V": null
+    }
+   ],
+   "protection_v31": "none",
+   "paths": {
+    "PS: pad -> Wilkinson arm (no protection, DC floating)": {
+     "R_typ": 0.99,
+     "R_ss": 1.21275,
+     "R_ff": 0.76725,
+     "legs": [
+      {
+       "name": "pad (1068,100) -> LWB lead (1147,219) MT 8 um",
+       "layer": "MT",
+       "w": 8,
+       "L": 198.0,
+       "src": "routes",
+       "sq": 24.75,
+       "R_typ": 0.99
+      }
+     ]
+    }
+   }
+  },
+  {
+   "pad": "gnd_lo_b",
+   "x": 1168,
+   "y": 60,
+   "kind": "ground",
+   "behind": [
+    {
+     "element": "Metal1 ground plane (every ground pad is one net)",
+     "limit": "-",
+     "limit_V": null
+    }
+   ],
+   "protection_v31": "-",
+   "paths": {
+    "return: pad stack Metal1-MT 80 um square, ties into the Metal1 plane": {
+     "R_typ": 0.1,
+     "R_ss": 0.11333333333333334,
+     "R_ff": 0.08666666666666667,
+     "legs": [
+      {
+       "name": "plane spreading to the nearest clamp/diode ground tap (<100 um)",
+       "layer": "-",
+       "w": null,
+       "L": null,
+       "src": "est",
+       "note": "0.09 ohm/sq plane, estimate as hbm_v31.py",
+       "sq": null,
+       "R_typ": 0.1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "pad": "lo2",
+   "x": 1268,
+   "y": 60,
+   "kind": "signal",
+   "behind": [
+    {
+     "element": "CW 0.64 pF MIM pad -> gnd, Wilkinson arm LWC, RISO 100 ohm to lo1, CWA/CF2 MIM on fo",
+     "limit": "MIM 2 fF/um2 dielectric",
+     "limit_V": 6.0
+    },
+    {
+     "element": "DC-floating",
+     "limit": "-",
+     "limit_V": null
+    }
+   ],
+   "protection_v31": "none",
+   "paths": {
+    "PS: pad -> Wilkinson arm (no protection, DC floating)": {
+     "R_typ": 0.99,
+     "R_ss": 1.21275,
+     "R_ff": 0.76725,
+     "legs": [
+      {
+       "name": "pad (1268,100) -> LWC lead (1189,219) MT 8 um",
+       "layer": "MT",
+       "w": 8,
+       "L": 198.0,
+       "src": "routes",
+       "sq": 24.75,
+       "R_typ": 0.99
+      }
+     ]
+    }
+   }
+  },
+  {
+   "pad": "gnd_lo_c",
+   "x": 1368,
+   "y": 60,
+   "kind": "ground",
+   "behind": [
+    {
+     "element": "Metal1 ground plane (every ground pad is one net)",
+     "limit": "-",
+     "limit_V": null
+    }
+   ],
+   "protection_v31": "-",
+   "paths": {
+    "return: pad stack Metal1-MT 80 um square, ties into the Metal1 plane": {
+     "R_typ": 0.1,
+     "R_ss": 0.11333333333333334,
+     "R_ff": 0.08666666666666667,
+     "legs": [
+      {
+       "name": "plane spreading to the nearest clamp/diode ground tap (<100 um)",
+       "layer": "-",
+       "w": null,
+       "L": null,
+       "src": "est",
+       "note": "0.09 ohm/sq plane, estimate as hbm_v31.py",
+       "sq": null,
+       "R_typ": 0.1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "pad": "ifp",
+   "x": 1400,
+   "y": 560,
+   "kind": "signal",
+   "behind": [
+    {
+     "element": "CL 0.5 pF MIM to gnd",
+     "limit": "MIM 2 fF/um2 dielectric",
+     "limit_V": 6.0
+    },
+    {
+     "element": "MLO drains (nfet_03v3, 2 of 4 in the quad), RL 1 kohm to vdd33",
+     "limit": "junction bv 11 V",
+     "limit_V": 11.0
+    }
+   ],
+   "protection_v31": "none",
+   "paths": {
+    "PS: pad -> ifp -> mixer (no protection)": {
+     "R_typ": 14.309999999999999,
+     "R_ss": 16.218,
+     "R_ff": 12.402,
+     "legs": [
+      {
+       "name": "pad -> (990,636) Metal4 4 um",
+       "layer": "M4",
+       "w": 4,
+       "L": 636.0,
+       "src": "routes",
+       "sq": 159.0,
+       "R_typ": 14.309999999999999
+      }
+     ]
+    }
+   }
+  },
+  {
+   "pad": "ifn",
+   "x": 1400,
+   "y": 660,
+   "kind": "signal",
+   "behind": [
+    {
+     "element": "CL 0.5 pF MIM to gnd",
+     "limit": "MIM 2 fF/um2 dielectric",
+     "limit_V": 6.0
+    },
+    {
+     "element": "MLO drains (nfet_03v3, 2 of 4), RL 1 kohm to vdd33",
+     "limit": "junction bv 11 V",
+     "limit_V": 11.0
+    }
+   ],
+   "protection_v31": "none",
+   "paths": {
+    "PS: pad -> ifn -> mixer (no protection)": {
+     "R_typ": 15.975,
+     "R_ss": 18.105,
+     "R_ff": 13.845,
+     "legs": [
+      {
+       "name": "pad -> (1015,655) Metal4 4 um",
+       "layer": "M4",
+       "w": 4,
+       "L": 710.0,
+       "src": "routes",
+       "sq": 177.5,
+       "R_typ": 15.975
+      }
+     ]
+    }
+   }
+  },
+  {
+   "pad": "gnd_r1",
+   "x": 1400,
+   "y": 760,
+   "kind": "ground",
+   "behind": [
+    {
+     "element": "Metal1 ground plane (every ground pad is one net)",
+     "limit": "-",
+     "limit_V": null
+    }
+   ],
+   "protection_v31": "-",
+   "paths": {
+    "return: pad stack Metal1-MT 80 um square, ties into the Metal1 plane": {
+     "R_typ": 0.1,
+     "R_ss": 0.11333333333333334,
+     "R_ff": 0.08666666666666667,
+     "legs": [
+      {
+       "name": "plane spreading to the nearest clamp/diode ground tap (<100 um)",
+       "layer": "-",
+       "w": null,
+       "L": null,
+       "src": "est",
+       "note": "0.09 ohm/sq plane, estimate as hbm_v31.py",
+       "sq": null,
+       "R_typ": 0.1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "pad": "vdd18",
+   "x": 620,
+   "y": 1305,
+   "kind": "supply",
+   "behind": [
+    {
+     "element": "LNA cascode M2 gate is tied straight to vdd18 (vdd18_cg)",
+     "limit": "gate oxide (3.3 V device)",
+     "limit_V": 6.5
+    },
+    {
+     "element": "4 x 20 pF + 7 pF decap MIM",
+     "limit": "MIM 2 fF/um2 dielectric",
+     "limit_V": 6.0
+    },
+    {
+     "element": "LD centre tap -> M2 drain; clamp BigFET drain; RF-diode N-well",
+     "limit": "junction bv 10.5 / 11 V",
+     "limit_V": 10.5
+    }
+   ],
+   "protection_v31": "one RC clamp (BigFET nfet_03v3 2000 um, 280 kohm / 2.5 pF, 3 inverters) 685 um of 6 um Metal4 away",
+   "paths": {
+    "PS (pad+ vs gnd): pad -> riser -> clamp -> gnd": {
+     "R_typ": 10.754999999999999,
+     "R_ss": 12.189,
+     "R_ff": 9.321,
+     "legs": [
+      {
+       "name": "pad edge -> first decap (580 -> 510, 6 um)",
+       "layer": "M4",
+       "w": 6,
+       "L": 70.0,
+       "src": "routes",
+       "sq": 11.666666666666666,
+       "R_typ": 1.0499999999999998
+      },
+      {
+       "name": "bus 510 -> 300 (6 um)",
+       "layer": "M4",
+       "w": 6,
+       "L": 210.0,
+       "src": "routes",
+       "sq": 35.0,
+       "R_typ": 3.15
+      },
+      {
+       "name": "(300,1290)->(300,1218)",
+       "layer": "M4",
+       "w": 6,
+       "L": 72.0,
+       "src": "routes",
+       "sq": 12.0,
+       "R_typ": 1.08
+      },
+      {
+       "name": "(300,1218)->(125,1218)",
+       "layer": "M4",
+       "w": 6,
+       "L": 175.0,
+       "src": "routes",
+       "sq": 29.166666666666668,
+       "R_typ": 2.625
+      },
+      {
+       "name": "riser (125,1218)->(125,1060) 6 um to the clamp bus",
+       "layer": "M4",
+       "w": 6,
+       "L": 158.0,
+       "src": "routes",
+       "sq": 26.333333333333332,
+       "R_typ": 2.3699999999999997
+      },
+      {
+       "name": "clamp bus + drains + gnd return",
+       "layer": "-",
+       "w": null,
+       "L": null,
+       "src": "est",
+       "note": "as RF path",
+       "sq": null,
+       "R_typ": 0.48
+      }
+     ]
+    }
+   }
+  },
+  {
+   "pad": "gnd_t1",
+   "x": 740,
+   "y": 1305,
+   "kind": "ground",
+   "behind": [
+    {
+     "element": "Metal1 ground plane (every ground pad is one net)",
+     "limit": "-",
+     "limit_V": null
+    }
+   ],
+   "protection_v31": "-",
+   "paths": {
+    "return: pad stack Metal1-MT 80 um square, ties into the Metal1 plane": {
+     "R_typ": 0.1,
+     "R_ss": 0.11333333333333334,
+     "R_ff": 0.08666666666666667,
+     "legs": [
+      {
+       "name": "plane spreading to the nearest clamp/diode ground tap (<100 um)",
+       "layer": "-",
+       "w": null,
+       "L": null,
+       "src": "est",
+       "note": "0.09 ohm/sq plane, estimate as hbm_v31.py",
+       "sq": null,
+       "R_typ": 0.1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "pad": "vddv",
+   "x": 1000,
+   "y": 1305,
+   "kind": "supply",
+   "behind": [
+    {
+     "element": "4 x 20 pF decap MIM",
+     "limit": "MIM 2 fF/um2 dielectric",
+     "limit_V": 6.0
+    },
+    {
+     "element": "LT1/LT2 centre taps (spirals) -> MX drains; LO buffer RD/RDUM 50 ohm -> MB drains",
+     "limit": "junction bv 11 V",
+     "limit_V": 11.0
+    }
+   ],
+   "protection_v31": "none",
+   "paths": {
+    "PS: pad -> trunk -> VCO tank taps (no protection)": {
+     "R_typ": 3.28125,
+     "R_ss": 3.71875,
+     "R_ff": 2.84375,
+     "legs": [
+      {
+       "name": "pad edge -> (1000,1200)",
+       "layer": "M4",
+       "w": 8,
+       "L": 65.0,
+       "src": "routes",
+       "sq": 8.125,
+       "R_typ": 0.73125
+      },
+      {
+       "name": "(1000,1200)->(1000,1100)",
+       "layer": "M4",
+       "w": 8,
+       "L": 100.0,
+       "src": "routes",
+       "sq": 12.5,
+       "R_typ": 1.125
+      },
+      {
+       "name": "(1000,1100)->(1054,1100)->(1054,1005) LT2 tap",
+       "layer": "M4",
+       "w": 6,
+       "L": 95.0,
+       "src": "routes",
+       "sq": 15.833333333333334,
+       "R_typ": 1.425
+      }
+     ]
+    }
+   }
+  },
+  {
+   "pad": "gnd_t2",
+   "x": 1150,
+   "y": 1305,
+   "kind": "ground",
+   "behind": [
+    {
+     "element": "Metal1 ground plane (every ground pad is one net)",
+     "limit": "-",
+     "limit_V": null
+    }
+   ],
+   "protection_v31": "-",
+   "paths": {
+    "return: pad stack Metal1-MT 80 um square, ties into the Metal1 plane": {
+     "R_typ": 0.1,
+     "R_ss": 0.11333333333333334,
+     "R_ff": 0.08666666666666667,
+     "legs": [
+      {
+       "name": "plane spreading to the nearest clamp/diode ground tap (<100 um)",
+       "layer": "-",
+       "w": null,
+       "L": null,
+       "src": "est",
+       "note": "0.09 ohm/sq plane, estimate as hbm_v31.py",
+       "sq": null,
+       "R_typ": 0.1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "pad": "vtune",
+   "x": 1300,
+   "y": 1305,
+   "kind": "signal",
+   "behind": [
+    {
+     "element": "MV varactor S/D (nfet_03v3 40 um x 8 x 6 each, 2 units): gate oxide to the tank nodes",
+     "limit": "gate oxide (3.3 V device)",
+     "limit_V": 6.5
+    },
+    {
+     "element": "varactor S/D n+ to substrate",
+     "limit": "junction bv 11 V",
+     "limit_V": 11.0
+    }
+   ],
+   "protection_v31": "none",
+   "paths": {
+    "PS: pad -> Metal3 riser -> varactor S/D (no protection)": {
+     "R_typ": 49.725,
+     "R_ss": 56.355,
+     "R_ff": 43.095,
+     "legs": [
+      {
+       "name": "riser (1300,1265)->(650,770) Metal3 2 um",
+       "layer": "M3",
+       "w": 2,
+       "L": 1105.0,
+       "src": "routes",
+       "sq": 552.5,
+       "R_typ": 49.725
+      }
+     ]
+    }
+   }
+  },
+  {
+   "pad": "ibias",
+   "x": 300,
+   "y": 60,
+   "kind": "signal",
+   "behind": [
+    {
+     "element": "MR1 (diode-connected) + MC gates: nfet_03v3 5 um, gate on the pad",
+     "limit": "gate oxide (3.3 V device)",
+     "limit_V": 6.5
+    },
+    {
+     "element": "MR1 drain n+ junction",
+     "limit": "junction bv 11 V",
+     "limit_V": 11.0
+    },
+    {
+     "element": "RVB 2 kohm poly -> vb -> LNA bias",
+     "limit": "-",
+     "limit_V": null
+    }
+   ],
+   "protection_v31": "none",
+   "paths": {
+    "PS: pad -> Metal3 1.5 um -> MR1/MC gates (no protection)": {
+     "R_typ": 17.82,
+     "R_ss": 20.195999999999998,
+     "R_ff": 15.444,
+     "legs": [
+      {
+       "name": "pad (300,88) -> (300,385)",
+       "layer": "M3",
+       "w": 1.5,
+       "L": 297.0,
+       "src": "routes",
+       "sq": 198.0,
+       "R_typ": 17.82
+      }
+     ]
+    }
+   }
+  },
+  {
+   "pad": "gnd_b1",
+   "x": 450,
+   "y": 60,
+   "kind": "ground",
+   "behind": [
+    {
+     "element": "Metal1 ground plane (every ground pad is one net)",
+     "limit": "-",
+     "limit_V": null
+    }
+   ],
+   "protection_v31": "-",
+   "paths": {
+    "return: pad stack Metal1-MT 80 um square, ties into the Metal1 plane": {
+     "R_typ": 0.1,
+     "R_ss": 0.11333333333333334,
+     "R_ff": 0.08666666666666667,
+     "legs": [
+      {
+       "name": "plane spreading to the nearest clamp/diode ground tap (<100 um)",
+       "layer": "-",
+       "w": null,
+       "L": null,
+       "src": "est",
+       "note": "0.09 ohm/sq plane, estimate as hbm_v31.py",
+       "sq": null,
+       "R_typ": 0.1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "pad": "vdd33",
+   "x": 600,
+   "y": 60,
+   "kind": "supply",
+   "behind": [
+    {
+     "element": "4 x 20 pF decap MIM",
+     "limit": "MIM 2 fF/um2 dielectric",
+     "limit_V": 6.0
+    },
+    {
+     "element": "MP1/MP2 PMOS sources + N-well ties (pfet_03v3), RDIV1 28 kohm; gate pg floats on MC drain: Vsg",
+     "limit": "gate oxide (3.3 V device)",
+     "limit_V": 6.5
+    },
+    {
+     "element": "RL 1 kohm -> ifp/ifn -> MLO drains",
+     "limit": "junction bv 11 V",
+     "limit_V": 11.0
+    }
+   ],
+   "protection_v31": "none",
+   "paths": {
+    "PS: pad -> trunk -> mixer loads / bias (no protection)": {
+     "R_typ": 8.6625,
+     "R_ss": 9.817499999999999,
+     "R_ff": 7.507499999999999,
+     "legs": [
+      {
+       "name": "pad edge -> (600,275)",
+       "layer": "M4",
+       "w": 8,
+       "L": 175.0,
+       "src": "routes",
+       "sq": 21.875,
+       "R_typ": 1.96875
+      },
+      {
+       "name": "(600,275)->(725,450)->(725,745) mixer load branch",
+       "layer": "M4",
+       "w": 8,
+       "L": 595.0,
+       "src": "routes",
+       "sq": 74.375,
+       "R_typ": 6.69375
+      }
+     ]
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,20 @@
+vdd18 pad -> Clamp RF1+RF2         R =   1.943 ohm   budget 0.50   FAIL
+vddv pad -> Clamp vddv             R =   2.546 ohm   budget 0.50   FAIL
+vdd33 pad -> Clamp vdd33 a+b       R =   0.055 ohm   budget 0.50   ok
+rfin pd2nw -> Clamp RF1+RF2        R =   0.041 ohm   budget 0.69   ok
+vtune pd2nw -> Clamp vddv          R =   0.689 ohm   budget 0.50   FAIL
+ifp pd2nw -> Clamp vdd33 a+b       R =   0.222 ohm   budget 0.50   ok
+ifn pd2nw -> Clamp vdd33 a+b       R =   0.179 ohm   budget 0.50   ok
+q_ifp pd2nw -> Clamp vdd33 a+b     R =   0.129 ohm   budget 0.50   ok
+q_ifn pd2nw -> Clamp vdd33 a+b     R =   0.077 ohm   budget 0.50   ok
+lo1 pd2nw -> Clamp vdd33 a+b       R =   0.035 ohm   budget 0.50   ok
+lo2 pd2nw -> Clamp vdd33 a+b       R =   0.064 ohm   budget 0.50   ok
+ibias pd2nw -> Clamp vdd33 a+b     R =   0.299 ohm   budget 1.00   ok
+vdd33 IR: I preamp                 IR drop   54.53 mV  (load 3.0 mA)
+vdd33 IR: I output                 IR drop   61.76 mV  (load 5.9 mA)
+vdd33 IR: Q preamp                 IR drop   36.02 mV  (load 3.0 mA)
+vdd33 IR: Q output                 IR drop   28.06 mV  (load 5.9 mA)
+vdd33 IR: isobuf                   IR drop   99.17 mV  (load 6.7 mA)
+vdd33 IR: mixer I                  IR drop   47.09 mV  (load 1.5 mA)
+vdd33 IR: mixer Q                  IR drop    7.86 mV  (load 1.5 mA)
+resistance checks 12, failing 3

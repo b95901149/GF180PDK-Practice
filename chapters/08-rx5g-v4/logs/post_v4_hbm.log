@@ -1,0 +1,26 @@
+rfin typical {'vpad_pk': 4.822, 'vg1_pk': 3.338, 'vtap_pk': 2.64, 'vclamp_pk': 2.613}
+rfin_neg typical {'vpad_pk': -4.158, 'vg1_pk': -3.061}
+vdd18 typical {'vpad_pk': 2.811, 'vclamp_pk': 2.624}
+vddv typical {'vpad_pk': 4.373, 'vclamp_pk': 4.142}
+vdd33 typical {'vpad_pk': 2.723, 'vclamp_pk': 2.624}
+ifp typical {'vpad_pk': 5.94, 'vrail_pk': 3.422}
+ifn typical {'vpad_pk': 5.884, 'vrail_pk': 3.366}
+q_ifp typical {'vpad_pk': 5.818, 'vrail_pk': 3.299}
+q_ifn typical {'vpad_pk': 5.749, 'vrail_pk': 3.23}
+lo1 typical {'vpad_pk': 5.695, 'vrail_pk': 3.175}
+lo2 typical {'vpad_pk': 5.734, 'vrail_pk': 3.213}
+vtune typical {'vpad_pk': 8.308, 'vrail_pk': 4.63}
+ibias typical {'vpad_pk': 7.375, 'vrail_pk': 3.513, 'vgate_pk': 4.597}
+rfin ss {'vpad_pk': 5.255, 'vg1_pk': 3.644, 'vtap_pk': 2.963, 'vclamp_pk': 2.933}
+rfin_neg ss {'vpad_pk': -4.461, 'vg1_pk': -3.282}
+vdd18 ss {'vpad_pk': 3.158, 'vclamp_pk': 2.946}
+vddv ss {'vpad_pk': 4.905, 'vclamp_pk': 4.644}
+vdd33 ss {'vpad_pk': 3.059, 'vclamp_pk': 2.946}
+ifp ss {'vpad_pk': 6.504, 'vrail_pk': 3.85}
+ifn ss {'vpad_pk': 6.441, 'vrail_pk': 3.787}
+q_ifp ss {'vpad_pk': 6.366, 'vrail_pk': 3.712}
+q_ifn ss {'vpad_pk': 6.288, 'vrail_pk': 3.634}
+lo1 ss {'vpad_pk': 6.228, 'vrail_pk': 3.571}
+lo2 ss {'vpad_pk': 6.271, 'vrail_pk': 3.614}
+vtune ss {'vpad_pk': 8.669, 'vrail_pk': 4.93}
+ibias ss {'vpad_pk': 7.941, 'vrail_pk': 3.885, 'vgate_pk': 4.985}

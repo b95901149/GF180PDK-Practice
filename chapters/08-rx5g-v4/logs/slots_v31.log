@@ -1,0 +1,8 @@
+ERROR: In /root/.ciel/gf180mcuD/libs.tech/klayout/tech/drc/slot_generation/slots.drc: undefined method `margin' for an instance of DRC::DRCFillCell
+ERROR: NoMethodError: undefined method `margin' for an instance of DRC::DRCFillCell in Executable::execute
+  /root/.ciel/gf180mcuD/libs.tech/klayout/tech/drc/slot_generation/slots.drc:90:in `block in execute'
+  /root/.ciel/gf180mcuD/libs.tech/klayout/tech/drc/slot_generation/slots.drc:51:in `each'
+  /root/.ciel/gf180mcuD/libs.tech/klayout/tech/drc/slot_generation/slots.drc:51:in `execute'
+  :/built-in-macros/drc_interpreters.lym:31:in `instance_eval'
+  :/built-in-macros/drc_interpreters.lym:31:in `execute'
+slots: 34/3 Metal1_Slot

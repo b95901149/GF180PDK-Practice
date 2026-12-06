@@ -1,0 +1,58 @@
+
+Note: No compatibility mode selected!
+
+
+Circuit: * clamp_rf_new_p_ss_l300_w3000
+
+Doing analysis at TEMP = 27.000000 and TNOM = 27.000000
+
+Using SPARSE 1.3 as Direct Linear Solver
+
+Initial Transient Solution
+--------------------------
+
+Node                                   Voltage
+----                                   -------
+pad                                6.83214e-19
+a4                                 6.83214e-19
+a5                                 6.83214e-19
+a1                                 6.83214e-19
+c1                                 8.57009e-19
+a2                                 6.83214e-19
+c2                                 8.57009e-19
+a3                                 6.83214e-19
+c3                                 8.57009e-19
+c4                                 8.57009e-19
+c5                                 8.57009e-19
+a6                                 6.83214e-19
+c6                                 8.57009e-19
+a7                                 6.83214e-19
+c7                                 8.57009e-19
+a8                                 6.83214e-19
+c8                                 8.57009e-19
+vtap                               8.57009e-19
+bank                               8.57009e-19
+cdl                                8.57009e-19
+vc                                 8.57009e-19
+vcs                                8.57009e-19
+xclamp.xr.11                       8.57009e-19
+cg                                -1.24284e-32
+xclamp.xr.21                       8.57009e-19
+xclamp.a                           8.57009e-19
+xclamp.n1                          5.48429e-19
+xclamp.n2                         -2.30791e-18
+xclamp.n3                          3.25106e-18
+n1                                           0
+g1m                                          0
+g1                                           0
+lg#branch                                    0
+vsns#branch                       -1.09705e-31
+
+
+No. of Data Rows : 20341
+vpad_pk             =  6.499181e+00 at=  1.077291e-08
+vg1_pk              =  4.553072e+00 at=  1.007500e-08
+vtap_pk             =  3.941722e+00 at=  1.107291e-08
+iclamp_pk           =  1.313620e+00 at=  1.107291e-08
+vclamp_pk           =  3.495091e+00 at=  1.107291e-08
+ngspice-45.2 done

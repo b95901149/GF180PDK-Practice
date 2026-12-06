@@ -1,0 +1,210 @@
+{
+ "conditions": "Full chain (tools/iq_corner.py, system.py with I/Q route hooks), routes_v4.json for every net (I/Q nets: iso_p/n, tp_iso/tn_iso, i_xp/xn, q_yp/yn, i_op/on, q_op/on, lnaout_i/q, q_ifp as R-L with C/2 at both ends), iteration-2 design (R_DEG 100, CT 0.362 pF); 5 corners locked to 3.600 GHz by V_TUNE; pre = data/iq_corner_iq2.jsonl (old v3.1 routes, no I/Q routes). LNA still the old ESD (not retuned in this bench).",
+ "corners": [
+  {
+   "corner": "typical",
+   "temp": 27.0,
+   "lo_i_pre": 1.41037553,
+   "lo_q_pre": 1.40756206,
+   "lo_i_post": 1.1243398649999998,
+   "lo_q_post": 1.125947025,
+   "lo_i_delta_db": -1.9687430982645249,
+   "lo_q_delta_db": -1.9389918883758863,
+   "dphi_pre": 89.609772099113,
+   "dphi_post": 89.82597548537137,
+   "quad_err_pre": 0.3902279008869982,
+   "quad_err_post": 0.174024514628627,
+   "irr_raw_pre": 35.38400987278524,
+   "irr_raw_post": 37.57536743544446,
+   "irr_corr_pre": 33.16685350273222,
+   "irr_corr_post": 34.57485243395205,
+   "cg_i_pre": 25.069729532071857,
+   "cg_i_post": 23.721378865541432,
+   "cg_q_pre": 25.408179065554194,
+   "cg_q_post": 23.984046218926824,
+   "vt_pre": 0.7043432728736362,
+   "vt_post": 0.7692318724962144,
+   "flo_post": 3599891412.5160346,
+   "locked": true,
+   "i33_pre_mA": 30.86583,
+   "i33_post_mA": 31.265210000000003
+  },
+  {
+   "corner": "ss",
+   "temp": 85.0,
+   "lo_i_pre": 0.932430565,
+   "lo_q_pre": 1.07812771,
+   "lo_i_post": 0.68896502,
+   "lo_q_post": 0.809331165,
+   "lo_i_delta_db": -2.628386573388557,
+   "lo_q_delta_db": -2.4908788853399164,
+   "dphi_pre": 90.88523225234691,
+   "dphi_post": 90.5342280921004,
+   "quad_err_pre": 0.8852322523469098,
+   "quad_err_post": 0.5342280921004061,
+   "irr_raw_pre": 28.291810257713998,
+   "irr_raw_post": 23.148247420073265,
+   "irr_corr_pre": 25.134766201824917,
+   "irr_corr_post": 19.836598636246528,
+   "cg_i_pre": 18.675042520863727,
+   "cg_i_post": 14.58154816714334,
+   "cg_q_pre": 19.640852948081413,
+   "cg_q_post": 16.40349098878969,
+   "vt_pre": 0.9539648705605448,
+   "vt_post": 1.0066092881402793,
+   "flo_post": 3598659737.0268507,
+   "locked": true,
+   "i33_pre_mA": 25.83702,
+   "i33_post_mA": 26.17785
+  },
+  {
+   "corner": "ff",
+   "temp": 85.0,
+   "lo_i_pre": 1.5645832149999999,
+   "lo_q_pre": 1.1892666199999997,
+   "lo_i_post": 1.30261219,
+   "lo_q_post": 0.970959095,
+   "lo_i_delta_db": -1.5916705749049074,
+   "lo_q_delta_db": -1.7615659051717312,
+   "dphi_pre": 88.10916143559821,
+   "dphi_post": 88.2306314159341,
+   "quad_err_pre": 1.8908385644017898,
+   "quad_err_post": 1.7693685840659015,
+   "irr_raw_pre": 23.56736059352012,
+   "irr_raw_post": 24.303599483784716,
+   "irr_corr_pre": 22.226222297865323,
+   "irr_corr_post": 21.713518431530087,
+   "cg_i_pre": 24.862387120651604,
+   "cg_i_post": 23.908383468665747,
+   "cg_q_pre": 25.14098217346349,
+   "cg_q_post": 23.56707127163014,
+   "vt_pre": 0.6061908475187027,
+   "vt_post": 0.6800946650695604,
+   "flo_post": 3601335489.9885817,
+   "locked": true,
+   "i33_pre_mA": 33.93166,
+   "i33_post_mA": 34.31355
+  },
+  {
+   "corner": "ff",
+   "temp": -40.0,
+   "lo_i_pre": 1.683587825,
+   "lo_q_pre": 1.54185615,
+   "lo_i_post": 1.4085920600000001,
+   "lo_q_post": 1.2794492450000001,
+   "lo_i_delta_db": -1.5490108086974053,
+   "lo_q_delta_db": -1.620415900611143,
+   "dphi_pre": 87.68232924180455,
+   "dphi_post": 88.27400588775039,
+   "quad_err_pre": 2.3176707581954474,
+   "quad_err_post": 1.7259941122496087,
+   "irr_raw_pre": 29.812317567205668,
+   "irr_raw_post": 32.91766957784342,
+   "irr_corr_pre": 29.257266519494365,
+   "irr_corr_post": 30.925479832753524,
+   "cg_i_pre": 28.531388362904032,
+   "cg_i_post": 28.281630355170172,
+   "cg_q_pre": 28.875030829794245,
+   "cg_q_post": 28.747539192072132,
+   "vt_pre": 0.4646841047177936,
+   "vt_post": 0.5459036091679456,
+   "flo_post": 3601235988.6446023,
+   "locked": true,
+   "i33_pre_mA": 36.15281,
+   "i33_post_mA": 36.60862
+  },
+  {
+   "corner": "fs",
+   "temp": -40.0,
+   "lo_i_pre": 1.1885655000000002,
+   "lo_q_pre": 1.33791036,
+   "lo_i_post": 0.9333570500000001,
+   "lo_q_post": 1.06295762,
+   "lo_i_delta_db": -2.0995061560639767,
+   "lo_q_delta_db": -1.9982213415542116,
+   "dphi_pre": 90.78552839834113,
+   "dphi_post": 90.39645643944438,
+   "quad_err_pre": 0.7855283983411283,
+   "quad_err_post": 0.39645643944437836,
+   "irr_raw_pre": 44.52579731024358,
+   "irr_raw_post": 37.41024985551972,
+   "irr_corr_pre": 43.006093247364696,
+   "irr_corr_post": 34.75061247746743,
+   "cg_i_pre": 28.21552061344724,
+   "cg_i_post": 27.249705450823626,
+   "cg_q_pre": 28.067062801150286,
+   "cg_q_post": 27.295791737323327,
+   "vt_pre": 0.6670661008640525,
+   "vt_post": 0.7372810588238041,
+   "flo_post": 3600136387.3097224,
+   "locked": true,
+   "i33_pre_mA": 32.93669,
+   "i33_post_mA": 33.32298
+  }
+ ],
+ "route_isolation_fixed_vt": {
+  "all I/Q routes (post, iteration 1 of the lock)": {
+   "typical": [
+    1.136,
+    1.129
+   ],
+   "ss85": [
+    0.687,
+    0.805
+   ]
+  },
+  "no I/Q routes (RSCALE 0.001; v4 routes elsewhere)": {
+   "typical": [
+    1.407,
+    1.4
+   ],
+   "ss85": [
+    0.937,
+    1.092
+   ]
+  },
+  "only iso_p/iso_n routed": {
+   "ss85": [
+    0.868,
+    1.016
+   ]
+  },
+  "only buffer-output routes i_op/i_on/q_op/q_on routed": {
+   "ss85": [
+    0.778,
+    0.909
+   ]
+  },
+  "all but buffer-output routes": {
+   "typical": [
+    1.291,
+    1.281
+   ],
+   "ss85": [
+    0.829,
+    0.972
+   ]
+  },
+  "iso_p/iso_n x0.08 (about 42 um, isobuf next to RC-CR), rest as drawn": {
+   "typical": [
+    1.196,
+    1.19
+   ],
+   "ss85": [
+    0.739,
+    0.864
+   ]
+  },
+  "iso x0.08 + buffer outputs x0.3 (about 210 / 125 um)": {
+   "typical": [
+    1.306,
+    1.298
+   ],
+   "ss85": [
+    0.84,
+    0.982
+   ]
+  }
+ },
+ "isobuf_move_answer": "NO: shortening iso_p/iso_n alone recovers 0.6 dB of the 2.6 dB ss85 loss; the buffer-output routes cost more."
+}

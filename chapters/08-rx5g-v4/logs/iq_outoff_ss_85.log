@@ -1,0 +1,2 @@
+outoff ss          85C VT=0.954 LO=3.5812 GHz CG_i= 16.99 CG_q= 18.08 LO diffpk=0.829 Q=0.972 quad=90.72 I=3.5/7.4/26.2
+DONE {"flo": 3581208388.405, "fif": 81208388.405, "cg_i": 16.985, "g_lna": 16.754, "lo_diff_pk": 0.829, "lo_se_pk": 0.415, "lo_pk_v31def": 0.414, "cg_q": 18.083, "z_pos": 0.002, "z_neg": 0.024, "q_lo_diff_pk": 0.972, "lo_dphi": 90.716, "lo_quad_err": 0.716, "lo_damp_db": 1.436, "i_viso": 0.006, "i_vib": 0.008, "i_vqb": 0.008, "i18": 0.003, "iv": 0.007, "i33": 0.026, "vt": 0.954, "locked": null, "tag": "outoff", "iq": true, "corner": "ss", "temp": 85.0}

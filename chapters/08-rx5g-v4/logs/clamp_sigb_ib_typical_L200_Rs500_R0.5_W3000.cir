@@ -1,0 +1,47 @@
+* clamp_sigb_ib_typical_L200_Rs500_R0.5_W3000
+.include /mnt/d/cursor/openPDK/pdk/Chipathon2025/models_updated_2025.07.19/ngspice/design.ngspice
+.lib /mnt/d/cursor/openPDK/pdk/Chipathon2025/models_updated_2025.07.19/ngspice/sm141064.ngspice typical
+.lib /mnt/d/cursor/openPDK/pdk/Chipathon2025/models_updated_2025.07.19/ngspice/sm141064.ngspice mimcap_typical
+.lib /mnt/d/cursor/openPDK/pdk/Chipathon2025/models_updated_2025.07.19/ngspice/sm141064.ngspice res_typical
+.lib /mnt/d/cursor/openPDK/pdk/Chipathon2025/models_updated_2025.07.19/ngspice/sm141064.ngspice diode_typical
+.lib /mnt/d/cursor/openPDK/pdk/Chipathon2025/models_updated_2025.07.19/ngspice/sm141064.ngspice moscap_typical
+.temp 27.0
+
+Cp pad 0 0.2p
+Dp pad rail diode_pd2nw_03v3 area=200p pj=402u
+Dn 0 pad diode_nd2ps_03v3 area=200p pj=402u
+Rtr rail vtap 0.5000
+Cbank vtap 0 80p
+
+.subckt clamp vdd vss
+Xr vdd a vss ppolyf_u_2k r_length=140.00u r_width=1u
+Xc a vss cap_mim_2f0_m2m3_noshield c_width=35.36u c_length=35.36u
+Xp1 n1 a vdd vdd pfet_03v3 w=16.667u l=0.28u m=1
+Xn1 n1 a vss vss nfet_03v3 w=8.333u l=0.28u m=1
+Xp2 n2 n1 vdd vdd pfet_03v3 w=33.333u l=0.28u m=3
+Xn2 n2 n1 vss vss nfet_03v3 w=25.000u l=0.28u m=2
+Xp3 n3 n2 vdd vdd pfet_03v3 w=40.000u l=0.28u m=15
+Xn3 n3 n2 vss vss nfet_03v3 w=37.500u l=0.28u m=8
+Xbig vdd n3 vss vss nfet_03v3 w=10u l=0.28u nf=1 m=300 ad=4p as=4p pd=21u ps=21u
+.ends clamp
+
+Rcl vtap vc 0.3800
+Vsns vc vcs 0
+Xclamp vcs cg clamp
+Rcg cg 0 0.1000
+Rs pad gate 500
+Dg1 gate rail diode_pd2nw_03v3 area=20p pj=42u
+Dg2 0 gate diode_nd2ps_03v3 area=20p pj=42u
+Cgate gate 0 30f
+Cp2 pad 0 0.2p
+Ihbm 0 pad pwl(0.0000e+00 0.0000 1.0000e-08 1.3300 1.5000e-08 1.2864 2.0000e-08 1.2442 2.5000e-08 1.2034 3.0000e-08 1.1640 3.5000e-08 1.1258 4.0000e-08 1.0889 4.5000e-08 1.0532 5.0000e-08 1.0187 5.5000e-08 0.9853 6.0000e-08 0.9530 6.5000e-08 0.9217 7.0000e-08 0.8915 7.5000e-08 0.8623 8.0000e-08 0.8340 8.5000e-08 0.8067 9.0000e-08 0.7802 9.5000e-08 0.7547 1.0000e-07 0.7299 1.0500e-07 0.7060 1.1000e-07 0.6828 1.1500e-07 0.6605 1.2000e-07 0.6388 1.2500e-07 0.6179 1.3000e-07 0.5976 1.3500e-07 0.5780 1.4000e-07 0.5591 1.4500e-07 0.5407 1.5000e-07 0.5230 1.5500e-07 0.5059 1.6000e-07 0.4893 1.6500e-07 0.4732 1.7000e-07 0.4577 1.7500e-07 0.4427 1.8000e-07 0.4282 1.8500e-07 0.4142 1.9000e-07 0.4006 1.9500e-07 0.3875 2.0000e-07 0.3748 2.0500e-07 0.3625 2.1000e-07 0.3506 2.1500e-07 0.3391 2.2000e-07 0.3280 2.2500e-07 0.3172 2.3000e-07 0.3068 2.3500e-07 0.2968 2.4000e-07 0.2870 2.4500e-07 0.2776 2.5000e-07 0.2685 2.5500e-07 0.2597 2.6000e-07 0.2512 2.6500e-07 0.2430 2.7000e-07 0.2350 2.7500e-07 0.2273 2.8000e-07 0.2198 2.8500e-07 0.2126 2.9000e-07 0.2057 2.9500e-07 0.1989 3.0000e-07 0.1924 3.0500e-07 0.1861 3.1000e-07 0.1800 3.1500e-07 0.1741 3.2000e-07 0.1684 3.2500e-07 0.1629 3.3000e-07 0.1575 3.3500e-07 0.1524 3.4000e-07 0.1474 3.4500e-07 0.1425 3.5000e-07 0.1379 3.5500e-07 0.1333 3.6000e-07 0.1290 3.6500e-07 0.1247 3.7000e-07 0.1207 3.7500e-07 0.1167 3.8000e-07 0.1129 3.8500e-07 0.1092 3.9000e-07 0.1056 3.9500e-07 0.1021 4.0000e-07 0.0988 4.4000e-07 0.0757 4.8000e-07 0.0580 5.2000e-07 0.0444 5.6000e-07 0.0340 6.0000e-07 0.0260 6.4000e-07 0.0199 6.8000e-07 0.0153 7.2000e-07 0.0117 7.6000e-07 0.0090 8.0000e-07 0.0069 8.4000e-07 0.0053 8.8000e-07 0.0040 9.2000e-07 0.0031 9.6000e-07 0.0024 1.0000e-06 0.0018 1.0200e-06 0.0000)
+.control
+set noaskquit
+tran 50p 1.0u 0 50p
+meas tran vpad_pk MAX v(pad)
+meas tran vrail_pk MAX v(rail)
+meas tran iclamp_pk MAX i(Vsns)
+meas tran vgate_pk MAX v(gate)
+quit
+.endc
+.end

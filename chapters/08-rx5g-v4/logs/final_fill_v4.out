@@ -1,0 +1,41 @@
+fill done in 62 s
+== nofill
+COMP ratio: 1.055115814241486 %
+[ERROR] DCF.1b : Global density for active layers (COMP+ Dummy COMP) shall be >= 25%
+Poly2 ratio: 0.3508414613003095 %
+[ERROR] PL.8 : Poly2 coverage over the entire die shall be >= 14%
+Metal1 ratio: 37.901723464396284 %
+Metal2 ratio: 12.296638164086687 %
+[ERROR] M2.4 : Metal2 coverage over the entire die shall be >30%
+Metal3 ratio: 12.100998520123838 %
+[ERROR] M3.4 : metal3 coverage over the entire die shall be >30%
+Metal4 ratio: 18.107321094427245 %
+[ERROR] M4.4 : metal4 coverage over the entire die shall be >30%
+Metal5 ratio: 12.711252 %
+[ERROR] M5.4 : metal5 coverage over the entire die shall be >30%
+MetalTop ratio: 12.711252 %
+[ERROR] MT.3 : MetalTop coverage over the entire die shall be >30%
+== fill
+COMP ratio: 19.042731913312693 %
+[ERROR] DCF.1b : Global density for active layers (COMP+ Dummy COMP) shall be >= 25%
+Poly2 ratio: 3.0722680866873064 %
+[ERROR] PL.8 : Poly2 coverage over the entire die shall be >= 14%
+Metal1 ratio: 42.681290027863774 %
+Metal2 ratio: 32.41267531578947 %
+Metal3 ratio: 32.25493040866873 %
+Metal4 ratio: 36.38484431424149 %
+Metal5 ratio: 26.246979554179568 %
+[ERROR] M5.4 : metal5 coverage over the entire die shall be >30%
+MetalTop ratio: 26.246979554179568 %
+[ERROR] MT.3 : MetalTop coverage over the entire die shall be >30%
+== filled GDS
+LVS finished in 356 s
+Congratulations! Netlists match.
+matched: 214   not matched: 0
+pads 20  keep-out 20 um  violations 0
+labels 1236  labelled nets 101  names 101
+SHORTS: none
+OPENS: none
+DRC main finished in 18108 s
+檢查了 660 條規則，違規 0 處
+DRC CLEAN：沒有任何違規 ✔

@@ -1,0 +1,90 @@
+concurrent.futures.process._RemoteTraceback: 
+"""
+Traceback (most recent call last):
+  File "/usr/lib/python3.14/concurrent/futures/process.py", line 254, in _process_worker
+    r = call_item.fn(*call_item.args, **call_item.kwargs)
+  File "/usr/lib/python3.14/concurrent/futures/process.py", line 203, in _process_chunk
+    return [fn(*args) for args in chunk]
+            ~~^^^^^^^
+  File "/mnt/d/cursor/openPDK/docs/rx5g_v8_tutorial/tools/lna_retune.py", line 54, in one
+    r = tb_lna.evaluate(p, name=f"lnaret_{TAG}_{corner}_{temp}", corner=corner, temp=temp, f1=1e9, f2=8e9, npts=281)
+  File "/root/rx5g_ch8/projects/rx5g_student/tb_lna.py", line 43, in evaluate
+    log = run(name, netlist(p), ctl, corner=corner, temp=temp)
+  File "/root/rx5g_ch8/projects/rx5g_student/sim.py", line 53, in run
+    raise RuntimeError(f"ngspice failed for {name}:\n{out[-3000:]}\n{proc.stderr[-2000:]}")
+RuntimeError: ngspice failed for lnaret_post_v4_after_typical_None:
+
+Note: No compatibility mode selected!
+
+
+Circuit: * lnaret_post_v4_after_typical_none
+
+Error on line 97 or its substitute:
+  c.xlna.cpadmetal rfin_rfinr 0 55f
+device already exists, bail out
+    Simulation interrupted due to error!
+
+
+
+"""
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/mnt/d/cursor/openPDK/docs/rx5g_v8_tutorial/tools/post_v4_lna.py", line 27, in <module>
+    res = list(ex.map(L.one, L.CORNERS))
+  File "/usr/lib/python3.14/concurrent/futures/process.py", line 617, in _chain_from_iterable_of_lists
+    for element in iterable:
+                   ^^^^^^^^
+  File "/usr/lib/python3.14/concurrent/futures/_base.py", line 639, in result_iterator
+    yield _result_or_cancel(fs.pop())
+          ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "/usr/lib/python3.14/concurrent/futures/_base.py", line 311, in _result_or_cancel
+    return fut.result(timeout)
+           ~~~~~~~~~~^^^^^^^^^
+  File "/usr/lib/python3.14/concurrent/futures/_base.py", line 450, in result
+    return self.__get_result()
+           ~~~~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.14/concurrent/futures/_base.py", line 395, in __get_result
+    raise self._exception
+RuntimeError: ngspice failed for lnaret_post_v4_after_typical_None:
+
+Note: No compatibility mode selected!
+
+
+Circuit: * lnaret_post_v4_after_typical_none
+
+Error on line 97 or its substitute:
+  c.xlna.cpadmetal rfin_rfinr 0 55f
+device already exists, bail out
+    Simulation interrupted due to error!
+
+
+
+found 8 of 8 coils in the netlist; missing: []; wrote 28 K lines
+{
+ "scale": 1.0,
+ "pairs": null,
+ "corner": "typical",
+ "temp": 27.0,
+ "f_osc_GHz": 3.533264282657239,
+ "coils": [
+  "LD",
+  "LF",
+  "LG",
+  "LS",
+  "LT1",
+  "LT2",
+  "LWB",
+  "LWC"
+ ],
+ "p_lo1_dBm": -18.983028858582756,
+ "h2_lo1_dBc": -30.506890764089434,
+ "p_lo2_dBm": -19.77764204281264,
+ "h2_lo2_dBc": -31.21741229088391,
+ "p_rfin_dBm": -36.639489527837355,
+ "h2_rfin_dBc": -51.11276187233487,
+ "dA_dB": 0.7946131842298847,
+ "dphi_deg": -10.157265923110948,
+ "lo_leak_rfin_dBm": -36.639489527837355
+}

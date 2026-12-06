@@ -1,0 +1,27 @@
+found 8 of 8 coils in the netlist; missing: []; wrote 28 K lines
+{
+ "scale": 1.0,
+ "pairs": "LG-LS,LG-LD,LS-LD",
+ "corner": "typical",
+ "temp": 27.0,
+ "f_osc_GHz": 3.5831149362790233,
+ "coils": [
+  "LD",
+  "LF",
+  "LG",
+  "LS",
+  "LT1",
+  "LT2",
+  "LWB",
+  "LWC"
+ ],
+ "p_lo1_dBm": -19.246307744274468,
+ "h2_lo1_dBc": -28.74005532459371,
+ "p_lo2_dBm": -19.246307744274468,
+ "h2_lo2_dBc": -28.74005532459371,
+ "p_rfin_dBm": -71.79895701001523,
+ "h2_rfin_dBc": -12.618672052996418,
+ "dA_dB": 0.0,
+ "dphi_deg": -0.0,
+ "lo_leak_rfin_dBm": -71.79895701001523
+}

@@ -1,0 +1,15 @@
+VT=0.68 k0: f=3.6194 GHz  Vdiff,pk=1.401  LOgate,pk=0.669  LO1=-19.1 dBm  HD2/HD3 at LO1=-43.8/-64.4 dBc  (buffer -18.3/-21.7)  Itail=5.22 mA  IDDv=9.65 mA
+found 5 of 8 coils in the netlist; missing: ['LD', 'LG', 'LS']; wrote 10 K lines
+VT=0.68 k1: f=3.5975 GHz  Vdiff,pk=1.411  LOgate,pk=0.676  LO1=-17.8 dBm  HD2/HD3 at LO1=-51.6/-57.7 dBc  (buffer -18.5/-22.2)  Itail=5.22 mA  IDDv=9.65 mA
+found 5 of 8 coils in the netlist; missing: ['LD', 'LG', 'LS']; wrote 10 K lines
+VT=0.68 k3: f=3.5552 GHz  Vdiff,pk=1.426  LOgate,pk=0.688  LO1=-16.7 dBm  HD2/HD3 at LO1=-55.5/-51.4 dBc  (buffer -17.6/-21.7)  Itail=5.22 mA  IDDv=9.65 mA
+VT=0.00 k0: f=3.4724 GHz  Vdiff,pk=1.399  LOgate,pk=0.663  LO1=-18.9 dBm  HD2/HD3 at LO1=-36.5/-62.5 dBc  (buffer -12.6/-21.3)  Itail=5.22 mA  IDDv=9.65 mA
+found 5 of 8 coils in the netlist; missing: ['LD', 'LG', 'LS']; wrote 10 K lines
+VT=0.00 k1: f=3.4516 GHz  Vdiff,pk=1.415  LOgate,pk=0.671  LO1=-17.4 dBm  HD2/HD3 at LO1=-36.6/-57.8 dBc  (buffer -13.2/-21.5)  Itail=5.22 mA  IDDv=9.65 mA
+found 5 of 8 coils in the netlist; missing: ['LD', 'LG', 'LS']; wrote 10 K lines
+VT=0.00 k3: f=3.4115 GHz  Vdiff,pk=1.443  LOgate,pk=0.686  LO1=-16.8 dBm  HD2/HD3 at LO1=-35.8/-52.3 dBc  (buffer -13.2/-20.7)  Itail=5.22 mA  IDDv=9.65 mA
+VT=1.80 k0: f=3.9301 GHz  Vdiff,pk=1.783  LOgate,pk=0.852  LO1=-18.5 dBm  HD2/HD3 at LO1=-40.0/-68.6 dBc  (buffer -11.9/-23.1)  Itail=5.22 mA  IDDv=9.65 mA
+found 5 of 8 coils in the netlist; missing: ['LD', 'LG', 'LS']; wrote 10 K lines
+VT=1.80 k1: f=3.9061 GHz  Vdiff,pk=1.805  LOgate,pk=0.863  LO1=-16.9 dBm  HD2/HD3 at LO1=-39.4/-63.1 dBc  (buffer -12.4/-24.3)  Itail=5.22 mA  IDDv=9.65 mA
+found 5 of 8 coils in the netlist; missing: ['LD', 'LG', 'LS']; wrote 10 K lines
+VT=1.80 k3: f=3.8603 GHz  Vdiff,pk=1.845  LOgate,pk=0.885  LO1=-15.4 dBm  HD2/HD3 at LO1=-37.6/-57.2 dBc  (buffer -12.0/-23.6)  Itail=5.22 mA  IDDv=9.65 mA

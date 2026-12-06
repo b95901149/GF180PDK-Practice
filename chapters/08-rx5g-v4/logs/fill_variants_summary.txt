@@ -1,0 +1,35 @@
+== B (ignore adjacent metal M2-M5), no IND keepout
+COMP ratio: 27.82567089166541 %
+Poly2 ratio: 0.18040883135129712 %
+[ERROR] PL.8 : Poly2 coverage over the entire die shall be >= 14%
+Metal1 ratio: 72.85995706508103 %
+Metal2 ratio: 44.49135329419438 %
+Metal3 ratio: 44.021020186662646 %
+Metal4 ratio: 42.415709039590546 %
+Metal5 ratio: 32.39831240905213 %
+MetalTop ratio: 32.39831240905213 %
+== B + IND_MK keepout 20 um
+COMP ratio: 25.730733865221534 %
+Poly2 ratio: 0.18040883135129712 %
+[ERROR] PL.8 : Poly2 coverage over the entire die shall be >= 14%
+Metal1 ratio: 64.35737289126399 %
+Metal2 ratio: 33.26384325856792 %
+Metal3 ratio: 33.11087755532139 %
+Metal4 ratio: 36.27334276431331 %
+Metal5 ratio: 28.686802172713133 %
+[ERROR] M5.4 : metal5 coverage over the entire die shall be >30%
+MetalTop ratio: 28.686802172713133 %
+[ERROR] MT.3 : MetalTop coverage over the entire die shall be >30%
+== A (default) + IND_MK keepout 20 um
+COMP ratio: 25.730733865221534 %
+Poly2 ratio: 0.18040883135129712 %
+[ERROR] PL.8 : Poly2 coverage over the entire die shall be >= 14%
+Metal1 ratio: 64.35737289126399 %
+Metal2 ratio: 14.003521491294094 %
+[ERROR] M2.4 : Metal2 coverage over the entire die shall be >30%
+Metal3 ratio: 30.202188709920215 %
+Metal4 ratio: 35.15961377640624 %
+Metal5 ratio: 27.850282527974308 %
+[ERROR] M5.4 : metal5 coverage over the entire die shall be >30%
+MetalTop ratio: 27.850282527974308 %
+[ERROR] MT.3 : MetalTop coverage over the entire die shall be >30%

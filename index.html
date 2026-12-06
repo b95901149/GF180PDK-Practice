@@ -347,7 +347,8 @@ const G = [
   ['c4_block','04','接收前端系統方塊圖','Receiver front-end block diagram'],['c4_chip','04','全晶片佈局 1.86 × 1.50 mm','Full-chip layout, 1.86 × 1.50 mm'],['c4_spec','04','系統規格達成情形','System specs achieved'],
   ['c5_corners','05','v2 在 15 個製程角的模擬','v2 simulated over 15 process corners'],['c5_esd','05','RF 輸入 ESD 保護','ESD protection at the RF input'],['c5_chip','05','v2 全晶片','v2 full chip'],
   ['c6_fp','06','v2 → v3 平面規劃（2.79 → 2.19 mm²）','v2 → v3 floorplan (2.79 → 2.19 mm²)'],['c6_chip','06','v2 與 v3 同比例佈局','v2 and v3 layouts at the same scale'],['c6_wilk','06','v3 橫放的 Wilkinson 與 GSGSG 焊墊','v3 horizontal Wilkinson and GSGSG pads'],
-  ['c7_chip','07','v3 與 v3.1 同比例佈局（2.19 → 1.993 mm²）','v3 and v3.1 layouts at the same scale (2.19 → 1.993 mm²)'],['c7_clamp','07','畫進佈局的 VDD18 電源箝位','The VDD18 power clamp drawn in the layout'],['c7_hbm','07','HBM：第六章的假設 vs 實際佈局','HBM: chapter 6 assumption vs. the drawn layout']
+  ['c7_chip','07','v3 與 v3.1 同比例佈局（2.19 → 1.993 mm²）','v3 and v3.1 layouts at the same scale (2.19 → 1.993 mm²)'],['c7_clamp','07','畫進佈局的 VDD18 電源箝位','The VDD18 power clamp drawn in the layout'],['c7_hbm','07','HBM：第六章的假設 vs 實際佈局','HBM: chapter 6 assumption vs. the drawn layout'],
+  ['c8_fill','08','v4 最終版圖（含密度填充，3.23 mm²）','v4 final layout with density fill (3.23 mm²)'],['c8_cmp','08','v3.1 與 v4 同比例佈局','v3.1 and v4 layouts at the same scale'],['c8_hbm','08','v4 二十顆焊墊的 HBM 峰值','v4 HBM peaks at all 20 pads']
 ];
 $('gal').innerHTML = G.map(([f, n, zh, en]) => { const cap = T(zh, en); return `
   <figure>

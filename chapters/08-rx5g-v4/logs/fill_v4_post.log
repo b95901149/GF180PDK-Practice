@@ -1,0 +1,12 @@
+Warning: In file /root/rx5g_ch8L/fill/raw.gds:
+Warning: Record length larger than 0x8000 encountered: interpreting as unsigned (position=27115134, record number=2312336, cell=rx5g_top)
+Warning: Record length larger than 0x8000 encountered: interpreting as unsigned (position=27150302, record number=2312376, cell=rx5g_top)
+RF net metal area 46248 um2, exclusion area 1112311 um2, die bbox (0,0;1900,1700)
+COMP_FILL {'squares_before': 39688, 'squares_after': 25252, 'removed': 14436, 'iq_mirror_pairs': 0, 'instances': 4582}
+POLY2_FILL {'squares_before': 4335, 'squares_after': 3033, 'removed': 1302, 'iq_mirror_pairs': 0, 'instances': 1392}
+METAL1_FILL {'squares_before': 99986, 'squares_after': 39238, 'removed': 65630, 'iq_mirror_pairs': 2441, 'instances': 20655}
+METAL2_FILL {'squares_before': 254884, 'squares_after': 168269, 'removed': 108811, 'iq_mirror_pairs': 11098, 'instances': 56619}
+METAL3_FILL {'squares_before': 253081, 'squares_after': 168682, 'removed': 106403, 'iq_mirror_pairs': 11002, 'instances': 56513}
+METAL4_FILL {'squares_before': 205441, 'squares_after': 152821, 'removed': 72088, 'iq_mirror_pairs': 9734, 'instances': 57180}
+METAL5_FILL {'squares_before': 143666, 'squares_after': 112245, 'removed': 46857, 'iq_mirror_pairs': 7718, 'instances': 23342}
+wrote /mnt/d/cursor/openPDK/docs/rx5g_v8_tutorial/gds/rx5g_top_v4_fill.gds

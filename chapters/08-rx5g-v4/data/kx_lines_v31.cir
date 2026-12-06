@@ -1,0 +1,25 @@
+* K elements from k_matrix_v31.json (mode M: k = M/sqrt(Ldesign Ldesign), keeps the extracted M), |k| >= 0.001
+* hierarchical inductor names: ngspice accepts K at top level for inductors inside subcircuits
+K_ld_lg l.xlna.xld.ls l.xlna.xlg.ls 0.01676
+K_ld_ls l.xlna.xld.ls l.xlna.xls.ls 0.01059
+K_ld_lt1 l.xlna.xld.ls l.xvco.xlt1.ls 0.00490
+K_ld_lt2 l.xlna.xld.ls l.xvco.xlt2.ls -0.00266
+K_ld_lwb l.xlna.xld.ls l.xw.xlwb.ls 0.00240
+K_ld_lf l.xlna.xld.ls l.xlpf.xlf.ls 0.00203
+K_lg_ls l.xlna.xlg.ls l.xlna.xls.ls 0.00938
+K_lg_lt1 l.xlna.xlg.ls l.xvco.xlt1.ls 0.00450
+K_lg_lt2 l.xlna.xlg.ls l.xvco.xlt2.ls -0.00288
+K_lg_lwc l.xlna.xlg.ls l.xw.xlwc.ls -0.00159
+K_ls_lt1 l.xlna.xls.ls l.xvco.xlt1.ls 0.04032
+K_ls_lt2 l.xlna.xls.ls l.xvco.xlt2.ls -0.00497
+K_ls_lwb l.xlna.xls.ls l.xw.xlwb.ls 0.00437
+K_ls_lf l.xlna.xls.ls l.xlpf.xlf.ls 0.00510
+K_lt1_lt2 l.xvco.xlt1.ls l.xvco.xlt2.ls -0.01229
+K_lt1_lwb l.xvco.xlt1.ls l.xw.xlwb.ls 0.00540
+K_lt1_lf l.xvco.xlt1.ls l.xlpf.xlf.ls 0.00460
+K_lt2_lwb l.xvco.xlt2.ls l.xw.xlwb.ls -0.00253
+K_lt2_lf l.xvco.xlt2.ls l.xlpf.xlf.ls 0.00454
+K_lt2_lwc l.xvco.xlt2.ls l.xw.xlwc.ls 0.00676
+K_lwb_lf l.xw.xlwb.ls l.xlpf.xlf.ls 0.02269
+K_lwb_lwc l.xw.xlwb.ls l.xw.xlwc.ls 0.03489
+K_lf_lwc l.xlpf.xlf.ls l.xw.xlwc.ls -0.01390

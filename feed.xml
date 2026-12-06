@@ -6,7 +6,14 @@
   <atom:link href="https://b95901149.github.io/GF180PDK-Practice/feed.xml" rel="self" type="application/rss+xml"/>
   <description>New chapters and site changes of GF180PDK Practice, an RF chip flow with open-source tools. GF180PDK 實作練習的新章節與網站更新。</description>
   <language>en</language>
-  <lastBuildDate>Sun, 06 Dec 2026 03:00:00 +0800</lastBuildDate>
+  <lastBuildDate>Sun, 06 Dec 2026 21:00:00 +0800</lastBuildDate>
+  <item>
+   <title>Added chapter 8: RX-5G v4 — I/Q mixer, ESD at all 20 pads, inductor coupling extraction, main DRC at 0 errors with density fill, the final full layout; chapter 6's NF result corrected (Chinese and English, PDF)</title>
+   <link>https://b95901149.github.io/GF180PDK-Practice/#updates</link>
+   <guid isPermaLink="false">gf180pdk-practice-2026-12-06T21:00</guid>
+   <pubDate>Sun, 06 Dec 2026 21:00:00 +0800</pubDate>
+   <description>Added chapter 8: RX-5G v4 — I/Q mixer, ESD at all 20 pads, inductor coupling extraction, main DRC at 0 errors with density fill, the final full layout; chapter 6's NF result corrected (Chinese and English, PDF) / 新增第 8 章：RX-5G v4——I/Q 混頻器、20 顆焊墊的 ESD、電感互耦萃取、主 DRC 0 錯誤與密度填充、最終完整版圖；更正第 6 章的 NF 結論（中英文、PDF）</description>
+  </item>
   <item>
    <title>Appendix B video is on YouTube (VACASK harmonic balance and an openEMS inductor, Chinese narration and subtitles) and embedded on its page</title>
    <link>https://b95901149.github.io/GF180PDK-Practice/#updates</link>

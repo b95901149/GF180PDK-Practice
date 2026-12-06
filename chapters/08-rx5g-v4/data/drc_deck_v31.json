@@ -1,0 +1,191 @@
+{
+ "mslot_sites": [
+  {
+   "bbox_um": [
+    322.88,
+    870.5,
+    370.55,
+    941.75
+   ],
+   "area_um2": 3347.6125,
+   "layers": {
+    "M1": 3347.6
+   },
+   "labels_inside": []
+  },
+  {
+   "bbox_um": [
+    667.0,
+    1253.05,
+    699.0,
+    1365.0
+   ],
+   "area_um2": 3582.4,
+   "layers": {
+    "M1": 3582.4
+   },
+   "labels_inside": []
+  },
+  {
+   "bbox_um": [
+    1132.91,
+    718.0,
+    1206.395,
+    758.795
+   ],
+   "area_um2": 2997.820575,
+   "layers": {
+    "M1": 2997.8
+   },
+   "labels_inside": [
+    "gnd@M1"
+   ]
+  },
+  {
+   "bbox_um": [
+    0.0,
+    0.0,
+    1460.0,
+    1070.655
+   ],
+   "area_um2": 708851.3259500001,
+   "layers": {
+    "M1": 708851.3
+   },
+   "labels_inside": [
+    "fo@MT",
+    "gnd@M1",
+    "ibias@M3",
+    "ifn@M3",
+    "ifn@M4",
+    "ifp@M4",
+    "loni@M4",
+    "mx_n1@M3",
+    "mx_n2@M3",
+    "pg@M3",
+    "tn@M4",
+    "tn@MT",
+    "tp@MT",
+    "vb@M3",
+    "vb@M4",
+    "vbt@M3",
+    "vcmlo@M2",
+    "vcmlo@M3",
+    "vcmrf@M2",
+    "vcmrf@M3",
+    "vdd18@M4",
+    "vdd33@M4",
+    "vtune@M3",
+    "vtune@M4"
+   ]
+  },
+  {
+   "bbox_um": [
+    0.0,
+    1112.345,
+    127.0,
+    1365.0
+   ],
+   "area_um2": 25219.9795,
+   "layers": {
+    "M1": 25220.0
+   },
+   "labels_inside": [
+    "cl_a@M3",
+    "cl_a@M4"
+   ]
+  },
+  {
+   "bbox_um": [
+    781.0,
+    1253.05,
+    953.0,
+    1365.0
+   ],
+   "area_um2": 19255.4,
+   "layers": {
+    "M1": 19255.4
+   },
+   "labels_inside": []
+  },
+  {
+   "bbox_um": [
+    1047.0,
+    1253.05,
+    1109.0,
+    1365.0
+   ],
+   "area_um2": 6940.9,
+   "layers": {
+    "M1": 6940.9
+   },
+   "labels_inside": []
+  },
+  {
+   "bbox_um": [
+    394.45,
+    718.0,
+    1460.0,
+    1365.0
+   ],
+   "area_um2": 321783.638575,
+   "layers": {
+    "M1": 321783.6
+   },
+   "labels_inside": [
+    "gnd@M1",
+    "vddv@M4"
+   ]
+  }
+ ],
+ "die_um2": 1992900.0,
+ "ind_mk_um2": 357001.5,
+ "fill": {
+  "COMP": {
+   "area_um2": 504600.0,
+   "pct_of_die": 25.319885593858196,
+   "inside_ind_um2": 0.0,
+   "within_20um_of_ind_um2": 39017.0575
+  },
+  "POLY": {
+   "area_um2": 31.36,
+   "pct_of_die": 0.0015735862311204777,
+   "inside_ind_um2": 0.0,
+   "within_20um_of_ind_um2": 31.36
+  },
+  "M1": {
+   "area_um2": 186620.0,
+   "pct_of_die": 9.3642430628732,
+   "inside_ind_um2": 141292.2225,
+   "within_20um_of_ind_um2": 159648.0
+  },
+  "M2": {
+   "area_um2": 181460.0,
+   "pct_of_die": 9.105323899844448,
+   "inside_ind_um2": 136670.495,
+   "within_20um_of_ind_um2": 154356.0
+  },
+  "M3": {
+   "area_um2": 445456.0,
+   "pct_of_die": 22.35215013297205,
+   "inside_ind_um2": 51715.8675,
+   "within_20um_of_ind_um2": 95759.4925
+  },
+  "M4": {
+   "area_um2": 439852.0,
+   "pct_of_die": 22.07095187917106,
+   "inside_ind_um2": 51073.75,
+   "within_20um_of_ind_um2": 92174.7225
+  },
+  "MT": {
+   "area_um2": 290192.0,
+   "pct_of_die": 14.561292588689849,
+   "inside_ind_um2": 33021.3125,
+   "within_20um_of_ind_um2": 60117.6875
+  }
+ },
+ "poly_fill_room_um2": 37880.731275,
+ "poly_fill_room_pct_of_die": 1.9007843481860605,
+ "poly_fill_max_pct_at_49pct_density": 0.9313843306111697,
+ "poly_fill_room_if_M1_were_not_a_constraint_pct": 53.94455770610668
+}

@@ -1,0 +1,76 @@
+2026-12-06 11:47:25 +0800: Memory Usage (394028K) : Starting running GF180MCU Klayout DRC runset on /root/rx5g_ch8L/fill/nofill.gds
+2026-12-06 11:47:25 +0800: Memory Usage (394028K) : Ruby Version for klayout: 3.3.8
+Warning: In file /root/rx5g_ch8L/fill/nofill.gds:
+Warning: Record length larger than 0x8000 encountered: interpreting as unsigned (position=4006678, record number=312540, cell=rx5g_top)
+Warning: Record length larger than 0x8000 encountered: interpreting as unsigned (position=4046006, record number=312905, cell=rx5g_top)
+2026-12-06 11:47:25 +0800: Memory Usage (396104K) : Loading database to memory is complete.
+2026-12-06 11:47:25 +0800: Memory Usage (396104K) : GF180MCU Klayout density DRC runset output at: /mnt/d/cursor/openPDK/docs/rx5g_v8_tutorial/logs/density_v4_nofill.lyrdb
+2026-12-06 11:47:25 +0800: Memory Usage (396104K) : Evaluate switches.
+2026-12-06 11:47:25 +0800: Memory Usage (396104K) : Number of threads to use 4
+2026-12-06 11:47:25 +0800: Memory Usage (396104K) : Verbose mode: 
+2026-12-06 11:47:25 +0800: Memory Usage (396744K) : deep  mode is enabled.
+2026-12-06 11:47:25 +0800: Memory Usage (396744K) : METAL_TOP Selected is 11K
+2026-12-06 11:47:25 +0800: Memory Usage (396744K) : METAL_STACK Selected is 5LM
+2026-12-06 11:47:25 +0800: Memory Usage (396744K) : Read in polygons from layers.
+2026-12-06 11:47:25 +0800: Memory Usage (397404K) : comp_drawn has 13542 polygons
+2026-12-06 11:47:25 +0800: Memory Usage (397532K) : comp_dummy has 0 polygons
+2026-12-06 11:47:25 +0800: Memory Usage (397788K) : dualgate has 0 polygons
+2026-12-06 11:47:25 +0800: Memory Usage (397788K) : poly2_drawn has 5256 polygons
+2026-12-06 11:47:25 +0800: Memory Usage (397916K) : poly2_dummy has 0 polygons
+2026-12-06 11:47:25 +0800: Memory Usage (398172K) : contact has 84662 polygons
+2026-12-06 11:47:25 +0800: Memory Usage (398684K) : metal1_drawn has 98431 polygons
+2026-12-06 11:47:25 +0800: Memory Usage (398812K) : metal1_dummy has 0 polygons
+2026-12-06 11:47:25 +0800: Memory Usage (399452K) : metal1_label has 0 polygons
+2026-12-06 11:47:25 +0800: Memory Usage (399452K) : metal1_slot has 0 polygons
+2026-12-06 11:47:25 +0800: Memory Usage (399452K) : metal1_blk has 0 polygons
+2026-12-06 11:47:25 +0800: Memory Usage (399452K) : via1 has 180744 polygons
+2026-12-06 11:47:25 +0800: Memory Usage (399708K) : metal2_drawn has 35026 polygons
+2026-12-06 11:47:25 +0800: Memory Usage (399836K) : metal2_dummy has 0 polygons
+2026-12-06 11:47:25 +0800: Memory Usage (400092K) : metal2_label has 0 polygons
+2026-12-06 11:47:25 +0800: Memory Usage (400220K) : metal2_slot has 0 polygons
+2026-12-06 11:47:25 +0800: Memory Usage (400220K) : metal2_blk has 0 polygons
+2026-12-06 11:47:25 +0800: Memory Usage (400220K) : via2 has 752730 polygons
+2026-12-06 11:47:25 +0800: Memory Usage (400220K) : metal3_drawn has 2052 polygons
+2026-12-06 11:47:25 +0800: Memory Usage (400220K) : metal3_dummy has 0 polygons
+2026-12-06 11:47:25 +0800: Memory Usage (400348K) : metal3_label has 0 polygons
+2026-12-06 11:47:25 +0800: Memory Usage (400476K) : metal3_slot has 0 polygons
+2026-12-06 11:47:25 +0800: Memory Usage (400476K) : metal3_blk has 0 polygons
+2026-12-06 11:47:25 +0800: Memory Usage (400476K) : via3 has 394690 polygons
+2026-12-06 11:47:25 +0800: Memory Usage (400604K) : metal4_drawn has 614 polygons
+2026-12-06 11:47:25 +0800: Memory Usage (400604K) : metal4_dummy has 0 polygons
+2026-12-06 11:47:25 +0800: Memory Usage (400732K) : metal4_label has 0 polygons
+2026-12-06 11:47:25 +0800: Memory Usage (400860K) : metal4_slot has 0 polygons
+2026-12-06 11:47:25 +0800: Memory Usage (400860K) : metal4_blk has 0 polygons
+2026-12-06 11:47:25 +0800: Memory Usage (400860K) : via4 has 888578 polygons
+2026-12-06 11:47:25 +0800: Memory Usage (400988K) : metal5_drawn has 324 polygons
+2026-12-06 11:47:25 +0800: Memory Usage (400988K) : metal5_dummy has 0 polygons
+2026-12-06 11:47:25 +0800: Memory Usage (401116K) : metal5_label has 0 polygons
+2026-12-06 11:47:25 +0800: Memory Usage (401116K) : metal5_slot has 0 polygons
+2026-12-06 11:47:25 +0800: Memory Usage (401244K) : metal5_blk has 0 polygons
+2026-12-06 11:47:25 +0800: Memory Usage (401244K) : Starting GF180MCU DENSITY layer derivations.
+2026-12-06 11:47:25 +0800: Memory Usage (401244K) : Starting GF180MCU DENSITY DRC rules.
+2026-12-06 11:47:25 +0800: Memory Usage (401244K) : Executing rule DCF.1b
+2026-12-06 11:47:25 +0800: Memory Usage (402268K) : COMP ratio: 1.055115814241486 %
+2026-12-06 11:47:25 +0800: Memory Usage (402268K) : [ERROR] DCF.1b : Global density for active layers (COMP+ Dummy COMP) shall be >= 25%
+2026-12-06 11:47:25 +0800: Memory Usage (402396K) : Executing rule DCF.1d
+2026-12-06 11:47:25 +0800: Memory Usage (402396K) : Executing rule PL.8
+2026-12-06 11:47:25 +0800: Memory Usage (402396K) : Poly2 ratio: 0.3508414613003095 %
+2026-12-06 11:47:25 +0800: Memory Usage (402396K) : [ERROR] PL.8 : Poly2 coverage over the entire die shall be >= 14%
+2026-12-06 11:47:25 +0800: Memory Usage (402524K) : Executing rule M1.4
+2026-12-06 11:47:25 +0800: Memory Usage (406380K) : Metal1 ratio: 37.901723464396284 %
+2026-12-06 11:47:25 +0800: Memory Usage (406380K) : Executing rule M2.4
+2026-12-06 11:47:26 +0800: Memory Usage (406380K) : Metal2 ratio: 12.296638164086687 %
+2026-12-06 11:47:26 +0800: Memory Usage (406380K) : [ERROR] M2.4 : Metal2 coverage over the entire die shall be >30%
+2026-12-06 11:47:26 +0800: Memory Usage (406380K) : Executing rule M3.4
+2026-12-06 11:47:26 +0800: Memory Usage (406380K) : Metal3 ratio: 12.100998520123838 %
+2026-12-06 11:47:26 +0800: Memory Usage (406380K) : [ERROR] M3.4 : metal3 coverage over the entire die shall be >30%
+2026-12-06 11:47:26 +0800: Memory Usage (406380K) : Executing rule M4.4
+2026-12-06 11:47:26 +0800: Memory Usage (406380K) : Metal4 ratio: 18.107321094427245 %
+2026-12-06 11:47:26 +0800: Memory Usage (406380K) : [ERROR] M4.4 : metal4 coverage over the entire die shall be >30%
+2026-12-06 11:47:26 +0800: Memory Usage (406380K) : Executing rule M5.4
+2026-12-06 11:47:26 +0800: Memory Usage (406380K) : Metal5 ratio: 12.711252 %
+2026-12-06 11:47:26 +0800: Memory Usage (406380K) : [ERROR] M5.4 : metal5 coverage over the entire die shall be >30%
+2026-12-06 11:47:26 +0800: Memory Usage (406380K) : Executing rule MT.3
+2026-12-06 11:47:26 +0800: Memory Usage (406380K) : MetalTop ratio: 12.711252 %
+2026-12-06 11:47:26 +0800: Memory Usage (406380K) : [ERROR] MT.3 : MetalTop coverage over the entire die shall be >30%
+2026-12-06 11:47:26 +0800: Memory Usage (406380K) : DRC Total Run time 0.791371 seconds

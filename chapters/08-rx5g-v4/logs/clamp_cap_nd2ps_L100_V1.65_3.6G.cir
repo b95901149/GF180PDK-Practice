@@ -1,0 +1,18 @@
+* clamp_cap_nd2ps_L100_V1.65_3.6G
+.include /mnt/d/cursor/openPDK/pdk/Chipathon2025/models_updated_2025.07.19/ngspice/design.ngspice
+.lib /mnt/d/cursor/openPDK/pdk/Chipathon2025/models_updated_2025.07.19/ngspice/sm141064.ngspice typical
+.lib /mnt/d/cursor/openPDK/pdk/Chipathon2025/models_updated_2025.07.19/ngspice/sm141064.ngspice mimcap_typical
+.lib /mnt/d/cursor/openPDK/pdk/Chipathon2025/models_updated_2025.07.19/ngspice/sm141064.ngspice res_typical
+.lib /mnt/d/cursor/openPDK/pdk/Chipathon2025/models_updated_2025.07.19/ngspice/sm141064.ngspice diode_typical
+.lib /mnt/d/cursor/openPDK/pdk/Chipathon2025/models_updated_2025.07.19/ngspice/sm141064.ngspice moscap_typical
+.temp 27.0
+
+D1 0 pad diode_nd2ps_03v3 area=100p pj=202u
+Vp pad 0 dc 1.65 ac 1
+.control
+set noaskquit
+ac lin 1 3.6e+09 3.6e+09
+print imag(vp#branch)
+quit
+.endc
+.end

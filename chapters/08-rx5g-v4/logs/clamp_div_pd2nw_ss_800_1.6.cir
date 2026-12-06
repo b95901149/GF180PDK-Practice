@@ -1,0 +1,18 @@
+* clamp_div_pd2nw_ss_800_1.6
+.include /mnt/d/cursor/openPDK/pdk/Chipathon2025/models_updated_2025.07.19/ngspice/design.ngspice
+.lib /mnt/d/cursor/openPDK/pdk/Chipathon2025/models_updated_2025.07.19/ngspice/sm141064.ngspice ss
+.lib /mnt/d/cursor/openPDK/pdk/Chipathon2025/models_updated_2025.07.19/ngspice/sm141064.ngspice mimcap_ss
+.lib /mnt/d/cursor/openPDK/pdk/Chipathon2025/models_updated_2025.07.19/ngspice/sm141064.ngspice res_ss
+.lib /mnt/d/cursor/openPDK/pdk/Chipathon2025/models_updated_2025.07.19/ngspice/sm141064.ngspice diode_ss
+.lib /mnt/d/cursor/openPDK/pdk/Chipathon2025/models_updated_2025.07.19/ngspice/sm141064.ngspice moscap_ss
+.temp 27.0
+
+D1 pad 0 diode_pd2nw_03v3 area=800p pj=1602u
+Ib 0 pad dc 1.6
+.control
+set noaskquit
+op
+print v(pad)
+quit
+.endc
+.end

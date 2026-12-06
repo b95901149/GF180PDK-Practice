@@ -1,0 +1,21 @@
+[    0.0s] SYSTEM stage  corner=typical T=27.0 C  R_DEG=180  K=20.0  tstop=400 ns seeds=6
+[   15.2s] TRNOISE NT=10 ps: g(3.0/3.5/4.0 GHz)=1.008/1.008/1.002  (1.0 = C_NOM 2.0)  fit resid 0.078
+[   15.2s] ideal LO: 1.082 Vpk differential (from data/vco_pn.json)
+[   18.3s]   m1    gm= 21.48 mS gamma=0.51 Sid=1.795e-22 A2/Hz @ 3.5 GHz
+[   19.7s]   m2    gm= 13.99 mS gamma=0.52 Sid=1.169e-22 A2/Hz @ 3.5 GHz
+[   21.6s]   mrf1  gm=  7.73 mS gamma=0.54 Sid=6.872e-23 A2/Hz @ 3.5 GHz
+[   23.0s]   mrf2  gm=  7.73 mS gamma=0.54 Sid=6.872e-23 A2/Hz @ 3.5 GHz
+[   24.3s]   mtma  gm=  2.83 mS gamma=0.87 Sid=4.265e-23 A2/Hz @ 0.1 GHz
+[   25.5s]   mtmb  gm=  2.83 mS gamma=0.87 Sid=4.265e-23 A2/Hz @ 0.1 GHz
+[   28.4s]   mlo1  gm=  2.57 mS gamma=0.65 Sid=4.187e-23 A2/Hz @ 0.1 GHz
+[   30.8s]   mlo2  gm=  2.57 mS gamma=0.65 Sid=4.187e-23 A2/Hz @ 0.1 GHz
+[   33.4s]   mlo3  gm=  2.57 mS gamma=0.65 Sid=4.187e-23 A2/Hz @ 0.1 GHz
+[   35.8s]   mlo4  gm=  2.57 mS gamma=0.65 Sid=4.187e-23 A2/Hz @ 0.1 GHz
+[   72.6s]   CG sig: 26.38 25.31 24.10 22.76 21.36 19.96 18.70 dB at IF 50/80/110/140/170/200/230 MHz
+[  115.8s]   CG img: 25.24 23.54 21.81 20.04 18.31 16.65 15.20 dB at IF 50/80/110/140/170/200/230 MHz
+[  519.2s] transient 'lna': 6 seeds, wall 403 s, per-run 390 s
+[  896.7s] transient 'mix': 6 seeds, wall 377 s, per-run 371 s
+[ 1148.4s] transient 'fix': 4 seeds, wall 252 s, per-run 247 s
+[ 1148.4s] image / signal conversion power ratio r = 0.624  (chapter 6: 0.469)
+[ 1148.4s] F terms (relative to signal-band source noise): source 1, image 0.624, LNA chain 1.669+-0.095, mixer 1.804+-0.174, IF test load 0.021
+[ 1148.4s] SSB NF (chip) = 7.07 dB  (+0.17/-0.17); with the 10k IF test load 7.09 dB; ratio-type (chapter-6 style, S_all/S_src) 4.97 dB

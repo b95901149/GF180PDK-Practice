@@ -1,0 +1,30 @@
+[    0.0s] SYSTEM stage  corner=typical T=27.0 C  R_DEG=180  K=40.0  tstop=400 ns seeds=8
+[   17.4s] TRNOISE NT=10 ps: g(3.0/3.5/4.0 GHz)=0.994/0.987/0.991  (1.0 = C_NOM 2.0)  fit resid 0.078
+[   17.4s] ideal LO: 1.082 Vpk differential (from data/vco_pn.json)
+[   23.3s]   m1    gm= 21.48 mS gamma=0.51 Sid=1.795e-22 A2/Hz @ 3.5 GHz
+[   24.4s]   m2    gm= 13.99 mS gamma=0.52 Sid=1.169e-22 A2/Hz @ 3.5 GHz
+[   26.0s]   mrf1  gm=  7.73 mS gamma=0.54 Sid=6.872e-23 A2/Hz @ 3.5 GHz
+[   27.2s]   mrf2  gm=  7.73 mS gamma=0.54 Sid=6.872e-23 A2/Hz @ 3.5 GHz
+[   28.5s]   mtma  gm=  2.83 mS gamma=0.87 Sid=4.265e-23 A2/Hz @ 0.1 GHz
+[   30.1s]   mtmb  gm=  2.83 mS gamma=0.87 Sid=4.265e-23 A2/Hz @ 0.1 GHz
+[   33.2s]   mlo1  gm=  2.57 mS gamma=0.65 Sid=4.187e-23 A2/Hz @ 0.1 GHz
+[   35.5s]   mlo2  gm=  2.57 mS gamma=0.65 Sid=4.187e-23 A2/Hz @ 0.1 GHz
+[   37.7s]   mlo3  gm=  2.57 mS gamma=0.65 Sid=4.187e-23 A2/Hz @ 0.1 GHz
+[   39.6s]   mlo4  gm=  2.57 mS gamma=0.65 Sid=4.187e-23 A2/Hz @ 0.1 GHz
+[   74.2s]   CG sig: 26.38 25.31 24.10 22.76 21.36 19.96 18.70 dB at IF 50/80/110/140/170/200/230 MHz
+[  104.8s]   CG img: 25.24 23.54 21.81 20.04 18.31 16.65 15.20 dB at IF 50/80/110/140/170/200/230 MHz
+[  136.3s]   other path direct  tone   0.060 GHz -> IF 60 MHz:  -60.17 dB ( -86.23 dB rel. signal path)
+[  136.3s]   other path 2LO-IF  tone   7.110 GHz -> IF 90 MHz:  -75.82 dB (-100.67 dB rel. signal path)
+[  136.3s]   other path 2LO+IF  tone   7.320 GHz -> IF 120 MHz:  -62.55 dB ( -86.16 dB rel. signal path)
+[  136.3s]   other path 3LO-IF  tone  10.650 GHz -> IF 150 MHz:  -49.00 dB ( -71.31 dB rel. signal path)
+[  136.3s]   other path 3LO+IF  tone  10.980 GHz -> IF 180 MHz:  -52.06 dB ( -73.03 dB rel. signal path)
+[  136.3s]   other path 4LO-IF  tone  14.190 GHz -> IF 210 MHz:  -66.02 dB ( -85.60 dB rel. signal path)
+[  136.3s]   other path 4LO+IF  tone  14.640 GHz -> IF 240 MHz:  -85.01 dB (-103.15 dB rel. signal path)
+[  553.7s] transient 'lna': 8 seeds, wall 417 s, per-run 412 s
+[  797.7s] transient 'mix': 8 seeds, wall 244 s, per-run 237 s
+[  890.9s] transient 'fix': 4 seeds, wall 93 s, per-run 92 s
+[ 1169.2s] transient 'src': 4 seeds, wall 278 s, per-run 273 s
+[ 1169.2s] image / signal conversion power ratio r = 0.625  (chapter 6: 0.469)
+[ 1169.2s] source-only transient / (exact signal+image conversion) = 1.044; other paths from the tone probes would add 0.000
+[ 1169.2s] F terms (relative to signal-band source noise): source 1, image 0.625, LNA chain 1.692+-0.069, mixer 1.792+-0.086, IF test load 0.022
+[ 1169.2s] SSB NF (chip) = 7.08 dB  (+0.09/-0.10); with the 10k IF test load 7.10 dB; ratio-type (chapter-6 style, S_all/S_src) 4.97 dB

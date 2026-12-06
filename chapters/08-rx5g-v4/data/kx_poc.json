@@ -1,0 +1,39 @@
+{
+ "k0": {
+  "k": 0.0,
+  "M_nH": 0.0,
+  "s21_3p5GHz_dB_ngspice": -600.0,
+  "s21_3p5GHz_dB_numpy": -600.0,
+  "s21_3p5GHz_phase_ngspice_deg": 0.0,
+  "max_mag_err_dB": 0.0,
+  "max_phase_err_deg": 0.0
+ },
+ "v31": {
+  "k": 0.01676,
+  "M_nH": 0.0648514311335867,
+  "s21_3p5GHz_dB_ngspice": -36.63433338118065,
+  "s21_3p5GHz_dB_numpy": -36.634333382298664,
+  "s21_3p5GHz_phase_ngspice_deg": -33.78249224183217,
+  "max_mag_err_dB": 3.289821577031327e-08,
+  "max_phase_err_deg": 2.2649450343426777e-07
+ },
+ "x5": {
+  "k": 0.0838,
+  "M_nH": 0.3242571556679335,
+  "s21_3p5GHz_dB_ngspice": -22.639994471630843,
+  "s21_3p5GHz_dB_numpy": -22.639994463610556,
+  "s21_3p5GHz_phase_ngspice_deg": -33.50030881845823,
+  "max_mag_err_dB": 2.982278453153258e-08,
+  "max_phase_err_deg": 2.1524298951364541e-07
+ },
+ "neg": {
+  "k": -0.0838,
+  "M_nH": -0.3242571556679335,
+  "s21_3p5GHz_dB_ngspice": -22.639994471630843,
+  "s21_3p5GHz_dB_numpy": -22.639994463610556,
+  "s21_3p5GHz_phase_ngspice_deg": 146.49969118154178,
+  "max_mag_err_dB": 2.982278453153258e-08,
+  "max_phase_err_deg": 2.1524298951364541e-07
+ },
+ "sign_check_deg_between_+k_and_-k": -180.0
+}

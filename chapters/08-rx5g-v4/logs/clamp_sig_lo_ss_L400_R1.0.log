@@ -1,0 +1,36 @@
+
+Note: No compatibility mode selected!
+
+
+Circuit: * clamp_sig_lo_ss_l400_r1.0
+
+Doing analysis at TEMP = 27.000000 and TNOM = 27.000000
+
+Using SPARSE 1.3 as Direct Linear Solver
+
+Initial Transient Solution
+--------------------------
+
+Node                                   Voltage
+----                                   -------
+pad                                5.88837e-17
+rail                              -6.47397e-18
+vtap                              -6.47397e-18
+vc                                -6.47397e-18
+vcs                               -6.47397e-18
+xclamp.xr.11                      -6.47397e-18
+cg                                -6.02042e-29
+xclamp.xr.21                      -6.47397e-18
+xclamp.a                          -6.47397e-18
+xclamp.n1                         -1.50864e-18
+xclamp.n2                         -6.45149e-19
+xclamp.n3                         -6.80337e-19
+pad2                               5.88837e-17
+vsns#branch                        -5.3137e-28
+
+
+No. of Data Rows : 20288
+vpad_pk             =  7.924664e+00 at=  1.027500e-08
+vrail_pk            =  6.118778e+00 at=  1.027500e-08
+iclamp_pk           =  1.181846e+00 at=  1.037500e-08
+ngspice-45.2 done

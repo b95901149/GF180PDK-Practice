@@ -1,0 +1,4 @@
+post typical     27C VT=0.704 LO=3.5663 GHz CG_i= 24.97 CG_q= 25.13 LO diffpk=1.136 Q=1.129 quad=89.79 I=3.5/8.9/31.3
+post typical     27C VT=0.716 LO=3.5725 GHz CG_i= 24.75 CG_q= 24.93 LO diffpk=1.134 Q=1.129 quad=89.80 I=3.5/8.9/31.3
+post typical     27C VT=0.769 LO=3.5999 GHz CG_i= 23.72 CG_q= 23.98 LO diffpk=1.124 Q=1.126 quad=89.83 I=3.5/8.9/31.3
+DONE {"flo": 3599891412.516, "fif": 99891412.516, "cg_i": 23.721, "g_lna": 20.383, "lo_diff_pk": 1.124, "lo_se_pk": 0.564, "lo_pk_v31def": 0.562, "cg_q": 23.984, "z_pos": 0.002, "z_neg": 0.049, "q_lo_diff_pk": 1.126, "lo_dphi": 89.826, "lo_quad_err": 0.174, "lo_damp_db": -0.087, "i_viso": 0.007, "i_vib": 0.009, "i_vqb": 0.009, "i18": 0.004, "iv": 0.009, "i33": 0.031, "vt": 0.769, "locked": true, "tag": "post", "iq": true, "corner": "typical", "temp": 27.0, "img_z_pos": 0.034, "img_z_neg": 0.001, "g_lna_img": 17.383, "cg_i_img": 20.62, "w_key": "z_neg", "irr_raw_db": 37.575, "irr_corr_db": 34.575}

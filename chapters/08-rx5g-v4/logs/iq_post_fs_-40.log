@@ -1,0 +1,4 @@
+post fs         -40C VT=0.667 LO=3.5656 GHz CG_i= 28.35 CG_q= 28.15 LO diffpk=0.948 Q=1.069 quad=90.38 I=3.6/9.7/33.3
+post fs         -40C VT=0.679 LO=3.5715 GHz CG_i= 28.18 CG_q= 28.02 LO diffpk=0.946 Q=1.068 quad=90.39 I=3.6/9.7/33.3
+post fs         -40C VT=0.737 LO=3.6001 GHz CG_i= 27.25 CG_q= 27.30 LO diffpk=0.933 Q=1.063 quad=90.40 I=3.6/9.7/33.3
+DONE {"flo": 3600136387.31, "fif": 100136387.31, "cg_i": 27.25, "g_lna": 22.873, "lo_diff_pk": 0.933, "lo_se_pk": 0.476, "lo_pk_v31def": 0.467, "cg_q": 27.296, "z_pos": 0.008, "z_neg": 0.073, "q_lo_diff_pk": 1.063, "lo_dphi": 90.396, "lo_quad_err": 0.396, "lo_damp_db": 0.948, "i_viso": 0.007, "i_vib": 0.01, "i_vqb": 0.01, "i18": 0.004, "iv": 0.01, "i33": 0.033, "vt": 0.737, "locked": true, "tag": "post", "iq": true, "corner": "fs", "temp": -40.0, "img_z_pos": 0.053, "img_z_neg": 0.001, "g_lna_img": 20.213, "cg_i_img": 24.523, "w_key": "z_neg", "irr_raw_db": 37.41, "irr_corr_db": 34.751}

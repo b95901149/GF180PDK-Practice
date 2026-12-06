@@ -1,0 +1,2 @@
+outshort ss          85C VT=0.954 LO=3.5786 GHz CG_i= 17.20 CG_q= 18.24 LO diffpk=0.840 Q=0.982 quad=90.71 I=3.5/7.4/26.2
+DONE {"flo": 3578604391.747, "fif": 78604391.747, "cg_i": 17.204, "g_lna": 16.756, "lo_diff_pk": 0.84, "lo_se_pk": 0.421, "lo_pk_v31def": 0.42, "cg_q": 18.237, "z_pos": 0.002, "z_neg": 0.024, "q_lo_diff_pk": 0.982, "lo_dphi": 90.715, "lo_quad_err": 0.715, "lo_damp_db": 1.405, "i_viso": 0.006, "i_vib": 0.008, "i_vqb": 0.008, "i18": 0.003, "iv": 0.007, "i33": 0.026, "vt": 0.954, "locked": null, "tag": "outshort", "iq": true, "corner": "ss", "temp": 85.0}

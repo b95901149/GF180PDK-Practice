@@ -1,0 +1,2 @@
+isoonly ss          85C VT=0.954 LO=3.5876 GHz CG_i= 16.96 CG_q= 17.96 LO diffpk=0.868 Q=1.016 quad=90.91 I=3.5/7.4/26.2
+DONE {"flo": 3587564673.124, "fif": 87564673.124, "cg_i": 16.96, "g_lna": 16.741, "lo_diff_pk": 0.868, "lo_se_pk": 0.435, "lo_pk_v31def": 0.434, "cg_q": 17.957, "z_pos": 0.002, "z_neg": 0.024, "q_lo_diff_pk": 1.016, "lo_dphi": 90.913, "lo_quad_err": 0.913, "lo_damp_db": 1.437, "i_viso": 0.006, "i_vib": 0.008, "i_vqb": 0.008, "i18": 0.003, "iv": 0.007, "i33": 0.026, "vt": 0.954, "locked": null, "tag": "isoonly", "iq": true, "corner": "ss", "temp": 85.0}

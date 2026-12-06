@@ -1,0 +1,37 @@
+
+Note: No compatibility mode selected!
+
+
+Circuit: * clamp_p4_ibias_typical
+
+Doing analysis at TEMP = 27.000000 and TNOM = 27.000000
+
+Using SPARSE 1.3 as Direct Linear Solver
+
+Initial Transient Solution
+--------------------------
+
+Node                                   Voltage
+----                                   -------
+pad                               -1.36791e-16
+rail                              -2.73787e-16
+vtap                              -2.73787e-16
+vc                                -2.73787e-16
+vcs                               -2.73787e-16
+xclamp.xr.11                      -2.73787e-16
+cg                                 2.75619e-29
+xclamp.xr.21                      -2.73787e-16
+xclamp.a                          -2.73787e-16
+xclamp.n1                         -2.64549e-17
+xclamp.n2                         -9.93064e-16
+xclamp.n3                           8.9127e-17
+gate                              -1.36791e-16
+vsns#branch                        2.75619e-28
+
+
+No. of Data Rows : 20288
+vpad_pk             =  7.375134e+00 at=  1.022500e-08
+vrail_pk            =  3.513181e+00 at=  1.027500e-08
+iclamp_pk           =  1.321857e+00 at=  1.032500e-08
+vgate_pk            =  4.596899e+00 at=  1.027500e-08
+ngspice-45.2 done

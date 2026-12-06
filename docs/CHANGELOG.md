@@ -4,6 +4,7 @@
 
 | 時間 Time | 更新內容 | What changed |
 |---|---|---|
+| 2026-12-06 21:00 | 新增第 8 章：RX-5G v4——I/Q 混頻器、20 顆焊墊的 ESD、電感互耦萃取、主 DRC 0 錯誤與密度填充、最終完整版圖；更正第 6 章的 NF 結論（中英文、PDF） | Added chapter 8: RX-5G v4 — I/Q mixer, ESD at all 20 pads, inductor coupling extraction, main DRC at 0 errors with density fill, the final full layout; chapter 6's NF result corrected (Chinese and English, PDF) |
 | 2026-12-06 03:00 | 附錄 B 影片上架 YouTube（VACASK 諧波平衡與 openEMS 電感，中文配音與字幕）；附錄 B 頁面內嵌影片 | Appendix B video is on YouTube (VACASK harmonic balance and an openEMS inductor, Chinese narration and subtitles) and embedded on its page |
 | 2026-12-06 02:30 | 附錄 B 影片完成（約 8 分鐘，中文配音與字幕）：上傳頁面與檢查清單加入附錄 B | Appendix B video done (about 8 minutes, Chinese narration and subtitles); the upload page and checklist now include appendix B |
 | 2026-12-06 01:30 | 新增附錄 B：VACASK 的諧波平衡（P1dB、IIP3）與 openEMS（GPU）的螺旋電感驗證，含從晶片 GDS 匯入的電磁模擬 | New appendix B: VACASK harmonic balance (P1dB, IIP3) and an openEMS (GPU) spiral-inductor check, including an EM run imported from the chip GDS |

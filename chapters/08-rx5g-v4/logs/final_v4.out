@@ -1,0 +1,33 @@
+wrote \\wsl.localhost\Ubuntu\root\rx5g_ch8L\projects\rx5g_student\lay\rx5g_top.gds
+LVS finished in 97 s
+Congratulations! Netlists match.
+matched: 214   not matched: 0
+labels 1236  labelled nets 101  names 101
+SHORTS: none
+OPENS: none
+pads 20  keep-out 20 um  violations 0
+wrote rchecks.json 13 checks
+vdd18 pad -> Clamp RF1+RF2         R =   0.121 ohm   budget 0.50   ok
+vddv pad -> Clamp vddv             R =   0.154 ohm   budget 0.50   ok
+vdd33 pad -> Clamp vdd33 a+b       R =   0.055 ohm   budget 0.50   ok
+rfin pd2nw -> Clamp RF1+RF2        R =   0.041 ohm   budget 0.69   ok
+vtune pd2nw -> Clamp vddv          R =   0.211 ohm   budget 0.50   ok
+ifp pd2nw -> Clamp vdd33 a+b       R =   0.221 ohm   budget 0.50   ok
+ifn pd2nw -> Clamp vdd33 a+b       R =   0.179 ohm   budget 0.50   ok
+q_ifp pd2nw -> Clamp vdd33 a+b     R =   0.129 ohm   budget 0.50   ok
+q_ifn pd2nw -> Clamp vdd33 a+b     R =   0.077 ohm   budget 0.50   ok
+lo1 pd2nw -> Clamp vdd33 a+b       R =   0.035 ohm   budget 0.50   ok
+lo2 pd2nw -> Clamp vdd33 a+b       R =   0.064 ohm   budget 0.50   ok
+ibias pd2nw -> Clamp vdd33 a+b     R =   0.298 ohm   budget 1.00   ok
+vdd33 IR: I preamp                 IR drop   18.47 mV  (load 3.0 mA)
+vdd33 IR: I output                 IR drop   23.28 mV  (load 5.9 mA)
+vdd33 IR: Q preamp                 IR drop   15.57 mV  (load 3.0 mA)
+vdd33 IR: Q output                 IR drop   17.56 mV  (load 5.9 mA)
+vdd33 IR: isobuf                   IR drop   35.05 mV  (load 6.7 mA)
+vdd33 IR: mixer I                  IR drop   22.64 mV  (load 1.5 mA)
+vdd33 IR: mixer Q                  IR drop   17.42 mV  (load 1.5 mA)
+resistance checks 12, failing 0
+DRC main finished in 473 s
+檢查了 660 條規則，違規 0 處
+DRC CLEAN：沒有任何違規 ✔
+== filled GDS

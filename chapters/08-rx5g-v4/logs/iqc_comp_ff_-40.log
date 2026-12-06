@@ -1,0 +1,4 @@
+comp ff         -40C VT=0.546 LO=3.6024 GHz CG_i= 28.93 CG_q= 29.38 LO diffpk=1.411 Q=1.285 quad=88.20 I=3.6/10.9/36.9
+comp ff         -40C VT=0.558 LO=3.6077 GHz CG_i= 28.81 CG_q= 29.26 LO diffpk=1.409 Q=1.284 quad=88.21 I=3.6/10.9/36.9
+comp ff         -40C VT=0.540 LO=3.6000 GHz CG_i= 28.99 CG_q= 29.43 LO diffpk=1.413 Q=1.286 quad=88.19 I=3.6/10.9/36.9
+DONE {"flo": 3600015934.186, "fif": 100015934.186, "cg_i": 28.988, "g_lna": 23.3, "lo_diff_pk": 1.413, "lo_se_pk": 0.714, "lo_pk_v31def": 0.706, "cg_q": 29.43, "z_pos": 0.002, "z_neg": 0.091, "q_lo_diff_pk": 1.286, "lo_dphi": 88.193, "lo_quad_err": 1.807, "lo_damp_db": -0.943, "i_viso": 0.008, "i_vib": 0.011, "i_vqb": 0.011, "i18": 0.004, "iv": 0.011, "i33": 0.037, "vt": 0.54, "locked": true, "tag": "comp", "iq": true, "corner": "ff", "temp": -40.0, "img_z_pos": 0.082, "img_z_neg": 0.002, "g_lna_img": 22.461, "cg_i_img": 28.047, "w_key": "z_neg", "irr_raw_db": 32.787, "irr_corr_db": 31.948}

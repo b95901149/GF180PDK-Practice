@@ -1,0 +1,60 @@
+2026-12-05 17:47:23 +0800: Memory Usage (394092K) : Starting running GF180MCU Klayout DRC runset on /mnt/d/cursor/openPDK/docs/rx5g_v7_tutorial/gds/rx5g_top_v31.gds
+2026-12-05 17:47:23 +0800: Memory Usage (394092K) : Ruby Version for klayout: 3.3.8
+2026-12-05 17:47:23 +0800: Memory Usage (395656K) : Loading database to memory is complete.
+2026-12-05 17:47:23 +0800: Memory Usage (395656K) : GF180MCU Klayout antenna DRC runset output at: /mnt/d/cursor/openPDK/docs/rx5g_v8_tutorial/logs/drc_antenna_v31.lyrdb
+2026-12-05 17:47:23 +0800: Memory Usage (395656K) : Evaluate switches.
+2026-12-05 17:47:23 +0800: Memory Usage (395656K) : Number of threads to use 4
+2026-12-05 17:47:23 +0800: Memory Usage (395656K) : Verbose mode: false
+2026-12-05 17:47:23 +0800: Memory Usage (395656K) : deep mode is enabled.
+2026-12-05 17:47:23 +0800: Memory Usage (395656K) : METAL_TOP Selected is 11K
+2026-12-05 17:47:23 +0800: Memory Usage (395656K) : METAL_STACK Selected is 5LM
+2026-12-05 17:47:23 +0800: Memory Usage (395656K) : MIM Option selected: A
+2026-12-05 17:47:23 +0800: Memory Usage (395656K) : Read in polygons from layers.
+2026-12-05 17:47:23 +0800: Memory Usage (396572K) : nwell has 11 polygons
+2026-12-05 17:47:23 +0800: Memory Usage (396828K) : comp has 4056 polygons
+2026-12-05 17:47:23 +0800: Memory Usage (396828K) : dualgate has 0 polygons
+2026-12-05 17:47:24 +0800: Memory Usage (396828K) : poly2 has 1614 polygons
+2026-12-05 17:47:24 +0800: Memory Usage (396828K) : nplus has 151 polygons
+2026-12-05 17:47:24 +0800: Memory Usage (396828K) : pplus has 177 polygons
+2026-12-05 17:47:24 +0800: Memory Usage (396956K) : contact has 19107 polygons
+2026-12-05 17:47:24 +0800: Memory Usage (397340K) : metal1 has 25698 polygons
+2026-12-05 17:47:24 +0800: Memory Usage (397468K) : metal1_label has 0 polygons
+2026-12-05 17:47:24 +0800: Memory Usage (397468K) : metal1_slot has 0 polygons
+2026-12-05 17:47:24 +0800: Memory Usage (397468K) : metal1_blk has 0 polygons
+2026-12-05 17:47:24 +0800: Memory Usage (397468K) : via1 has 160383 polygons
+2026-12-05 17:47:24 +0800: Memory Usage (397596K) : metal2 has 9335 polygons
+2026-12-05 17:47:24 +0800: Memory Usage (397724K) : metal2_label has 0 polygons
+2026-12-05 17:47:24 +0800: Memory Usage (397724K) : metal2_slot has 0 polygons
+2026-12-05 17:47:24 +0800: Memory Usage (397724K) : metal2_blk has 0 polygons
+2026-12-05 17:47:24 +0800: Memory Usage (397852K) : via2 has 458615 polygons
+2026-12-05 17:47:24 +0800: Memory Usage (397852K) : metal3 has 764 polygons
+2026-12-05 17:47:24 +0800: Memory Usage (397852K) : metal3_label has 0 polygons
+2026-12-05 17:47:24 +0800: Memory Usage (397852K) : metal3_slot has 0 polygons
+2026-12-05 17:47:24 +0800: Memory Usage (397852K) : metal3_blk has 0 polygons
+2026-12-05 17:47:24 +0800: Memory Usage (397852K) : via3 has 163575 polygons
+2026-12-05 17:47:24 +0800: Memory Usage (397980K) : metal4 has 384 polygons
+2026-12-05 17:47:24 +0800: Memory Usage (397980K) : metal4_label has 0 polygons
+2026-12-05 17:47:24 +0800: Memory Usage (398108K) : metal4_slot has 0 polygons
+2026-12-05 17:47:24 +0800: Memory Usage (398108K) : metal4_blk has 0 polygons
+2026-12-05 17:47:24 +0800: Memory Usage (398108K) : via4 has 772918 polygons
+2026-12-05 17:47:24 +0800: Memory Usage (398236K) : metal5 has 199 polygons
+2026-12-05 17:47:24 +0800: Memory Usage (398236K) : metal5_label has 0 polygons
+2026-12-05 17:47:24 +0800: Memory Usage (398236K) : metal5_slot has 0 polygons
+2026-12-05 17:47:24 +0800: Memory Usage (398364K) : metal5_blk has 0 polygons
+2026-12-05 17:47:24 +0800: Memory Usage (398364K) : res_mk has 22 polygons
+2026-12-05 17:47:24 +0800: Memory Usage (398364K) : fusetop has 36 polygons
+2026-12-05 17:47:24 +0800: Memory Usage (398364K) : Starting GF180MCU ANTENNA layer derivations.
+2026-12-05 17:47:24 +0800: Memory Usage (401572K) : No polygons on thick_gate derived layer, thick gates antenna checks will be skipped.
+2026-12-05 17:47:24 +0800: Memory Usage (402340K) : Starting GF180MCU ANTENNA DRC rules.
+2026-12-05 17:47:24 +0800: Memory Usage (402340K) : Construct connectivity for POLY
+2026-12-05 17:47:24 +0800: Memory Usage (402340K) : Executing rule ANT.1
+2026-12-05 17:47:24 +0800: Memory Usage (402724K) : Construct connectivity for CONTACT
+2026-12-05 17:47:24 +0800: Memory Usage (402724K) : Executing rule ANT.8
+2026-12-05 17:47:24 +0800: Memory Usage (405428K) : Construct connectivity for METAL1
+2026-12-05 17:47:24 +0800: Memory Usage (405428K) : Executing rule ANT.16_i_ANT.2
+ERROR: In /root/.ciel/gf180mcuD/libs.tech/klayout/tech/drc/rule_decks/antenna.drc: undefined method `evaluate_nets' for #<DRC::DRCEngine:0x00007e0d4a7afb40>
+ERROR: NoMethodError: undefined method `evaluate_nets' for #<DRC::DRCEngine:0x00007e0d4a7afb40> in Executable::execute
+  /root/.ciel/gf180mcuD/libs.tech/klayout/tech/drc/rule_decks/antenna.drc:435:in `antenna_check_gf180mcu'
+  /root/.ciel/gf180mcuD/libs.tech/klayout/tech/drc/rule_decks/antenna.drc:497:in `execute'
+  :/built-in-macros/drc_interpreters.lym:31:in `instance_eval'
+  :/built-in-macros/drc_interpreters.lym:31:in `execute'

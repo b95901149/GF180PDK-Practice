@@ -1,0 +1,24 @@
+coil   L_extr nH  L_design   err %  (t=2.5um:     nH) (8x3 fil)
+LD         3.370     3.625    -7.0         3.303     3.356
+LG         3.778     4.131    -8.5         3.705     3.767
+LS         0.499     0.558   -10.6         0.481     0.494
+LT1        1.129     1.222    -7.6         1.098     1.122
+LT2        1.129     1.222    -7.6         1.098     1.122
+LWB        2.595     2.818    -7.9         2.539     2.586
+LF         2.326     2.539    -8.4         2.274     2.318
+LWC        2.595     2.818    -7.9         2.539     2.586
+top |k| pairs
+  LS  -LT1  k=+0.0444  M=+0.0333 nH  centre dist    225 um
+  LWB -LWC  k=+0.0379  M=+0.0983 nH  centre dist    246 um
+  LWB -LF   k=+0.0247  M=+0.0607 nH  centre dist    337 um
+  LD  -LG   k=+0.0182  M=+0.0649 nH  centre dist    346 um
+  LF  -LWC  k=-0.0151  M=-0.0372 nH  centre dist    300 um
+  LT1 -LT2  k=-0.0133  M=-0.0150 nH  centre dist    217 um
+  LD  -LS   k=+0.0116  M=+0.0151 nH  centre dist    388 um
+  LG  -LS   k=+0.0104  M=+0.0142 nH  centre dist    243 um
+  LT2 -LWC  k=+0.0073  M=+0.0125 nH  centre dist    725 um
+  LT1 -LWB  k=+0.0059  M=+0.0100 nH  centre dist    712 um
+  LS  -LF   k=+0.0056  M=+0.0061 nH  centre dist    692 um
+  LS  -LT2  k=-0.0055  M=-0.0041 nH  centre dist    420 um
+min eigenvalue of k matrix 0.9456325292593089
+wrote img/f_kmatrix_v31.png

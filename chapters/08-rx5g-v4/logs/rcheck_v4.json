@@ -1,0 +1,140 @@
+[
+ {
+  "name": "vdd18 pad -> Clamp RF1+RF2",
+  "R_ohm": 0.12145887887468956,
+  "budget": 0.5,
+  "ok": true,
+  "grid": 2.0,
+  "nodes": 75668
+ },
+ {
+  "name": "vddv pad -> Clamp vddv",
+  "R_ohm": 0.15365270399374797,
+  "budget": 0.5,
+  "ok": true,
+  "grid": 2.0,
+  "nodes": 40069
+ },
+ {
+  "name": "vdd33 pad -> Clamp vdd33 a+b",
+  "R_ohm": 0.05500489658544342,
+  "budget": 0.5,
+  "ok": true,
+  "grid": 2.0,
+  "nodes": 98330
+ },
+ {
+  "name": "rfin pd2nw -> Clamp RF1+RF2",
+  "R_ohm": 0.04089198492950294,
+  "budget": 0.69,
+  "ok": true,
+  "grid": 2.0,
+  "nodes": 60720
+ },
+ {
+  "name": "vtune pd2nw -> Clamp vddv",
+  "R_ohm": 0.21097732746697215,
+  "budget": 0.5,
+  "ok": true,
+  "grid": 2.0,
+  "nodes": 57562
+ },
+ {
+  "name": "ifp pd2nw -> Clamp vdd33 a+b",
+  "R_ohm": 0.22143935135971515,
+  "budget": 0.5,
+  "ok": true,
+  "grid": 2.0,
+  "nodes": 131082
+ },
+ {
+  "name": "ifn pd2nw -> Clamp vdd33 a+b",
+  "R_ohm": 0.17876136571212642,
+  "budget": 0.5,
+  "ok": true,
+  "grid": 2.0,
+  "nodes": 118936
+ },
+ {
+  "name": "q_ifp pd2nw -> Clamp vdd33 a+b",
+  "R_ohm": 0.12873295773947088,
+  "budget": 0.5,
+  "ok": true,
+  "grid": 2.0,
+  "nodes": 107258
+ },
+ {
+  "name": "q_ifn pd2nw -> Clamp vdd33 a+b",
+  "R_ohm": 0.07688009134177458,
+  "budget": 0.5,
+  "ok": true,
+  "grid": 2.0,
+  "nodes": 95329
+ },
+ {
+  "name": "lo1 pd2nw -> Clamp vdd33 a+b",
+  "R_ohm": 0.034837367466643815,
+  "budget": 0.5,
+  "ok": true,
+  "grid": 2.0,
+  "nodes": 79770
+ },
+ {
+  "name": "lo2 pd2nw -> Clamp vdd33 a+b",
+  "R_ohm": 0.0639790537720871,
+  "budget": 0.5,
+  "ok": true,
+  "grid": 2.0,
+  "nodes": 79770
+ },
+ {
+  "name": "ibias pd2nw -> Clamp vdd33 a+b",
+  "R_ohm": 0.2982820659588328,
+  "budget": 1.0,
+  "ok": true,
+  "grid": 2.0,
+  "nodes": 150057
+ },
+ {
+  "name": "vdd33 IR:I preamp",
+  "drop_mV": 18.46915775915464,
+  "I_mA": 3.0,
+  "grid": 2.0
+ },
+ {
+  "name": "vdd33 IR:I output",
+  "drop_mV": 23.28031389189754,
+  "I_mA": 5.8999999999999995,
+  "grid": 2.0
+ },
+ {
+  "name": "vdd33 IR:Q preamp",
+  "drop_mV": 15.574927116662941,
+  "I_mA": 3.0,
+  "grid": 2.0
+ },
+ {
+  "name": "vdd33 IR:Q output",
+  "drop_mV": 17.563377934247015,
+  "I_mA": 5.8999999999999995,
+  "grid": 2.0
+ },
+ {
+  "name": "vdd33 IR:isobuf",
+  "drop_mV": 35.0528465385761,
+  "I_mA": 6.7,
+  "grid": 2.0
+ },
+ {
+  "name": "vdd33 IR:mixer I",
+  "drop_mV": 22.63840633497802,
+  "I_mA": 1.5,
+  "grid": 2.0
+ },
+ {
+  "name": "vdd33 IR:mixer Q",
+  "drop_mV": 17.41929814814774,
+  "I_mA": 1.5,
+  "grid": 2.0
+ }
+]

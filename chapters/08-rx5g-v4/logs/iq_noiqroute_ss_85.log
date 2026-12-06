@@ -1,0 +1,2 @@
+noiqroute ss          85C VT=0.954 LO=3.5847 GHz CG_i= 17.48 CG_q= 18.27 LO diffpk=0.937 Q=1.092 quad=91.00 I=3.5/7.4/26.2
+DONE {"flo": 3584701505.772, "fif": 84701505.772, "cg_i": 17.475, "g_lna": 16.718, "lo_diff_pk": 0.937, "lo_se_pk": 0.47, "lo_pk_v31def": 0.469, "cg_q": 18.271, "z_pos": 0.002, "z_neg": 0.025, "q_lo_diff_pk": 1.092, "lo_dphi": 91.0, "lo_quad_err": 1.0, "lo_damp_db": 1.382, "i_viso": 0.006, "i_vib": 0.008, "i_vqb": 0.008, "i18": 0.003, "iv": 0.007, "i33": 0.026, "vt": 0.954, "locked": null, "tag": "noiqroute", "iq": true, "corner": "ss", "temp": 85.0}

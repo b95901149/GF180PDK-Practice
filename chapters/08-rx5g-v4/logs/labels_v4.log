@@ -1,0 +1,4 @@
+labels 1236  labelled nets 101  names 101
+SHORTS: none
+OPENS: none
+FLOATING labels (not on metal): [('gnd', 'm1', 1663.35, 1187.85), ('gnd', 'm1', 665.0, 678.84), ('gnd', 'm1', 1051.66, 747.16), ('gnd', 'm1', 1051.66, 792.84), ('gnd', 'm1', 1607.0, 581.92)]

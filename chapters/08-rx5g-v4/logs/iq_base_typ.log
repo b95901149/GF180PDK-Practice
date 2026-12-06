@@ -1,0 +1,3 @@
+base typical     27C VT=0.700  LO=3.5924 GHz  IF=  92.4 MHz  CG= 24.11 dB (LNA 23.76 + mixer  0.34)  LO,pk=0.670 V  I=3.55/9.27/3.04 mA
+base typical     27C VT=0.720  LO=3.6016 GHz  IF= 101.6 MHz  CG= 24.50 dB (LNA 23.77 + mixer  0.73)  LO,pk=0.673 V  I=3.55/9.27/3.04 mA
+LOCK base typical 27C  VT=0.720  locked=True  CG=24.50 dB

@@ -1,0 +1,45 @@
+
+Note: No compatibility mode selected!
+
+
+Circuit: * clamp_rf_v31_n_typical_l100_w2000
+
+Doing analysis at TEMP = 27.000000 and TNOM = 27.000000
+
+Using SPARSE 1.3 as Direct Linear Solver
+
+Initial Transient Solution
+--------------------------
+
+Node                                   Voltage
+----                                   -------
+pad                                   0.204481
+k4                                    0.204481
+k5                                    0.204481
+p1                                 2.09137e-12
+k1                                    0.204481
+p2                                 2.03892e-12
+k2                                    0.204481
+p3                                 1.93402e-12
+k3                                    0.204481
+p4                                 1.77668e-12
+p5                                 1.56688e-12
+p6                                 1.30464e-12
+k6                                    0.204481
+p7                                 9.89957e-13
+k7                                    0.204481
+p8                                  6.2282e-13
+k8                                    0.204481
+pg                                   1.639e-13
+vtap                                       1.8
+n1                                           0
+g1m                                          0
+g1                                           0
+lg#branch                                    0
+vv#branch                         -1.64103e-12
+
+
+No. of Data Rows : 20313
+vpad_pk             =  -5.260369e+00 at=  1.000500e-08
+vg1_pk              =  -3.868103e+00 at=  1.007500e-08
+ngspice-45.2 done

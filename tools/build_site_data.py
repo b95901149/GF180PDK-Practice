@@ -61,6 +61,12 @@ CH = [
   label_en="v3.1 2.0 mm²", title_en="ch7: RX-5G v3.1 — 2.0 mm², the clamp in the layout, LO output measured",
   short_en="Moving the top pad row down shrinks the die to 1.993 mm²; the VDD18 power clamp is drawn with gLayout and passes LVS; HBM rerun with the real route resistance honestly reports the failing 9 V and 15 V (plan and layout reviewed by Fable).",
   tags=["ESD clamp","layout","HBM","area"]),
+ dict(n="08", label="v4 I/Q＋DRC 全清", dir="08-rx5g-v4", guide="GUIDE_RX5G_v4", video="RX5G_v4_tutorial",
+  title="ch8：RX-5G v4——I/Q 混頻器、ESD 收尾、電感互耦、DRC 全清與密度填充",
+  short="I/Q 雙混頻器（RC-CR 移相）、20 顆焊墊全有放電路徑（RF 焊墊 HBM 8.9 → 4.8 V）、自寫部分電感萃取算互感（LO 洩漏改善 11.7 dB）、主 DRC 0 錯誤並加密度填充、更正第六章的 NF 結論；佈局後掉 2 dB 的原因與補償，沒達標的逐條列出（計畫與佈局經 Fable 審核）。",
+  label_en="v4 I/Q + clean DRC", title_en="ch8: RX-5G v4 — I/Q mixer, ESD finished, inductor coupling, clean DRC and density fill",
+  short_en="I/Q dual mixers (RC-CR phase shift), a discharge path at all 20 pads (RF pad HBM 8.9 → 4.8 V), a home-made partial-inductance extractor for mutual coupling (LO leakage 11.7 dB better), main DRC at 0 errors plus density fill, and a correction to chapter 6's NF result; why the layout cost 2 dB and how it was compensated, with every missed spec listed (plan and layout reviewed by Fable).",
+  tags=["I/Q mixer","ESD","inductor coupling","density fill"]),
 ]
 # Appendices: tools that are not (yet) mainstream. Not in the usage tables; an appendix with video= gets a YouTube kit like a chapter.
 APPX = [
@@ -81,6 +87,8 @@ APPX = [a for a in APPX if (R/"chapters"/a["dir"]).exists()]   # show an appendi
 
 # ---- update log (newest first; Taiwan time UTC+8). Add one line per site update: (time, 中文, English).
 UPDATES = [
+ ("2026-12-06 21:00", "新增第 8 章：RX-5G v4——I/Q 混頻器、20 顆焊墊的 ESD、電感互耦萃取、主 DRC 0 錯誤與密度填充、最終完整版圖；更正第 6 章的 NF 結論（中英文、PDF）",
+                      "Added chapter 8: RX-5G v4 — I/Q mixer, ESD at all 20 pads, inductor coupling extraction, main DRC at 0 errors with density fill, the final full layout; chapter 6's NF result corrected (Chinese and English, PDF)"),
  ("2026-12-06 03:00", "附錄 B 影片上架 YouTube（VACASK 諧波平衡與 openEMS 電感，中文配音與字幕）；附錄 B 頁面內嵌影片",
                       "Appendix B video is on YouTube (VACASK harmonic balance and an openEMS inductor, Chinese narration and subtitles) and embedded on its page"),
  ("2026-12-06 02:30", "附錄 B 影片完成（約 8 分鐘，中文配音與字幕）：上傳頁面與檢查清單加入附錄 B",
@@ -147,7 +155,7 @@ U7 = json.load(open(R/"docs"/"data_usage_ch7.json"))
 CH7 = {k: sum(r[k] for r in U7["rows"]) for k in ("calls","in","out","cache_write","cache_read")}
 CH7["by_model"] = U7["rows"]
 # Future chapters: add a dict to CH above (and copy its folder into chapters/) -- the page picks it up automatically.
-PLANNED = [dict(n="08", title="ch8：（規劃中）每個電源焊墊的箝位、重畫 RF 二極體、金屬開槽", title_en="ch8: (planned) a clamp at every supply pad, redrawn RF diodes, metal slotting")]
+PLANNED = [dict(n="09", title="ch9：（規劃中）最終設計的完整驗證與流片流程", title_en="ch9: (planned) full verification of the final design and the tape-out flow")]
 for c in CH:
     if c["usage"]: c["usage"]["cost"] = round(cost(c["usage"]), 2); c["usage"]["cost_5m"] = round(cost(c["usage"], "cache_write_5m"), 2)
 CH[6]["usage"] = dict(CH6, cost=U6["total_usd"], cost_5m=U6["total_usd"])
@@ -193,7 +201,7 @@ items = "".join(f"""  <item>
 </rss>
 """, encoding="utf-8")
 site = dict(repo=REPO_URL, pages=PAGES, feed=FEED, follow_it=FOLLOW_IT_URL, planned=PLANNED, updates=UPDATES_JS, last_update=UPDATES[0][0], chapters=[
-  dict(c, yt=YT_IDS[c["n"]], html=f"chapters/{c['dir']}/{c['guide']}.html", pdf=f"chapters/{c['dir']}/{c['guide']}.pdf",
+  dict(c, yt=YT_IDS.get(c["n"]), html=f"chapters/{c['dir']}/{c['guide']}.html", pdf=f"chapters/{c['dir']}/{c['guide']}.pdf",
        md=f"chapters/{c['dir']}/{c['guide']}.md", video_file=f"youtube/videos/ch{c['n']}_{c['video']}.mp4", folder=f"{REPO_URL}/tree/main/chapters/{c['dir']}") for c in CH]
   + [dict(c, yt=YT_IDS.get(c["n"]), usage=None, appendix=True, html=f"chapters/{c['dir']}/{c['guide']}.html", pdf=f"chapters/{c['dir']}/{c['guide']}.pdf",
           md=f"chapters/{c['dir']}/{c['guide']}.md", folder=f"{REPO_URL}/tree/main/chapters/{c['dir']}",
@@ -220,6 +228,7 @@ f"新台幣以 1 USD ≈ NT${FX:g} 換算（假設匯率，市場約 31.5–32.4
 "| 章 | API 等值（USD） | 推估實際花費（USD／NT$） | 占 $100 月費 |", "|---|--:|--:|--:|"]
 def real(v): return f"${v/VALUE_HI:,.2f}–${v/VALUE_LO:,.2f}（NT${v/VALUE_HI*FX:,.0f}–{v/VALUE_LO*FX:,.0f}）", f"{v/VALUE_HI/PLAN_USD:.1%}–{v/VALUE_LO/PLAN_USD:.1%}"
 for c in CH[1:]:
+    if not c.get("usage"): continue   # ch8+: usage not tallied yet
     r = c["usage"]; a_, b_ = real(r["cost"]); L.append(f"| {c['n']} | ${r['cost']:,.2f}" + ("（多模型，見下）" if c["n"] in ("06", "07") else f"（${r['cost_5m']:,.2f}）") + f" | {a_} | {b_} |")
 a_, b_ = real(COST["total"]); L.append(f"| **ch1–ch7 合計** | **${COST['total']:,.2f}（${COST['total_5m']:,.2f}）** | **{a_}** | **{b_}** |")
 a_, b_ = real(COST["rx5g_est"]); L.append(f"| RX-5G 前置設計（**估算**，依作者體感約等於一次 ch4） | ${COST['rx5g_est']:,.2f} | {a_} | {b_} |")

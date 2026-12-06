@@ -1,0 +1,148 @@
+{
+ "note": "ideal-LO lin_tb bench (LNA + one mixer, LO 0.55 V per side, -40 dBm two tones 3.500/3.540 GHz) vs full chain (real VCO + buffers, two mixers, pads + routes); iip3_lin_tb* = IM3 at 2 f1 - f2 in RF terms (140 MHz IF), the product used in the documented -10.97 dBm",
+ "lin_tb_bench": [
+  {
+   "design": "new100",
+   "rdeg": 100.0,
+   "corner": "typical",
+   "temp": 27.0,
+   "cg": 22.06316505570242,
+   "iip3_lin_tb": -8.200349908114553,
+   "iip3_other_product": -10.484451341899401
+  },
+  {
+   "design": "new100",
+   "rdeg": 100.0,
+   "corner": "ff",
+   "temp": -40.0,
+   "cg": 26.015457950819393,
+   "iip3_lin_tb": -10.750869301295953,
+   "iip3_other_product": -12.678796337731402
+  },
+  {
+   "design": "new125",
+   "rdeg": 125.0,
+   "corner": "ff",
+   "temp": -40.0,
+   "cg": 25.256324121484035,
+   "iip3_lin_tb": -9.977422160844721,
+   "iip3_other_product": -11.897363234551623
+  },
+  {
+   "design": "new125",
+   "rdeg": 125.0,
+   "corner": "typical",
+   "temp": 27.0,
+   "cg": 21.39874512147822,
+   "iip3_lin_tb": -7.548614301488378,
+   "iip3_other_product": -9.830703272564357
+  },
+  {
+   "design": "new150",
+   "rdeg": 150.0,
+   "corner": "ff",
+   "temp": -40.0,
+   "cg": 24.5646783231097,
+   "iip3_lin_tb": -9.287582932438468,
+   "iip3_other_product": -11.201506250596594
+  },
+  {
+   "design": "new180",
+   "rdeg": 180.0,
+   "corner": "ff",
+   "temp": -40.0,
+   "cg": 23.80739402191679,
+   "iip3_lin_tb": -8.548376807754089,
+   "iip3_other_product": -10.457014494116542
+  },
+  {
+   "design": "new180",
+   "rdeg": 180.0,
+   "corner": "typical",
+   "temp": 27.0,
+   "cg": 20.122832642455556,
+   "iip3_lin_tb": -6.345949184404532,
+   "iip3_other_product": -8.627431829397644
+  },
+  {
+   "design": "v31",
+   "rdeg": 180.0,
+   "corner": "ff",
+   "temp": -40.0,
+   "cg": 26.13347828465377,
+   "iip3_lin_tb": -10.974859200845401,
+   "iip3_other_product": -12.998363748410831
+  },
+  {
+   "design": "v31",
+   "rdeg": 180.0,
+   "corner": "typical",
+   "temp": 27.0,
+   "cg": 23.160450653519934,
+   "iip3_lin_tb": -9.419643238637896,
+   "iip3_other_product": -11.965403833307533
+  }
+ ],
+ "full_chain": [
+  {
+   "design": "v3.1 (ch8 copy)",
+   "corner": "typical",
+   "temp": 27.0,
+   "iip3_lin_tb_product": -10.756506233023217,
+   "iip3_other_product": -13.168850695577426
+  },
+  {
+   "design": "v3.1 (ch8 copy)",
+   "corner": "ff",
+   "temp": -40.0,
+   "iip3_lin_tb_product": -13.631766049410665,
+   "iip3_other_product": -14.967917254982563
+  },
+  {
+   "design": "v3.1 (ch8 copy)",
+   "corner": "worst of 15",
+   "iip3_lin_tb_product": -13.631766049410665,
+   "iip3_other_product": -14.967917254982563
+  },
+  {
+   "design": "iteration 1",
+   "corner": "typical",
+   "temp": 27.0,
+   "iip3_lin_tb_product": -11.350393546429967,
+   "iip3_other_product": -13.200107108661864
+  },
+  {
+   "design": "iteration 1",
+   "corner": "ff",
+   "temp": -40.0,
+   "iip3_lin_tb_product": -12.972878308200585,
+   "iip3_other_product": -13.799099032533437
+  },
+  {
+   "design": "iteration 1",
+   "corner": "worst of 15",
+   "iip3_lin_tb_product": -12.972878308200585,
+   "iip3_other_product": -13.9965253388715
+  },
+  {
+   "design": "iteration 2",
+   "corner": "typical",
+   "temp": 27.0,
+   "iip3_lin_tb_product": -10.412916045070332,
+   "iip3_other_product": -11.907082659560501
+  },
+  {
+   "design": "iteration 2",
+   "corner": "ff",
+   "temp": -40.0,
+   "iip3_lin_tb_product": -12.48997076944428,
+   "iip3_other_product": -12.851611352664282
+  },
+  {
+   "design": "iteration 2",
+   "corner": "worst of 15",
+   "iip3_lin_tb_product": -13.835959492065722,
+   "iip3_other_product": -15.224312835695155
+  }
+ ]
+}

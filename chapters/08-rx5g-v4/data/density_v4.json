@@ -1,0 +1,220 @@
+{
+ "source": {
+  "unfilled": "logs/density_v4_nofill.log",
+  "filled": "logs/density_v4_fill.log",
+  "fill_post": "logs/fill_v4_post.json"
+ },
+ "deck": "gf180mcuD rule_decks/density.drc metal_level=5LM metal_top=11K",
+ "fill": "PDK filler_generation/fill_all.rb (Metal2-5 ignore_active) + tools/layout_v4/fill_post.py; floating (not connected)",
+ "layers": [
+  {
+   "layer": "COMP",
+   "rule": "DCF.1b",
+   "min_pct": 25.0,
+   "max_pct": 70.0,
+   "before_fill_pct": 1.06,
+   "after_fill_pct": 19.04,
+   "status": "waiver",
+   "deck_error_before": true,
+   "deck_error_after": true
+  },
+  {
+   "layer": "Poly2",
+   "rule": "PL.8",
+   "min_pct": 14.0,
+   "max_pct": null,
+   "before_fill_pct": 0.35,
+   "after_fill_pct": 3.07,
+   "status": "waiver",
+   "deck_error_before": true,
+   "deck_error_after": true
+  },
+  {
+   "layer": "Metal1",
+   "rule": "M1.4",
+   "min_pct": 30.0,
+   "max_pct": null,
+   "before_fill_pct": 37.9,
+   "after_fill_pct": 42.68,
+   "status": "pass",
+   "deck_error_before": false,
+   "deck_error_after": false
+  },
+  {
+   "layer": "Metal2",
+   "rule": "M2.4",
+   "min_pct": 30.0,
+   "max_pct": null,
+   "before_fill_pct": 12.3,
+   "after_fill_pct": 32.41,
+   "status": "pass",
+   "deck_error_before": true,
+   "deck_error_after": false
+  },
+  {
+   "layer": "Metal3",
+   "rule": "M3.4",
+   "min_pct": 30.0,
+   "max_pct": null,
+   "before_fill_pct": 12.1,
+   "after_fill_pct": 32.25,
+   "status": "pass",
+   "deck_error_before": true,
+   "deck_error_after": false
+  },
+  {
+   "layer": "Metal4",
+   "rule": "M4.4",
+   "min_pct": 30.0,
+   "max_pct": null,
+   "before_fill_pct": 18.11,
+   "after_fill_pct": 36.38,
+   "status": "pass",
+   "deck_error_before": true,
+   "deck_error_after": false
+  },
+  {
+   "layer": "Metal5",
+   "rule": "M5.4",
+   "min_pct": 30.0,
+   "max_pct": null,
+   "before_fill_pct": 12.71,
+   "after_fill_pct": 26.25,
+   "status": "waiver",
+   "deck_error_before": true,
+   "deck_error_after": true
+  },
+  {
+   "layer": "MetalTop",
+   "rule": "MT.3",
+   "min_pct": 30.0,
+   "max_pct": null,
+   "before_fill_pct": 12.71,
+   "after_fill_pct": 26.25,
+   "status": "waiver",
+   "deck_error_before": true,
+   "deck_error_after": true
+  }
+ ],
+ "fill_post": {
+  "rf_nets_found": [
+   "bo",
+   "fo",
+   "g1",
+   "i_on",
+   "i_op",
+   "i_xn",
+   "i_xp",
+   "iso_n",
+   "iso_p",
+   "lnaout",
+   "lo1",
+   "lo2",
+   "n1",
+   "q_on",
+   "q_op",
+   "q_yn",
+   "q_yp",
+   "rfin",
+   "tn",
+   "tp"
+  ],
+  "rf_labels_excluded": [
+   "fo",
+   "g1",
+   "i_on",
+   "i_op",
+   "iso_p",
+   "lo1",
+   "lo2",
+   "n1",
+   "q_on",
+   "q_op",
+   "q_yp",
+   "rfin",
+   "tn",
+   "tp"
+  ],
+  "rf_labels_without_own_net": [
+   "bo",
+   "i_xn",
+   "i_xp",
+   "iso_n",
+   "lnaout",
+   "q_yn"
+  ],
+  "mesh_probes_ignored": [
+   "bo",
+   "fo",
+   "i_on",
+   "i_op",
+   "i_xn",
+   "i_xp",
+   "iso_n",
+   "iso_p",
+   "lnaout",
+   "lo1",
+   "lo2",
+   "q_on",
+   "q_op",
+   "q_yn",
+   "q_yp",
+   "rfin",
+   "tn",
+   "tp"
+  ],
+  "rf_metal_um2": 46248,
+  "exclusion_um2": 1112311,
+  "layers": {
+   "COMP_FILL": {
+    "squares_before": 39688,
+    "squares_after": 25252,
+    "removed": 14436,
+    "iq_mirror_pairs": 0,
+    "instances": 4582
+   },
+   "POLY2_FILL": {
+    "squares_before": 4335,
+    "squares_after": 3033,
+    "removed": 1302,
+    "iq_mirror_pairs": 0,
+    "instances": 1392
+   },
+   "METAL1_FILL": {
+    "squares_before": 99986,
+    "squares_after": 39238,
+    "removed": 65630,
+    "iq_mirror_pairs": 2441,
+    "instances": 20655
+   },
+   "METAL2_FILL": {
+    "squares_before": 254884,
+    "squares_after": 168269,
+    "removed": 108811,
+    "iq_mirror_pairs": 11098,
+    "instances": 56619
+   },
+   "METAL3_FILL": {
+    "squares_before": 253081,
+    "squares_after": 168682,
+    "removed": 106403,
+    "iq_mirror_pairs": 11002,
+    "instances": 56513
+   },
+   "METAL4_FILL": {
+    "squares_before": 205441,
+    "squares_after": 152821,
+    "removed": 72088,
+    "iq_mirror_pairs": 9734,
+    "instances": 57180
+   },
+   "METAL5_FILL": {
+    "squares_before": 143666,
+    "squares_after": 112245,
+    "removed": 46857,
+    "iq_mirror_pairs": 7718,
+    "instances": 23342
+   }
+  }
+ }
+}

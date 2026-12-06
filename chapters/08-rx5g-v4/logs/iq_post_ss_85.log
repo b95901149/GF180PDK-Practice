@@ -1,0 +1,4 @@
+post ss          85C VT=0.954 LO=3.5812 GHz CG_i= 15.36 CG_q= 17.12 LO diffpk=0.687 Q=0.805 quad=90.54 I=3.5/7.4/26.2
+post ss          85C VT=0.966 LO=3.5855 GHz CG_i= 15.17 CG_q= 16.94 LO diffpk=0.688 Q=0.806 quad=90.54 I=3.5/7.4/26.2
+post ss          85C VT=1.007 LO=3.5987 GHz CG_i= 14.58 CG_q= 16.40 LO diffpk=0.689 Q=0.809 quad=90.53 I=3.5/7.4/26.2
+DONE {"flo": 3598659737.027, "fif": 98659737.027, "cg_i": 14.582, "g_lna": 16.836, "lo_diff_pk": 0.689, "lo_se_pk": 0.345, "lo_pk_v31def": 0.344, "cg_q": 16.403, "z_pos": 0.002, "z_neg": 0.019, "q_lo_diff_pk": 0.809, "lo_dphi": 90.534, "lo_quad_err": 0.534, "lo_damp_db": 1.48, "i_viso": 0.006, "i_vib": 0.008, "i_vqb": 0.008, "i18": 0.003, "iv": 0.007, "i33": 0.026, "vt": 1.007, "locked": true, "tag": "post", "iq": true, "corner": "ss", "temp": 85.0, "img_z_pos": 0.013, "img_z_neg": 0.001, "g_lna_img": 13.525, "cg_i_img": 11.206, "w_key": "z_neg", "irr_raw_db": 23.148, "irr_corr_db": 19.837}

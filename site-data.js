@@ -5,12 +5,17 @@ window.SITE = {
  "follow_it": "",
  "planned": [
   {
-   "n": "08",
-   "title": "ch8：（規劃中）每個電源焊墊的箝位、重畫 RF 二極體、金屬開槽",
-   "title_en": "ch8: (planned) a clamp at every supply pad, redrawn RF diodes, metal slotting"
+   "n": "09",
+   "title": "ch9：（規劃中）最終設計的完整驗證與流片流程",
+   "title_en": "ch9: (planned) full verification of the final design and the tape-out flow"
   }
  ],
  "updates": [
+  {
+   "date": "2026-12-06 21:00",
+   "zh": "新增第 8 章：RX-5G v4——I/Q 混頻器、20 顆焊墊的 ESD、電感互耦萃取、主 DRC 0 錯誤與密度填充、最終完整版圖；更正第 6 章的 NF 結論（中英文、PDF）",
+   "en": "Added chapter 8: RX-5G v4 — I/Q mixer, ESD at all 20 pads, inductor coupling extraction, main DRC at 0 errors with density fill, the final full layout; chapter 6's NF result corrected (Chinese and English, PDF)"
+  },
   {
    "date": "2026-12-06 03:00",
    "zh": "附錄 B 影片上架 YouTube（VACASK 諧波平衡與 openEMS 電感，中文配音與字幕）；附錄 B 頁面內嵌影片",
@@ -107,7 +112,7 @@ window.SITE = {
    "en": "First release: guides for ch0–ch5, the course site and the YouTube upload kit"
   }
  ],
- "last_update": "2026-12-06 03:00",
+ "last_update": "2026-12-06 21:00",
  "chapters": [
   {
    "n": "00",
@@ -521,6 +526,37 @@ window.SITE = {
    "yt_title": "[GF180PDK 實作練習] ch7：RX-5G v3.1——2.0 mm²、把箝位畫進佈局、量 LO 輸出",
    "yt_desc": "上排焊墊下移把晶粒縮到 1.993 mm²；gLayout 畫出 VDD18 電源箝位並通過 LVS；依實際走線電阻重跑 HBM，誠實列出沒過關的 9 V 與 15 V（計畫與佈局經 Fable 審核）。\n\n📄 PDF 報告下載：https://b95901149.github.io/GF180PDK-Practice/chapters/07-rx5g-v31/GUIDE_RX5G_v31.pdf\n📄 English PDF: https://b95901149.github.io/GF180PDK-Practice/chapters/07-rx5g-v31/GUIDE_RX5G_v31.en.pdf\n教材本文：https://github.com/b95901149/GF180PDK-Practice/tree/main/chapters/07-rx5g-v31\n\n📚 完整圖文教材（Markdown/PDF/HTML）與原始碼：https://github.com/b95901149/GF180PDK-Practice\n🌐 課程網頁：https://b95901149.github.io/GF180PDK-Practice/\n\n⚠️ 關於這支影片：本系列由作者在 Claude Code（Claude Opus 5.5，Medium 推理強度）協助下完成；作者本身沒有太多電路與佈局設計經驗，角色是審核 AI 產出的內容。目標是熟悉整套開源工具鏈（GF180MCU PDK、Xschem、ngspice、KLayout、Magic/Netgen），不是做出高性能的晶片，數據請當作學習範例。\n🔊 旁白為 AI 合成語音（Microsoft Edge neural TTS，zh-TW），字幕為內嵌字幕，另附 .srt。\n\n#GF180MCU #開源EDA #Xschem #ngspice #KLayout #RFIC #AI輔助設計",
    "yt_tags": "ESD clamp, layout, HBM, area, GF180MCU, open source EDA, Claude Code, analog IC, tutorial"
+  },
+  {
+   "n": "08",
+   "label": "v4 I/Q＋DRC 全清",
+   "dir": "08-rx5g-v4",
+   "guide": "GUIDE_RX5G_v4",
+   "video": "RX5G_v4_tutorial",
+   "title": "ch8：RX-5G v4——I/Q 混頻器、ESD 收尾、電感互耦、DRC 全清與密度填充",
+   "short": "I/Q 雙混頻器（RC-CR 移相）、20 顆焊墊全有放電路徑（RF 焊墊 HBM 8.9 → 4.8 V）、自寫部分電感萃取算互感（LO 洩漏改善 11.7 dB）、主 DRC 0 錯誤並加密度填充、更正第六章的 NF 結論；佈局後掉 2 dB 的原因與補償，沒達標的逐條列出（計畫與佈局經 Fable 審核）。",
+   "label_en": "v4 I/Q + clean DRC",
+   "title_en": "ch8: RX-5G v4 — I/Q mixer, ESD finished, inductor coupling, clean DRC and density fill",
+   "short_en": "I/Q dual mixers (RC-CR phase shift), a discharge path at all 20 pads (RF pad HBM 8.9 → 4.8 V), a home-made partial-inductance extractor for mutual coupling (LO leakage 11.7 dB better), main DRC at 0 errors plus density fill, and a correction to chapter 6's NF result; why the layout cost 2 dB and how it was compensated, with every missed spec listed (plan and layout reviewed by Fable).",
+   "tags": [
+    "I/Q mixer",
+    "ESD",
+    "inductor coupling",
+    "density fill"
+   ],
+   "usage": null,
+   "html_en": "chapters/08-rx5g-v4/GUIDE_RX5G_v4.en.html",
+   "pdf_en": "chapters/08-rx5g-v4/GUIDE_RX5G_v4.en.pdf",
+   "md_en": "chapters/08-rx5g-v4/GUIDE_RX5G_v4.en.md",
+   "yt": null,
+   "html": "chapters/08-rx5g-v4/GUIDE_RX5G_v4.html",
+   "pdf": "chapters/08-rx5g-v4/GUIDE_RX5G_v4.pdf",
+   "md": "chapters/08-rx5g-v4/GUIDE_RX5G_v4.md",
+   "video_file": "youtube/videos/ch08_RX5G_v4_tutorial.mp4",
+   "folder": "https://github.com/b95901149/GF180PDK-Practice/tree/main/chapters/08-rx5g-v4",
+   "yt_title": "[GF180PDK 實作練習] ch8：RX-5G v4——I/Q 混頻器、ESD 收尾、電感互耦、DRC 全清與密度填充",
+   "yt_desc": "I/Q 雙混頻器（RC-CR 移相）、20 顆焊墊全有放電路徑（RF 焊墊 HBM 8.9 → 4.8 V）、自寫部分電感萃取算互感（LO 洩漏改善 11.7 dB）、主 DRC 0 錯誤並加密度填充、更正第六章的 NF 結論；佈局後掉 2 dB 的原因與補償，沒達標的逐條列出（計畫與佈局經 Fable 審核）。\n\n📄 PDF 報告下載：https://b95901149.github.io/GF180PDK-Practice/chapters/08-rx5g-v4/GUIDE_RX5G_v4.pdf\n📄 English PDF: https://b95901149.github.io/GF180PDK-Practice/chapters/08-rx5g-v4/GUIDE_RX5G_v4.en.pdf\n教材本文：https://github.com/b95901149/GF180PDK-Practice/tree/main/chapters/08-rx5g-v4\n\n📚 完整圖文教材（Markdown/PDF/HTML）與原始碼：https://github.com/b95901149/GF180PDK-Practice\n🌐 課程網頁：https://b95901149.github.io/GF180PDK-Practice/\n\n⚠️ 關於這支影片：本系列由作者在 Claude Code（Claude Opus 5.5，Medium 推理強度）協助下完成；作者本身沒有太多電路與佈局設計經驗，角色是審核 AI 產出的內容。目標是熟悉整套開源工具鏈（GF180MCU PDK、Xschem、ngspice、KLayout、Magic/Netgen），不是做出高性能的晶片，數據請當作學習範例。\n🔊 旁白為 AI 合成語音（Microsoft Edge neural TTS，zh-TW），字幕為內嵌字幕，另附 .srt。\n\n#GF180MCU #開源EDA #Xschem #ngspice #KLayout #RFIC #AI輔助設計",
+   "yt_tags": "I/Q mixer, ESD, inductor coupling, density fill, GF180MCU, open source EDA, Claude Code, analog IC, tutorial"
   },
   {
    "n": "A",

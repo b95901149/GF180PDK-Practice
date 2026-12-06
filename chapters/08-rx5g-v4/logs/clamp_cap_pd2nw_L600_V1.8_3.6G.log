@@ -1,0 +1,13 @@
+
+Note: No compatibility mode selected!
+
+
+Circuit: * clamp_cap_pd2nw_l600_v1.8_3.6g
+
+Doing analysis at TEMP = 27.000000 and TNOM = 27.000000
+
+Using SPARSE 1.3 as Direct Linear Solver
+
+No. of Data Rows : 1
+imag(vp#branch) = -1.23742e-02
+ngspice-45.2 done

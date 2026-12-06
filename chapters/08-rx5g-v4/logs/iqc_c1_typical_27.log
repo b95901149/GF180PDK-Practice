@@ -1,0 +1,4 @@
+c1 typical     27C VT=0.769 LO=3.5993 GHz CG_i= 23.71 CG_q= 23.88 LO diffpk=0.974 Q=0.975 quad=89.50 I=3.5/9.3/31.2
+c1 typical     27C VT=0.781 LO=3.6053 GHz CG_i= 23.46 CG_q= 23.66 LO diffpk=0.972 Q=0.974 quad=89.50 I=3.5/9.3/31.2
+c1 typical     27C VT=0.770 LO=3.6000 GHz CG_i= 23.68 CG_q= 23.86 LO diffpk=0.974 Q=0.975 quad=89.50 I=3.5/9.3/31.2
+DONE {"flo": 3600001141.018, "fif": 100001141.018, "cg_i": 23.678, "g_lna": 20.527, "lo_diff_pk": 0.974, "lo_se_pk": 0.491, "lo_pk_v31def": 0.487, "cg_q": 23.858, "z_pos": 0.001, "z_neg": 0.049, "q_lo_diff_pk": 0.975, "lo_dphi": 89.5, "lo_quad_err": 0.5, "lo_damp_db": -0.104, "i_viso": 0.007, "i_vib": 0.009, "i_vqb": 0.009, "i18": 0.004, "iv": 0.009, "i33": 0.031, "vt": 0.77, "locked": true, "tag": "c1", "iq": true, "corner": "typical", "temp": 27.0}

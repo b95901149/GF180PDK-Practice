@@ -1,0 +1,26 @@
+[    0.0s] LNA stage  corner=typical T=27.0 C  K=40.0  NT=10 ps  tstop=300 ns  seeds=8
+[   16.4s] TRNOISE NT=10 ps: g(3.0/3.5/4.0 GHz)=1.002/0.992/0.987  (1.0 = C_NOM 2.0)  fit resid 0.077
+[   19.4s]   m1: gm=21.49 mS gamma=0.51 Sid=1.796e-22 A2/Hz
+[   21.2s]   m2: gm=14.00 mS gamma=0.52 Sid=1.170e-22 A2/Hz
+[   22.7s] .sp NF(3.5 GHz) = 2.799 dB, S21=4.70 dB
+[   27.2s] .noise F at 3.5 GHz = 2.818 dB (circuit temperature 27.0 C; .sp uses T0=290 K)
+[   27.2s]    .noise  mos_channel  F-contribution 0.3923
+[   27.3s]    .noise  spiral_loss  F-contribution 0.3749
+[   27.3s]    .noise  routes       F-contribution 0.0812
+[   27.3s]    .noise  gate_res     F-contribution 0.0551
+[   27.3s]    .noise  mos_flicker  F-contribution 0.0084
+[   27.3s]    .noise  esd_diode    F-contribution 0.0012
+[   27.3s]    .noise  bias_res     F-contribution 0.0003
+[   27.3s]    .noise  mos_other    F-contribution 0.0000
+[  129.6s] transient 'dev': 8 seeds, wall 102 s, per-run 101 s
+[  184.4s] transient 'src': 8 seeds, wall 55 s, per-run 54 s
+[  241.8s] transient 'all': 8 seeds, wall 57 s, per-run 57 s
+[  241.8s] source-only transient / exact source PSD = 1.031 +- 0.016 (1 = estimator and TRNOISE shape OK)
+[  241.8s] band 3.0-4.0 GHz:  NF(.noise) = 2.864 dB   NF(transient dev/src) = 2.883 dB (+0.07/-0.07)
+[  241.8s]                     NF(transient all/exact src) = 2.715 dB (cross-check)
+[  241.8s]   band 3.0-4.0 GHz: .noise 2.864  transient 2.883 (+-0.07) dB
+[  241.8s]   band 3.4-3.6 GHz: .noise 2.821  transient 2.744 (+-0.12) dB
+[  241.8s]   band 3.0-3.4 GHz: .noise 2.766  transient 2.833 (+-0.05) dB
+[  241.8s]   band 3.6-4.0 GHz: .noise 3.068  transient 3.050 (+-0.08) dB
+[  243.6s] chapter-6 estimator (single periodogram ratio, 3.45-3.55 GHz) over 8 seeds: mean 3.04 dB, std 1.91 dB, min 0.01, max 5.27
+[  243.6s] wrote /mnt/d/cursor/openPDK/docs/rx5g_v8_tutorial/data/nf_lna_check_typical_27.json

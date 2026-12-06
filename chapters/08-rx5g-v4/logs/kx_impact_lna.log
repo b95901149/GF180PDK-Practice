@@ -1,0 +1,20 @@
+typical None  k0: S11 -28.29 S21  4.70 dB S12  -45.9 NF 2.80 | worst S11 3.3-3.8 -13.66 | mu_min 1.023@1.00G Kf_min 19.16@4.60G | S11<-10 3.08-3.98
+found 3 of 8 coils in the netlist; missing: ['LT1', 'LT2', 'LWB', 'LF', 'LWC']; wrote 3 K lines
+typical None  k1: S11 -23.68 S21  4.86 dB S12  -32.4 NF 2.85 | worst S11 3.3-3.8 -13.31 | mu_min 1.018@8.00G Kf_min 3.17@5.08G | S11<-10 3.12-3.95
+found 3 of 8 coils in the netlist; missing: ['LT1', 'LT2', 'LWB', 'LF', 'LWC']; wrote 3 K lines
+typical None  k3: S11 -18.18 S21  5.19 dB S12  -21.3 NF 2.94 | worst S11 3.3-3.8 -12.23 | mu_min 0.966@3.90G Kf_min 0.49@5.45G | S11<-10 3.23-3.92
+ss      None  k0: S11 -19.29 S21  3.13 dB S12  -47.2 NF 3.22 | worst S11 3.3-3.8 -10.69 | mu_min 1.024@8.00G Kf_min 24.65@4.30G | S11<-10 2.98-3.83
+found 3 of 8 coils in the netlist; missing: ['LT1', 'LT2', 'LWB', 'LF', 'LWC']; wrote 3 K lines
+ss      None  k1: S11 -18.19 S21  3.22 dB S12  -32.3 NF 3.28 | worst S11 3.3-3.8 -10.39 | mu_min 1.018@8.00G Kf_min 3.42@5.03G | S11<-10 3.02-3.80
+found 3 of 8 coils in the netlist; missing: ['LT1', 'LT2', 'LWB', 'LF', 'LWC']; wrote 3 K lines
+ss      None  k3: S11 -16.22 S21  3.40 dB S12  -21.4 NF 3.42 | worst S11 3.3-3.8  -9.89 | mu_min 0.979@4.20G Kf_min 0.60@5.28G | S11<-10 3.10-3.77
+ff      None  k0: S11 -20.43 S21  6.21 dB S12  -44.9 NF 2.50 | worst S11 3.3-3.8 -12.73 | mu_min 1.018@1.00G Kf_min 15.18@4.97G | S11<-10 3.17-4.12
+found 3 of 8 coils in the netlist; missing: ['LT1', 'LT2', 'LWB', 'LF', 'LWC']; wrote 3 K lines
+ff      None  k1: S11 -18.70 S21  6.44 dB S12  -32.6 NF 2.54 | worst S11 3.3-3.8 -11.57 | mu_min 1.016@1.00G Kf_min 3.01@5.08G | S11<-10 3.25-4.10
+found 3 of 8 coils in the netlist; missing: ['LT1', 'LT2', 'LWB', 'LF', 'LWC']; wrote 3 K lines
+ff      None  k3: S11 -14.69 S21  6.91 dB S12  -21.2 NF 2.61 | worst S11 3.3-3.8  -9.14 | mu_min 0.948@3.60G Kf_min 0.42@5.60G | S11<-10 3.35-4.08
+typical 85.0  k0: S11 -25.38 S21  3.71 dB S12  -45.9 NF 3.05 | worst S11 3.3-3.8 -13.27 | mu_min 1.023@1.00G Kf_min 22.02@4.15G | S11<-10 3.08-3.95
+found 3 of 8 coils in the netlist; missing: ['LT1', 'LT2', 'LWB', 'LF', 'LWC']; wrote 3 K lines
+typical 85.0  k1: S11 -22.13 S21  3.84 dB S12  -32.3 NF 3.10 | worst S11 3.3-3.8 -12.85 | mu_min 1.020@8.00G Kf_min 3.64@4.90G | S11<-10 3.12-3.92
+found 3 of 8 coils in the netlist; missing: ['LT1', 'LT2', 'LWB', 'LF', 'LWC']; wrote 3 K lines
+typical 85.0  k3: S11 -17.79 S21  4.08 dB S12  -21.2 NF 3.22 | worst S11 3.3-3.8 -12.13 | mu_min 0.980@4.17G Kf_min 0.64@5.17G | S11<-10 3.23-3.90

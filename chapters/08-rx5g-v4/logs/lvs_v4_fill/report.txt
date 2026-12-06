@@ -1,0 +1,214 @@
+== 電路 layout:rx5g_top  <->  schematic:RX5G_TOP  [相符]
+  元件 [相符]  layout: $96 cap_mim_2f0_m2m3_noshield C=1.98e-11 A=9900         schematic: BIAS_CCML CAP_MIM_2F0_M2M3_NOSHIELD C=1.98e-11 A=9900
+  元件 [相符]  layout: $76 cap_mim_2f0_m2m3_noshield C=1.98e-11 A=9900         schematic: BIAS_CCMR CAP_MIM_2F0_M2M3_NOSHIELD C=1.98e-11 A=9900
+  元件 [相符]  layout: $78 cap_mim_2f0_m2m3_noshield C=1.98e-11 A=9900         schematic: BIAS_CVB CAP_MIM_2F0_M2M3_NOSHIELD C=1.98e-11 A=9900
+  元件 [相符]  layout: $77 cap_mim_2f0_m2m3_noshield C=1.98e-11 A=9900         schematic: BIAS_CVBT CAP_MIM_2F0_M2M3_NOSHIELD C=1.98e-11 A=9900
+  元件 [相符]  layout: $105 cap_mim_2f0_m2m3_noshield C=3e-12 A=1500           schematic: LNA_CIN CAP_MIM_2F0_M2M3_NOSHIELD C=3e-12 A=1500
+  元件 [相符]  layout: $108 cap_mim_2f0_m2m3_noshield C=2.7e-13 A=135          schematic: LNA_CEX CAP_MIM_2F0_M2M3_NOSHIELD C=2.7e-13 A=135
+  元件 [相符]  layout: $111 cap_mim_2f0_m2m3_noshield C=8.627e-11 A=4.313e+04  schematic: LNA_CDL CAP_MIM_2F0_M2M3_NOSHIELD C=8.627e-11 A=4.313e+04
+  元件 [相符]  layout: $113 cap_mim_2f0_m2m3_noshield C=1.4e-12 A=700.1        schematic: LNA_CC CAP_MIM_2F0_M2M3_NOSHIELD C=1.4e-12 A=700.1
+  元件 [相符]  layout: $89 cap_mim_2f0_m2m3_noshield C=4e-12 A=2000            schematic: MIXER_CRFN CAP_MIM_2F0_M2M3_NOSHIELD C=4e-12 A=2000
+  元件 [相符]  layout: $100 cap_mim_2f0_m2m3_noshield C=9.999e-13 A=500        schematic: MIXER_CLOP CAP_MIM_2F0_M2M3_NOSHIELD C=9.999e-13 A=500
+  元件 [相符]  layout: $101 cap_mim_2f0_m2m3_noshield C=9.999e-13 A=500        schematic: MIXER_CLON CAP_MIM_2F0_M2M3_NOSHIELD C=9.999e-13 A=500
+  元件 [相符]  layout: $106 cap_mim_2f0_m2m3_noshield C=1.089e-13 A=54.46      schematic: MIXER_CLP CAP_MIM_2F0_M2M3_NOSHIELD C=1.089e-13 A=54.46
+  元件 [相符]  layout: $107 cap_mim_2f0_m2m3_noshield C=1.089e-13 A=54.46      schematic: MIXER_CLN CAP_MIM_2F0_M2M3_NOSHIELD C=1.089e-13 A=54.46
+  元件 [相符]  layout: $90 cap_mim_2f0_m2m3_noshield C=4e-12 A=2000            schematic: QMIX_CRFN CAP_MIM_2F0_M2M3_NOSHIELD C=4e-12 A=2000
+  元件 [相符]  layout: $84 cap_mim_2f0_m2m3_noshield C=9.999e-13 A=500         schematic: QMIX_CLOP CAP_MIM_2F0_M2M3_NOSHIELD C=9.999e-13 A=500
+  元件 [相符]  layout: $87 cap_mim_2f0_m2m3_noshield C=9.999e-13 A=500         schematic: QMIX_CLON CAP_MIM_2F0_M2M3_NOSHIELD C=9.999e-13 A=500
+  元件 [相符]  layout: $85 cap_mim_2f0_m2m3_noshield C=1.089e-13 A=54.46       schematic: QMIX_CLP CAP_MIM_2F0_M2M3_NOSHIELD C=1.089e-13 A=54.46
+  元件 [相符]  layout: $86 cap_mim_2f0_m2m3_noshield C=1.089e-13 A=54.46       schematic: QMIX_CLN CAP_MIM_2F0_M2M3_NOSHIELD C=1.089e-13 A=54.46
+  元件 [相符]  layout: $115 cap_mim_2f0_m2m3_noshield C=3.623e-13 A=181.2      schematic: VCO_CT CAP_MIM_2F0_M2M3_NOSHIELD C=3.621e-13 A=181
+  元件 [相符]  layout: $112 cap_mim_2f0_m2m3_noshield C=4.999e-13 A=250        schematic: LOBUF_CBIP CAP_MIM_2F0_M2M3_NOSHIELD C=4.999e-13 A=250
+  元件 [相符]  layout: $116 cap_mim_2f0_m2m3_noshield C=4.999e-13 A=250        schematic: LOBUF_CBIN CAP_MIM_2F0_M2M3_NOSHIELD C=4.999e-13 A=250
+  元件 [相符]  layout: $117 cap_mim_2f0_m2m3_noshield C=2e-12 A=999.8          schematic: LOBUF_CBO CAP_MIM_2F0_M2M3_NOSHIELD C=2e-12 A=1000
+  元件 [相符]  layout: $88 cap_mim_2f0_m2m3_noshield C=3.215e-12 A=1607        schematic: LPF_CF1 CAP_MIM_2F0_M2M3_NOSHIELD C=3.215e-12 A=1607
+  元件 [相符]  layout: $109 cap_mim_2f0_m2m3_noshield C=4.999e-13 A=250        schematic: ISO_CBIP CAP_MIM_2F0_M2M3_NOSHIELD C=4.999e-13 A=250
+  元件 [相符]  layout: $110 cap_mim_2f0_m2m3_noshield C=4.999e-13 A=250        schematic: ISO_CBIN CAP_MIM_2F0_M2M3_NOSHIELD C=4.999e-13 A=250
+  元件 [相符]  layout: $95 cap_mim_2f0_m2m3_noshield C=9.997e-14 A=49.98       schematic: IQN_CIP CAP_MIM_2F0_M2M3_NOSHIELD C=9.997e-14 A=49.98
+  元件 [相符]  layout: $99 cap_mim_2f0_m2m3_noshield C=9.997e-14 A=49.98       schematic: IQN_CIN CAP_MIM_2F0_M2M3_NOSHIELD C=9.997e-14 A=49.98
+  元件 [相符]  layout: $93 cap_mim_2f0_m2m3_noshield C=9.997e-14 A=49.98       schematic: IQN_CQP CAP_MIM_2F0_M2M3_NOSHIELD C=9.997e-14 A=49.98
+  元件 [相符]  layout: $94 cap_mim_2f0_m2m3_noshield C=9.997e-14 A=49.98       schematic: IQN_CQN CAP_MIM_2F0_M2M3_NOSHIELD C=9.997e-14 A=49.98
+  元件 [相符]  layout: $97 cap_mim_2f0_m2m3_noshield C=9.999e-13 A=500         schematic: I_CDP CAP_MIM_2F0_M2M3_NOSHIELD C=9.999e-13 A=500
+  元件 [相符]  layout: $98 cap_mim_2f0_m2m3_noshield C=9.999e-13 A=500         schematic: I_CDN CAP_MIM_2F0_M2M3_NOSHIELD C=9.999e-13 A=500
+  元件 [相符]  layout: $104 cap_mim_2f0_m2m3_noshield C=9.999e-13 A=500        schematic: I_CD2P CAP_MIM_2F0_M2M3_NOSHIELD C=9.999e-13 A=500
+  元件 [相符]  layout: $103 cap_mim_2f0_m2m3_noshield C=9.999e-13 A=500        schematic: I_CD2N CAP_MIM_2F0_M2M3_NOSHIELD C=9.999e-13 A=500
+  元件 [相符]  layout: $91 cap_mim_2f0_m2m3_noshield C=9.999e-13 A=500         schematic: Q_CDP CAP_MIM_2F0_M2M3_NOSHIELD C=9.999e-13 A=500
+  元件 [相符]  layout: $92 cap_mim_2f0_m2m3_noshield C=9.999e-13 A=500         schematic: Q_CDN CAP_MIM_2F0_M2M3_NOSHIELD C=9.999e-13 A=500
+  元件 [相符]  layout: $82 cap_mim_2f0_m2m3_noshield C=9.999e-13 A=500         schematic: Q_CD2P CAP_MIM_2F0_M2M3_NOSHIELD C=9.999e-13 A=500
+  元件 [相符]  layout: $81 cap_mim_2f0_m2m3_noshield C=9.999e-13 A=500         schematic: Q_CD2N CAP_MIM_2F0_M2M3_NOSHIELD C=9.999e-13 A=500
+  元件 [相符]  layout: $74 cap_mim_2f0_m2m3_noshield C=1.98e-11 A=9900         schematic: BQ_CVQ CAP_MIM_2F0_M2M3_NOSHIELD C=1.98e-11 A=9900
+  元件 [相符]  layout: $83 cap_mim_2f0_m2m3_noshield C=2.501e-12 A=1250        schematic: CL1_C CAP_MIM_2F0_M2M3_NOSHIELD C=2.5e-12 A=1250
+  元件 [相符]  layout: $118 cap_mim_2f0_m2m3_noshield C=2.501e-12 A=1250       schematic: CL2_C CAP_MIM_2F0_M2M3_NOSHIELD C=2.5e-12 A=1250
+  元件 [相符]  layout: $79 cap_mim_2f0_m2m3_noshield C=2.501e-12 A=1250        schematic: CL3A_C CAP_MIM_2F0_M2M3_NOSHIELD C=2.5e-12 A=1250
+  元件 [相符]  layout: $80 cap_mim_2f0_m2m3_noshield C=2.501e-12 A=1250        schematic: CL3B_C CAP_MIM_2F0_M2M3_NOSHIELD C=2.5e-12 A=1250
+  元件 [相符]  layout: $119 cap_mim_2f0_m2m3_noshield C=2.501e-12 A=1250       schematic: CL5_C CAP_MIM_2F0_M2M3_NOSHIELD C=2.5e-12 A=1250
+  元件 [相符]  layout: $102 cap_mim_2f0_m2m3_noshield C=1.98e-11 A=9900        schematic: TOP_CVQ2 CAP_MIM_2F0_M2M3_NOSHIELD C=1.98e-11 A=9900
+  元件 [相符]  layout: $75 cap_mim_2f0_m2m3_noshield C=8.52e-11 A=4.26e+04     schematic: TOP_CDIQ1 CAP_MIM_2F0_M2M3_NOSHIELD C=8.52e-11 A=4.26e+04
+  元件 [相符]  layout: $114 cap_mim_2f0_m2m3_noshield C=7.92e-11 A=3.96e+04    schematic: DEC_VDDV0 CAP_MIM_2F0_M2M3_NOSHIELD C=7.92e-11 A=3.96e+04
+  元件 [相符]  layout: $6 diode_nd2ps_03v3 A=100                               schematic: TOP_RFN DIODE_ND2PS_03V3 A=100
+  元件 [相符]  layout: $7 diode_nd2ps_03v3 A=200                               schematic: TOP_IFPN DIODE_ND2PS_03V3 A=200
+  元件 [相符]  layout: $8 diode_nd2ps_03v3 A=200                               schematic: TOP_IFNN DIODE_ND2PS_03V3 A=200
+  元件 [相符]  layout: $3 diode_nd2ps_03v3 A=200                               schematic: TOP_Q_IFPN DIODE_ND2PS_03V3 A=200
+  元件 [相符]  layout: $9 diode_nd2ps_03v3 A=200                               schematic: TOP_Q_IFNN DIODE_ND2PS_03V3 A=200
+  元件 [相符]  layout: $1 diode_nd2ps_03v3 A=400                               schematic: TOP_LO1N DIODE_ND2PS_03V3 A=400
+  元件 [相符]  layout: $5 diode_nd2ps_03v3 A=100                               schematic: TOP_IBN DIODE_ND2PS_03V3 A=100
+  元件 [相符]  layout: $4 diode_nd2ps_03v3 A=20                                schematic: TOP_IBGN DIODE_ND2PS_03V3 A=20
+  元件 [相符]  layout: $2 diode_nd2ps_03v3 A=100                               schematic: TOP_VTN DIODE_ND2PS_03V3 A=100
+  元件 [相符]  layout: $11 diode_pd2nw_03v3 A=300                              schematic: TOP_RFP DIODE_PD2NW_03V3 A=300
+  元件 [相符]  layout: $15 diode_pd2nw_03v3 A=200                              schematic: TOP_IFPP DIODE_PD2NW_03V3 A=200
+  元件 [相符]  layout: $10 diode_pd2nw_03v3 A=200                              schematic: TOP_IFNP DIODE_PD2NW_03V3 A=200
+  元件 [相符]  layout: $14 diode_pd2nw_03v3 A=200                              schematic: TOP_Q_IFPP DIODE_PD2NW_03V3 A=200
+  元件 [相符]  layout: $13 diode_pd2nw_03v3 A=200                              schematic: TOP_Q_IFNP DIODE_PD2NW_03V3 A=200
+  元件 [相符]  layout: $17 diode_pd2nw_03v3 A=400                              schematic: TOP_LO1P DIODE_PD2NW_03V3 A=400
+  元件 [相符]  layout: $12 diode_pd2nw_03v3 A=100                              schematic: TOP_IBP DIODE_PD2NW_03V3 A=100
+  元件 [相符]  layout: $16 diode_pd2nw_03v3 A=20                               schematic: TOP_IBGP DIODE_PD2NW_03V3 A=20
+  元件 [相符]  layout: $18 diode_pd2nw_03v3 A=100                              schematic: TOP_VTP DIODE_PD2NW_03V3 A=100
+  元件 [相符]  layout: $132 nfet_03v3 L=0.28 W=5                               schematic: BIAS_MR1 NFET_03V3 L=0.28 W=5
+  元件 [相符]  layout: $131 nfet_03v3 L=0.28 W=5                               schematic: BIAS_MC NFET_03V3 L=0.28 W=5
+  元件 [相符]  layout: $125 nfet_03v3 L=1 W=4                                  schematic: BIAS_MR2 NFET_03V3 L=1 W=4
+  元件 [相符]  layout: $138 nfet_03v3 L=0.28 W=200                             schematic: LNA_M1 NFET_03V3 L=0.28 W=200
+  元件 [相符]  layout: $137 nfet_03v3 L=0.28 W=100                             schematic: LNA_M2 NFET_03V3 L=0.28 W=100
+  元件 [相符]  layout: $155 nfet_03v3 L=0.28 W=80                              schematic: MIXER_MRF1 NFET_03V3 L=0.28 W=80
+  元件 [相符]  layout: $154 nfet_03v3 L=0.28 W=80                              schematic: MIXER_MRF2 NFET_03V3 L=0.28 W=80
+  元件 [相符]  layout: $136 nfet_03v3 L=1 W=40                                 schematic: MIXER_MTMA NFET_03V3 L=1 W=40
+  元件 [相符]  layout: $135 nfet_03v3 L=1 W=40                                 schematic: MIXER_MTMB NFET_03V3 L=1 W=40
+  元件 [相符]  layout: $163 nfet_03v3 L=0.28 W=20                              schematic: MIXER_MLO1 NFET_03V3 L=0.28 W=20
+  元件 [相符]  layout: $161 nfet_03v3 L=0.28 W=20                              schematic: MIXER_MLO2 NFET_03V3 L=0.28 W=20
+  元件 [相符]  layout: $160 nfet_03v3 L=0.28 W=20                              schematic: MIXER_MLO3 NFET_03V3 L=0.28 W=20
+  元件 [相符]  layout: $162 nfet_03v3 L=0.28 W=20                              schematic: MIXER_MLO4 NFET_03V3 L=0.28 W=20
+  元件 [相符]  layout: $152 nfet_03v3 L=0.28 W=80                              schematic: QMIX_MRF1 NFET_03V3 L=0.28 W=80
+  元件 [相符]  layout: $153 nfet_03v3 L=0.28 W=80                              schematic: QMIX_MRF2 NFET_03V3 L=0.28 W=80
+  元件 [相符]  layout: $133 nfet_03v3 L=1 W=40                                 schematic: QMIX_MTMA NFET_03V3 L=1 W=40
+  元件 [相符]  layout: $134 nfet_03v3 L=1 W=40                                 schematic: QMIX_MTMB NFET_03V3 L=1 W=40
+  元件 [相符]  layout: $156 nfet_03v3 L=0.28 W=20                              schematic: QMIX_MLO1 NFET_03V3 L=0.28 W=20
+  元件 [相符]  layout: $158 nfet_03v3 L=0.28 W=20                              schematic: QMIX_MLO2 NFET_03V3 L=0.28 W=20
+  元件 [相符]  layout: $159 nfet_03v3 L=0.28 W=20                              schematic: QMIX_MLO3 NFET_03V3 L=0.28 W=20
+  元件 [相符]  layout: $157 nfet_03v3 L=0.28 W=20                              schematic: QMIX_MLO4 NFET_03V3 L=0.28 W=20
+  元件 [相符]  layout: $167 nfet_03v3 L=0.28 W=120                             schematic: VCO_MX1 NFET_03V3 L=0.28 W=120
+  元件 [相符]  layout: $201 nfet_03v3 L=1 W=180                                schematic: VCO_MTV NFET_03V3 L=1 W=180
+  元件 [相符]  layout: $202 nfet_03v3 L=0.5 W=480                              schematic: VCO_MV1 NFET_03V3 L=0.5 W=480
+  元件 [相符]  layout: $141 nfet_03v3 L=0.28 W=60                              schematic: LOBUF_MBP NFET_03V3 L=0.28 W=60
+  元件 [相符]  layout: $140 nfet_03v3 L=0.28 W=60                              schematic: LOBUF_MBN NFET_03V3 L=0.28 W=60
+  元件 [相符]  layout: $139 nfet_03v3 L=1 W=160                                schematic: LOBUF_MTB NFET_03V3 L=1 W=160
+  元件 [相符]  layout: $165 nfet_03v3 L=0.28 W=80                              schematic: ISO_MBP NFET_03V3 L=0.28 W=80
+  元件 [相符]  layout: $166 nfet_03v3 L=0.28 W=80                              schematic: ISO_MBN NFET_03V3 L=0.28 W=80
+  元件 [相符]  layout: $164 nfet_03v3 L=0.5 W=480                              schematic: ISO_MTB NFET_03V3 L=0.5 W=480
+  元件 [相符]  layout: $147 nfet_03v3 L=0.28 W=24                              schematic: I_MPP NFET_03V3 L=0.28 W=24
+  元件 [相符]  layout: $146 nfet_03v3 L=0.28 W=24                              schematic: I_MPN NFET_03V3 L=0.28 W=24
+  元件 [相符]  layout: $204 nfet_03v3 L=0.5 W=240                              schematic: I_MTP NFET_03V3 L=0.5 W=240
+  元件 [相符]  layout: $151 nfet_03v3 L=0.28 W=40                              schematic: I_MBP NFET_03V3 L=0.28 W=40
+  元件 [相符]  layout: $150 nfet_03v3 L=0.28 W=40                              schematic: I_MBN NFET_03V3 L=0.28 W=40
+  元件 [相符]  layout: $143 nfet_03v3 L=0.5 W=480                              schematic: I_MTB NFET_03V3 L=0.5 W=480
+  元件 [相符]  layout: $144 nfet_03v3 L=0.28 W=24                              schematic: Q_MPP NFET_03V3 L=0.28 W=24
+  元件 [相符]  layout: $145 nfet_03v3 L=0.28 W=24                              schematic: Q_MPN NFET_03V3 L=0.28 W=24
+  元件 [相符]  layout: $203 nfet_03v3 L=0.5 W=240                              schematic: Q_MTP NFET_03V3 L=0.5 W=240
+  元件 [相符]  layout: $149 nfet_03v3 L=0.28 W=40                              schematic: Q_MBP NFET_03V3 L=0.28 W=40
+  元件 [相符]  layout: $148 nfet_03v3 L=0.28 W=40                              schematic: Q_MBN NFET_03V3 L=0.28 W=40
+  元件 [相符]  layout: $142 nfet_03v3 L=0.5 W=480                              schematic: Q_MTB NFET_03V3 L=0.5 W=480
+  元件 [相符]  layout: $130 nfet_03v3 L=0.28 W=5                               schematic: BQ_MC NFET_03V3 L=0.28 W=5
+  元件 [相符]  layout: $121 nfet_03v3 L=0.5 W=8                                schematic: BQ_MQ1 NFET_03V3 L=0.5 W=8
+  元件 [相符]  layout: $197 nfet_03v3 L=0.28 W=5.6                             schematic: CL1_N1 NFET_03V3 L=0.28 W=5.6
+  元件 [相符]  layout: $177 nfet_03v3 L=0.28 W=33.6                            schematic: CL1_N2 NFET_03V3 L=0.28 W=33.6
+  元件 [相符]  layout: $187 nfet_03v3 L=0.28 W=200                             schematic: CL1_N3 NFET_03V3 L=0.28 W=200
+  元件 [相符]  layout: $206 nfet_03v3 L=0.28 W=2000                            schematic: CL1_BIG NFET_03V3 L=0.28 W=2000
+  元件 [相符]  layout: $200 nfet_03v3 L=0.28 W=5.6                             schematic: CL2_N1 NFET_03V3 L=0.28 W=5.6
+  元件 [相符]  layout: $180 nfet_03v3 L=0.28 W=33.6                            schematic: CL2_N2 NFET_03V3 L=0.28 W=33.6
+  元件 [相符]  layout: $190 nfet_03v3 L=0.28 W=200                             schematic: CL2_N3 NFET_03V3 L=0.28 W=200
+  元件 [相符]  layout: $209 nfet_03v3 L=0.28 W=2000                            schematic: CL2_BIG NFET_03V3 L=0.28 W=2000
+  元件 [相符]  layout: $196 nfet_03v3 L=0.28 W=5.6                             schematic: CL3A_N1 NFET_03V3 L=0.28 W=5.6
+  元件 [相符]  layout: $176 nfet_03v3 L=0.28 W=33.6                            schematic: CL3A_N2 NFET_03V3 L=0.28 W=33.6
+  元件 [相符]  layout: $186 nfet_03v3 L=0.28 W=200                             schematic: CL3A_N3 NFET_03V3 L=0.28 W=200
+  元件 [相符]  layout: $205 nfet_03v3 L=0.28 W=2000                            schematic: CL3A_BIG NFET_03V3 L=0.28 W=2000
+  元件 [相符]  layout: $198 nfet_03v3 L=0.28 W=5.6                             schematic: CL3B_N1 NFET_03V3 L=0.28 W=5.6
+  元件 [相符]  layout: $178 nfet_03v3 L=0.28 W=33.6                            schematic: CL3B_N2 NFET_03V3 L=0.28 W=33.6
+  元件 [相符]  layout: $189 nfet_03v3 L=0.28 W=200                             schematic: CL3B_N3 NFET_03V3 L=0.28 W=200
+  元件 [相符]  layout: $208 nfet_03v3 L=0.28 W=2000                            schematic: CL3B_BIG NFET_03V3 L=0.28 W=2000
+  元件 [相符]  layout: $199 nfet_03v3 L=0.28 W=5.6                             schematic: CL5_N1 NFET_03V3 L=0.28 W=5.6
+  元件 [相符]  layout: $179 nfet_03v3 L=0.28 W=33.6                            schematic: CL5_N2 NFET_03V3 L=0.28 W=33.6
+  元件 [相符]  layout: $188 nfet_03v3 L=0.28 W=200                             schematic: CL5_N3 NFET_03V3 L=0.28 W=200
+  元件 [相符]  layout: $207 nfet_03v3 L=0.28 W=2000                            schematic: CL5_BIG NFET_03V3 L=0.28 W=2000
+  元件 [相符]  layout: $129 nfet_03v3 L=0.28 W=1738                            schematic: DUM0 NFET_03V3 L=0.28 W=1738
+  元件 [相符]  layout: $120 nfet_03v3 L=0.5 W=648                              schematic: DUM1 NFET_03V3 L=0.5 W=648
+  元件 [相符]  layout: $124 nfet_03v3 L=1 W=188                                schematic: DUM2 NFET_03V3 L=1 W=188
+  元件 [相符]  layout: $128 pfet_03v3 L=1 W=10                                 schematic: BIAS_MP1 PFET_03V3 L=1 W=10
+  元件 [相符]  layout: $126 pfet_03v3 L=1 W=10                                 schematic: BIAS_MP2 PFET_03V3 L=1 W=10
+  元件 [相符]  layout: $127 pfet_03v3 L=1 W=10                                 schematic: BQ_MP1 PFET_03V3 L=1 W=10
+  元件 [相符]  layout: $123 pfet_03v3 L=1 W=10                                 schematic: BQ_MP2 PFET_03V3 L=1 W=10
+  元件 [相符]  layout: $193 pfet_03v3 L=0.28 W=11.2                            schematic: CL1_P1 PFET_03V3 L=0.28 W=11.2
+  元件 [相符]  layout: $171 pfet_03v3 L=0.28 W=67.2                            schematic: CL1_P2 PFET_03V3 L=0.28 W=67.2
+  元件 [相符]  layout: $183 pfet_03v3 L=0.28 W=400                             schematic: CL1_P3 PFET_03V3 L=0.28 W=400
+  元件 [相符]  layout: $194 pfet_03v3 L=0.28 W=11.2                            schematic: CL2_P1 PFET_03V3 L=0.28 W=11.2
+  元件 [相符]  layout: $173 pfet_03v3 L=0.28 W=67.2                            schematic: CL2_P2 PFET_03V3 L=0.28 W=67.2
+  元件 [相符]  layout: $184 pfet_03v3 L=0.28 W=400                             schematic: CL2_P3 PFET_03V3 L=0.28 W=400
+  元件 [相符]  layout: $191 pfet_03v3 L=0.28 W=11.2                            schematic: CL3A_P1 PFET_03V3 L=0.28 W=11.2
+  元件 [相符]  layout: $168 pfet_03v3 L=0.28 W=67.2                            schematic: CL3A_P2 PFET_03V3 L=0.28 W=67.2
+  元件 [相符]  layout: $181 pfet_03v3 L=0.28 W=400                             schematic: CL3A_P3 PFET_03V3 L=0.28 W=400
+  元件 [相符]  layout: $192 pfet_03v3 L=0.28 W=11.2                            schematic: CL3B_P1 PFET_03V3 L=0.28 W=11.2
+  元件 [相符]  layout: $170 pfet_03v3 L=0.28 W=67.2                            schematic: CL3B_P2 PFET_03V3 L=0.28 W=67.2
+  元件 [相符]  layout: $182 pfet_03v3 L=0.28 W=400                             schematic: CL3B_P3 PFET_03V3 L=0.28 W=400
+  元件 [相符]  layout: $195 pfet_03v3 L=0.28 W=11.2                            schematic: CL5_P1 PFET_03V3 L=0.28 W=11.2
+  元件 [相符]  layout: $174 pfet_03v3 L=0.28 W=67.2                            schematic: CL5_P2 PFET_03V3 L=0.28 W=67.2
+  元件 [相符]  layout: $185 pfet_03v3 L=0.28 W=400                             schematic: CL5_P3 PFET_03V3 L=0.28 W=400
+  元件 [相符]  layout: $172 pfet_03v3 L=0.28 W=136                             schematic: DUM3 PFET_03V3 L=0.28 W=136
+  元件 [相符]  layout: $169 pfet_03v3 L=0.28 W=136                             schematic: DUM4 PFET_03V3 L=0.28 W=136
+  元件 [相符]  layout: $175 pfet_03v3 L=0.28 W=68                              schematic: DUM5 PFET_03V3 L=0.28 W=68
+  元件 [相符]  layout: $122 pfet_03v3 L=1 W=80                                 schematic: DUM6 PFET_03V3 L=1 W=80
+  元件 [相符]  layout: $43 ppolyf_u_1k R=2.783e+04 L=27.83 W=1 A=27.83         schematic: BIAS_RDIV1 PPOLYF_U_1K R=2.783e+04 L=27.83 W=1 A=0
+  元件 [相符]  layout: $44 ppolyf_u_1k R=1.943e+04 L=19.43 W=1 A=19.43         schematic: BIAS_RDIV2 PPOLYF_U_1K R=1.943e+04 L=19.43 W=1 A=0
+  元件 [相符]  layout: $35 ppolyf_u_1k R=4.463e+04 L=44.63 W=1 A=44.63         schematic: BIAS_RDIV3 PPOLYF_U_1K R=4.463e+04 L=44.63 W=1 A=0
+  元件 [相符]  layout: $33 ppolyf_u_1k R=1802 L=2 W=1.11 A=2.22                schematic: BIAS_RVB PPOLYF_U_1K R=1802 L=2 W=1.11 A=0
+  元件 [相符]  layout: $64 ppolyf_u_1k R=9830 L=9.83 W=1 A=9.83                schematic: LNA_RBG PPOLYF_U_1K R=9830 L=9.83 W=1 A=0
+  元件 [相符]  layout: $39 ppolyf_u_1k R=4915 L=9.83 W=2 A=19.66               schematic: MIXER_RBP PPOLYF_U_1K R=4915 L=9.83 W=2 A=0
+  元件 [相符]  layout: $46 ppolyf_u_1k R=9830 L=9.83 W=1 A=9.83                schematic: MIXER_RBN PPOLYF_U_1K R=9830 L=9.83 W=1 A=0
+  元件 [相符]  layout: $45 ppolyf_u_1k R=71.79 L=2 W=27.86 A=55.72             schematic: MIXER_RDEG PPOLYF_U_1K R=71.79 L=2 W=27.86 A=0
+  元件 [相符]  layout: $52 ppolyf_u_1k R=9830 L=9.83 W=1 A=9.83                schematic: MIXER_RLP PPOLYF_U_1K R=9830 L=9.83 W=1 A=0
+  元件 [相符]  layout: $51 ppolyf_u_1k R=9830 L=9.83 W=1 A=9.83                schematic: MIXER_RLN PPOLYF_U_1K R=9830 L=9.83 W=1 A=0
+  元件 [相符]  layout: $57 ppolyf_u_1k R=896.9 L=2 W=2.23 A=4.46               schematic: MIXER_RLP1 PPOLYF_U_1K R=896.9 L=2 W=2.23 A=0
+  元件 [相符]  layout: $58 ppolyf_u_1k R=896.9 L=2 W=2.23 A=4.46               schematic: MIXER_RLN1 PPOLYF_U_1K R=896.9 L=2 W=2.23 A=0
+  元件 [相符]  layout: $40 ppolyf_u_1k R=9830 L=9.83 W=1 A=9.83                schematic: QMIX_RBN PPOLYF_U_1K R=9830 L=9.83 W=1 A=0
+  元件 [相符]  layout: $36 ppolyf_u_1k R=71.79 L=2 W=27.86 A=55.72             schematic: QMIX_RDEG PPOLYF_U_1K R=71.79 L=2 W=27.86 A=0
+  元件 [相符]  layout: $29 ppolyf_u_1k R=9830 L=9.83 W=1 A=9.83                schematic: QMIX_RLP PPOLYF_U_1K R=9830 L=9.83 W=1 A=0
+  元件 [相符]  layout: $34 ppolyf_u_1k R=9830 L=9.83 W=1 A=9.83                schematic: QMIX_RLN PPOLYF_U_1K R=9830 L=9.83 W=1 A=0
+  元件 [相符]  layout: $26 ppolyf_u_1k R=896.9 L=2 W=2.23 A=4.46               schematic: QMIX_RLP1 PPOLYF_U_1K R=896.9 L=2 W=2.23 A=0
+  元件 [相符]  layout: $27 ppolyf_u_1k R=896.9 L=2 W=2.23 A=4.46               schematic: QMIX_RLN1 PPOLYF_U_1K R=896.9 L=2 W=2.23 A=0
+  元件 [相符]  layout: $69 ppolyf_u_1k R=9830 L=9.83 W=1 A=9.83                schematic: LOBUF_RBBP PPOLYF_U_1K R=9830 L=9.83 W=1 A=0
+  元件 [相符]  layout: $68 ppolyf_u_1k R=9830 L=9.83 W=1 A=9.83                schematic: LOBUF_RBBN PPOLYF_U_1K R=9830 L=9.83 W=1 A=0
+  元件 [相符]  layout: $71 ppolyf_u_1k R=44.86 L=2 W=44.58 A=89.16             schematic: LOBUF_RDP PPOLYF_U_1K R=44.86 L=2 W=44.58 A=0
+  元件 [相符]  layout: $70 ppolyf_u_1k R=44.86 L=2 W=44.58 A=89.16             schematic: LOBUF_RDN PPOLYF_U_1K R=44.86 L=2 W=44.58 A=0
+  元件 [相符]  layout: $32 ppolyf_u_1k R=89.73 L=2 W=22.29 A=44.58             schematic: WILK_RISO PPOLYF_U_1K R=89.73 L=2 W=22.29 A=0
+  元件 [相符]  layout: $62 ppolyf_u_1k R=9830 L=9.83 W=1 A=9.83                schematic: ISO_RBBP PPOLYF_U_1K R=9830 L=9.83 W=1 A=0
+  元件 [相符]  layout: $63 ppolyf_u_1k R=9830 L=9.83 W=1 A=9.83                schematic: ISO_RBBN PPOLYF_U_1K R=9830 L=9.83 W=1 A=0
+  元件 [相符]  layout: $66 ppolyf_u_1k R=448.4 L=2 W=4.46 A=8.92               schematic: ISO_RDP PPOLYF_U_1K R=448.4 L=2 W=4.46 A=0
+  元件 [相符]  layout: $67 ppolyf_u_1k R=448.4 L=2 W=4.46 A=8.92               schematic: ISO_RDN PPOLYF_U_1K R=448.4 L=2 W=4.46 A=0
+  元件 [相符]  layout: $49 ppolyf_u_1k R=382.4 L=2 W=5.23 A=10.46              schematic: IQN_RIP PPOLYF_U_1K R=382.4 L=2 W=5.23 A=0
+  元件 [相符]  layout: $50 ppolyf_u_1k R=382.4 L=2 W=5.23 A=10.46              schematic: IQN_RIN PPOLYF_U_1K R=382.4 L=2 W=5.23 A=0
+  元件 [相符]  layout: $41 ppolyf_u_1k R=370.4 L=2 W=5.4 A=10.8                schematic: IQN_RQP PPOLYF_U_1K R=370.4 L=2 W=5.4 A=0
+  元件 [相符]  layout: $42 ppolyf_u_1k R=370.4 L=2 W=5.4 A=10.8                schematic: IQN_RQN PPOLYF_U_1K R=370.4 L=2 W=5.4 A=0
+  元件 [相符]  layout: $47 ppolyf_u_1k R=9830 L=9.83 W=1 A=9.83                schematic: I_RBBP PPOLYF_U_1K R=9830 L=9.83 W=1 A=0
+  元件 [相符]  layout: $48 ppolyf_u_1k R=9830 L=9.83 W=1 A=9.83                schematic: I_RBBN PPOLYF_U_1K R=9830 L=9.83 W=1 A=0
+  元件 [相符]  layout: $54 ppolyf_u_1k R=896.9 L=2 W=2.23 A=4.46               schematic: I_RPP PPOLYF_U_1K R=896.9 L=2 W=2.23 A=0
+  元件 [相符]  layout: $53 ppolyf_u_1k R=896.9 L=2 W=2.23 A=4.46               schematic: I_RPN PPOLYF_U_1K R=896.9 L=2 W=2.23 A=0
+  元件 [相符]  layout: $56 ppolyf_u_1k R=9830 L=9.83 W=1 A=9.83                schematic: I_RB2P PPOLYF_U_1K R=9830 L=9.83 W=1 A=0
+  元件 [相符]  layout: $55 ppolyf_u_1k R=9830 L=9.83 W=1 A=9.83                schematic: I_RB2N PPOLYF_U_1K R=9830 L=9.83 W=1 A=0
+  元件 [相符]  layout: $60 ppolyf_u_1k R=673.4 L=2 W=2.97 A=5.94               schematic: I_RDP PPOLYF_U_1K R=673.4 L=2 W=2.97 A=0
+  元件 [相符]  layout: $59 ppolyf_u_1k R=673.4 L=2 W=2.97 A=5.94               schematic: I_RDN PPOLYF_U_1K R=673.4 L=2 W=2.97 A=0
+  元件 [相符]  layout: $37 ppolyf_u_1k R=9830 L=9.83 W=1 A=9.83                schematic: Q_RBBP PPOLYF_U_1K R=9830 L=9.83 W=1 A=0
+  元件 [相符]  layout: $38 ppolyf_u_1k R=9830 L=9.83 W=1 A=9.83                schematic: Q_RBBN PPOLYF_U_1K R=9830 L=9.83 W=1 A=0
+  元件 [相符]  layout: $31 ppolyf_u_1k R=896.9 L=2 W=2.23 A=4.46               schematic: Q_RPP PPOLYF_U_1K R=896.9 L=2 W=2.23 A=0
+  元件 [相符]  layout: $30 ppolyf_u_1k R=896.9 L=2 W=2.23 A=4.46               schematic: Q_RPN PPOLYF_U_1K R=896.9 L=2 W=2.23 A=0
+  元件 [相符]  layout: $25 ppolyf_u_1k R=9830 L=9.83 W=1 A=9.83                schematic: Q_RB2P PPOLYF_U_1K R=9830 L=9.83 W=1 A=0
+  元件 [相符]  layout: $24 ppolyf_u_1k R=9830 L=9.83 W=1 A=9.83                schematic: Q_RB2N PPOLYF_U_1K R=9830 L=9.83 W=1 A=0
+  元件 [相符]  layout: $23 ppolyf_u_1k R=673.4 L=2 W=2.97 A=5.94               schematic: Q_RDP PPOLYF_U_1K R=673.4 L=2 W=2.97 A=0
+  元件 [相符]  layout: $22 ppolyf_u_1k R=673.4 L=2 W=2.97 A=5.94               schematic: Q_RDN PPOLYF_U_1K R=673.4 L=2 W=2.97 A=0
+  元件 [相符]  layout: $28 ppolyf_u_1k R=2.798e+05 L=279.9 W=1 A=279.9         schematic: CL1_R_4 PPOLYF_U_1K R=2.798e+05 L=279.8 W=1 A=0
+  元件 [相符]  layout: $72 ppolyf_u_1k R=2.798e+05 L=279.9 W=1 A=279.9         schematic: CL2_R_4 PPOLYF_U_1K R=2.798e+05 L=279.8 W=1 A=0
+  元件 [相符]  layout: $20 ppolyf_u_1k R=2.798e+05 L=279.9 W=1 A=279.9         schematic: CL3A_R_4 PPOLYF_U_1K R=2.798e+05 L=279.8 W=1 A=0
+  元件 [相符]  layout: $21 ppolyf_u_1k R=2.798e+05 L=279.9 W=1 A=279.9         schematic: CL3B_R_4 PPOLYF_U_1K R=2.798e+05 L=279.8 W=1 A=0
+  元件 [相符]  layout: $73 ppolyf_u_1k R=2.798e+05 L=279.9 W=1 A=279.9         schematic: CL5_R_4 PPOLYF_U_1K R=2.798e+05 L=279.8 W=1 A=0
+  元件 [相符]  layout: $19 ppolyf_u_1k R=448.4 L=2 W=4.46 A=8.92               schematic: TOP_RS PPOLYF_U_1K R=448.4 L=2 W=4.46 A=0
+  元件 [相符]  layout: $65 ppolyf_u_1k R=2.683e+04 L=26.83 W=1 A=26.83         schematic: TOP_RVQ1 PPOLYF_U_1K R=2.683e+04 L=26.83 W=1 A=0
+  元件 [相符]  layout: $61 ppolyf_u_1k R=2.523e+04 L=25.23 W=1 A=25.23         schematic: TOP_RVQ2 PPOLYF_U_1K R=2.523e+04 L=25.23 W=1 A=0
+  網路 [相符(警告)]  layout: c2_n1  schematic: CL1_N1
+  網路 [相符(警告)]  layout: c3a_n1  schematic: CL3A_N1
+  網路 [相符(警告)]  layout: c3b_n1  schematic: CL3B_N1
+  網路 [相符(警告)]  layout: cl_n1  schematic: CL2_N1

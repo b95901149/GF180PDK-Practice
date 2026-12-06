@@ -1,0 +1,240 @@
+{
+ "R_used": {
+  "vdd18": 0.121,
+  "vddv": 0.154,
+  "vdd33": 0.055,
+  "rfin": 0.041,
+  "vtune": 0.211,
+  "ifp": 0.221,
+  "ifn": 0.179,
+  "q_ifp": 0.129,
+  "q_ifn": 0.077,
+  "lo1": 0.035,
+  "lo2": 0.064,
+  "ibias": 0.298
+ },
+ "cases": [
+  {
+   "pad": "rfin",
+   "corner": "typical",
+   "vpad_pk": 4.822074,
+   "vg1_pk": 3.337771,
+   "vtap_pk": 2.639707,
+   "iclamp_pk": 1.319015,
+   "vclamp_pk": 2.613327,
+   "pol": 1,
+   "ld": 300,
+   "wbig": 4000
+  },
+  {
+   "pad": "rfin_neg",
+   "corner": "typical",
+   "vpad_pk": -4.157684,
+   "vg1_pk": -3.060732,
+   "pol": -1,
+   "ld": 100,
+   "wbig": 4000
+  },
+  {
+   "pad": "vdd18",
+   "corner": "typical",
+   "vpad_pk": 2.810751,
+   "vclamp_pk": 2.623568,
+   "iclamp_pk": 1.327176,
+   "wbig": 4000,
+   "r_pad_cl": 0.121,
+   "r_cl": 0.02,
+   "r_gnd": 0.1
+  },
+  {
+   "pad": "vddv",
+   "corner": "typical",
+   "vpad_pk": 4.372803,
+   "vclamp_pk": 4.142262,
+   "iclamp_pk": 1.324648,
+   "wbig": 2000,
+   "r_pad_cl": 0.154,
+   "r_cl": 0.02,
+   "r_gnd": 0.1
+  },
+  {
+   "pad": "vdd33",
+   "corner": "typical",
+   "vpad_pk": 2.723129,
+   "vclamp_pk": 2.623568,
+   "iclamp_pk": 1.327176,
+   "wbig": 4000,
+   "r_pad_cl": 0.055,
+   "r_cl": 0.02,
+   "r_gnd": 0.1
+  },
+  {
+   "pad": "ifp",
+   "corner": "typical",
+   "vpad_pk": 5.939731,
+   "vrail_pk": 3.421579,
+   "iclamp_pk": 1.327384
+  },
+  {
+   "pad": "ifn",
+   "corner": "typical",
+   "vpad_pk": 5.883984,
+   "vrail_pk": 3.365839,
+   "iclamp_pk": 1.327393
+  },
+  {
+   "pad": "q_ifp",
+   "corner": "typical",
+   "vpad_pk": 5.81761,
+   "vrail_pk": 3.299477,
+   "iclamp_pk": 1.327403
+  },
+  {
+   "pad": "q_ifn",
+   "corner": "typical",
+   "vpad_pk": 5.748595,
+   "vrail_pk": 3.230456,
+   "iclamp_pk": 1.32741
+  },
+  {
+   "pad": "lo1",
+   "corner": "typical",
+   "vpad_pk": 5.695423,
+   "vrail_pk": 3.174679,
+   "iclamp_pk": 1.327394
+  },
+  {
+   "pad": "lo2",
+   "corner": "typical",
+   "vpad_pk": 5.733916,
+   "vrail_pk": 3.213162,
+   "iclamp_pk": 1.327391
+  },
+  {
+   "pad": "vtune",
+   "corner": "typical",
+   "vpad_pk": 8.307996,
+   "vrail_pk": 4.629774,
+   "iclamp_pk": 1.226129
+  },
+  {
+   "pad": "ibias",
+   "corner": "typical",
+   "vpad_pk": 7.375134,
+   "vrail_pk": 3.513181,
+   "iclamp_pk": 1.321857,
+   "vgate_pk": 4.596899
+  },
+  {
+   "pad": "rfin",
+   "corner": "ss",
+   "vpad_pk": 5.254541,
+   "vg1_pk": 3.64364,
+   "vtap_pk": 2.963214,
+   "iclamp_pk": 1.317554,
+   "vclamp_pk": 2.933305,
+   "pol": 1,
+   "ld": 300,
+   "wbig": 4000
+  },
+  {
+   "pad": "rfin_neg",
+   "corner": "ss",
+   "vpad_pk": -4.460745,
+   "vg1_pk": -3.28177,
+   "pol": -1,
+   "ld": 100,
+   "wbig": 4000
+  },
+  {
+   "pad": "vdd18",
+   "corner": "ss",
+   "vpad_pk": 3.158454,
+   "vclamp_pk": 2.946383,
+   "iclamp_pk": 1.32673,
+   "wbig": 4000,
+   "r_pad_cl": 0.121,
+   "r_cl": 0.02,
+   "r_gnd": 0.1
+  },
+  {
+   "pad": "vddv",
+   "corner": "ss",
+   "vpad_pk": 4.905061,
+   "vclamp_pk": 4.643869,
+   "iclamp_pk": 1.32412,
+   "wbig": 2000,
+   "r_pad_cl": 0.154,
+   "r_cl": 0.02,
+   "r_gnd": 0.1
+  },
+  {
+   "pad": "vdd33",
+   "corner": "ss",
+   "vpad_pk": 3.059182,
+   "vclamp_pk": 2.946383,
+   "iclamp_pk": 1.32673,
+   "wbig": 4000,
+   "r_pad_cl": 0.055,
+   "r_cl": 0.02,
+   "r_gnd": 0.1
+  },
+  {
+   "pad": "ifp",
+   "corner": "ss",
+   "vpad_pk": 6.503758,
+   "vrail_pk": 3.849837,
+   "iclamp_pk": 1.326581
+  },
+  {
+   "pad": "ifn",
+   "corner": "ss",
+   "vpad_pk": 6.44089,
+   "vrail_pk": 3.786881,
+   "iclamp_pk": 1.326677
+  },
+  {
+   "pad": "q_ifp",
+   "corner": "ss",
+   "vpad_pk": 6.36591,
+   "vrail_pk": 3.711826,
+   "iclamp_pk": 1.326765
+  },
+  {
+   "pad": "q_ifn",
+   "corner": "ss",
+   "vpad_pk": 6.287937,
+   "vrail_pk": 3.633802,
+   "iclamp_pk": 1.326834
+  },
+  {
+   "pad": "lo1",
+   "corner": "ss",
+   "vpad_pk": 6.227863,
+   "vrail_pk": 3.57069,
+   "iclamp_pk": 1.326867
+  },
+  {
+   "pad": "lo2",
+   "corner": "ss",
+   "vpad_pk": 6.271328,
+   "vrail_pk": 3.614169,
+   "iclamp_pk": 1.326842
+  },
+  {
+   "pad": "vtune",
+   "corner": "ss",
+   "vpad_pk": 8.669457,
+   "vrail_pk": 4.929709,
+   "iclamp_pk": 1.142304
+  },
+  {
+   "pad": "ibias",
+   "corner": "ss",
+   "vpad_pk": 7.94074,
+   "vrail_pk": 3.884564,
+   "iclamp_pk": 1.289414,
+   "vgate_pk": 4.985133
+  }
+ ]
+}

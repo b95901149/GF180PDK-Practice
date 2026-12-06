@@ -1,0 +1,53 @@
+
+Note: No compatibility mode selected!
+
+
+Circuit: * clamp_rf_new_n_typical_l200_w2000
+
+Doing analysis at TEMP = 27.000000 and TNOM = 27.000000
+
+Using SPARSE 1.3 as Direct Linear Solver
+Note: Starting dynamic gmin stepping
+Warning: Dynamic gmin stepping failed
+Note: Starting true gmin stepping
+Warning: True gmin stepping failed
+Note: Starting source stepping
+Warning: source stepping failed
+Note: Transient op started
+Note: Transient op finished successfully
+
+Initial Transient Solution
+--------------------------
+
+Node                                   Voltage
+----                                   -------
+pad                                   0.210144
+k4                                    0.210144
+k5                                    0.210144
+p1                                -3.85053e-09
+k1                                    0.210144
+p2                                -4.19706e-09
+k2                                    0.210144
+p3                                 -4.4281e-09
+k3                                    0.210144
+p4                                -4.54362e-09
+p5                                -4.54362e-09
+p6                                 -4.4281e-09
+k6                                    0.210144
+p7                                -4.19706e-09
+k7                                    0.210144
+p8                                -3.85053e-09
+k8                                    0.210144
+pg                                -3.08042e-09
+vtap                                       1.8
+n1                                -6.77322e-06
+g1m                                7.54281e-06
+g1                                 6.94684e-06
+lg#branch                          9.69053e-08
+vv#branch                         -2.66462e-08
+
+
+No. of Data Rows : 20317
+vpad_pk             =  -2.792638e+00 at=  1.000500e-08
+vg1_pk              =  -2.067226e+00 at=  1.003500e-08
+ngspice-45.2 done

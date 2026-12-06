@@ -1,0 +1,80 @@
+rf done 52
+supply done 68
+Traceback (most recent call last):
+  File "/mnt/d/cursor/openPDK/docs/rx5g_v8_tutorial/tools/esd_plan.py", line 262, in <module>
+    out[key] = fn(ex)
+               ~~^^^^
+  File "/mnt/d/cursor/openPDK/docs/rx5g_v8_tutorial/tools/esd_plan.py", line 225, in signal_all
+    return list(ex.map(lambda f: f(), jobs))
+  File "/usr/lib/python3.14/concurrent/futures/_base.py", line 639, in result_iterator
+    yield _result_or_cancel(fs.pop())
+          ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "/usr/lib/python3.14/concurrent/futures/_base.py", line 311, in _result_or_cancel
+    return fut.result(timeout)
+           ~~~~~~~~~~^^^^^^^^^
+  File "/usr/lib/python3.14/concurrent/futures/_base.py", line 450, in result
+    return self.__get_result()
+           ~~~~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.14/concurrent/futures/_base.py", line 395, in __get_result
+    raise self._exception
+  File "/usr/lib/python3.14/concurrent/futures/thread.py", line 86, in run
+    result = ctx.run(self.task)
+  File "/usr/lib/python3.14/concurrent/futures/thread.py", line 73, in run
+    return fn(*args, **kwargs)
+  File "/mnt/d/cursor/openPDK/docs/rx5g_v8_tutorial/tools/esd_plan.py", line 225, in <lambda>
+    return list(ex.map(lambda f: f(), jobs))
+                                 ~^^
+  File "/mnt/d/cursor/openPDK/docs/rx5g_v8_tutorial/tools/esd_plan.py", line 222, in <lambda>
+    jobs.append(lambda c=corner, ld=ld, rs=rs, rtr=rtr, ib=ib, ctl=ctl: signal_run(
+                                                                        ~~~~~~~~~~^
+        f"sig_ib_{c}_L{ld}_Rs{rs}_R{rtr}", signal_case("ib", c, ld, wclamp, rtr, ib), ctl, c,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        dict(pad="ibias", corner=c, ld=ld, rs=rs, r_trunk=rtr, wclamp=wclamp)))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/cursor/openPDK/docs/rx5g_v8_tutorial/tools/esd_plan.py", line 188, in signal_run
+    r = T.run(nm, NL.join(L), NL.join(ctl), corner)
+  File "/mnt/d/cursor/openPDK/docs/rx5g_v8_tutorial/tools/clamp_tb.py", line 78, in run
+    raise RuntimeError(f"ngspice failed for {name}:" + NL + out[-2500:])
+RuntimeError: ngspice failed for sig_ib_typical_L100_Rs0_R0.5:
+
+Note: No compatibility mode selected!
+
+
+Circuit: * clamp_sig_ib_typical_l100_rs0_r0.5
+
+Doing analysis at TEMP = 27.000000 and TNOM = 27.000000
+
+Using SPARSE 1.3 as Direct Linear Solver
+
+Initial Transient Solution
+--------------------------
+
+Node                                   Voltage
+----                                   -------
+pad                               -3.35635e-15
+rail                              -6.69563e-15
+vtap                              -6.69563e-15
+vc                                -6.69563e-15
+vcs                               -6.69563e-15
+xclamp.xr.11                      -6.69563e-15
+cg                                 6.75503e-28
+xclamp.xr.21                      -6.69563e-15
+xclamp.a                          -6.69563e-15
+xclamp.n1                         -1.58413e-15
+xclamp.n2                         -9.08014e-16
+xclamp.n3                         -2.64725e-14
+gate                              -3.35635e-15
+vsns#branch                        6.75503e-27
+
+
+No. of Data Rows : 20288
+vpad_pk             =  8.235150e+00 at=  1.027500e-08
+vrail_pk            =  4.978090e+00 at=  1.037500e-08
+iclamp_pk           =  1.224282e+00 at=  1.042500e-08
+vgate_pk            =  8.232937e+00 at=  1.027500e-08
+
+Error: measure  igate_pk  max(TRIG) : no such vector as 'i(dg1)'
+ meas tran igate_pk max i(dg1) failed!
+
+ngspice-45.2 done
+

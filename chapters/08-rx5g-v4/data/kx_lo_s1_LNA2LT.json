@@ -1,0 +1,26 @@
+{
+ "scale": 1.0,
+ "pairs": "LT1-LG,LT1-LD,LT2-LG,LT2-LS,LT2-LD,LG-LT1",
+ "corner": "typical",
+ "temp": 27.0,
+ "f_osc_GHz": 3.582670766959828,
+ "coils": [
+  "LD",
+  "LF",
+  "LG",
+  "LS",
+  "LT1",
+  "LT2",
+  "LWB",
+  "LWC"
+ ],
+ "p_lo1_dBm": -19.226104429155644,
+ "h2_lo1_dBc": -28.75584192559468,
+ "p_lo2_dBm": -19.226104429155644,
+ "h2_lo2_dBc": -28.75584192559468,
+ "p_rfin_dBm": -33.263361512287084,
+ "h2_rfin_dBc": -56.44372746623992,
+ "dA_dB": 0.0,
+ "dphi_deg": -0.0,
+ "lo_leak_rfin_dBm": -33.263361512287084
+}

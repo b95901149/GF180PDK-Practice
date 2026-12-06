@@ -1,0 +1,155 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><title>第八章（延伸實戰）：RX-5G v4——I/Q 混頻器、ESD 收尾、電感互耦、DRC 全清與密度填充</title><style>
+@page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+body { font-family: "Microsoft JhengHei", "Noto Sans CJK TC", sans-serif; font-size: 10.5pt; line-height: 1.6; color: #222; }
+h1 { font-size: 19pt; border-bottom: 3px solid #1f5f99; padding-bottom: 4px; color: #1f5f99; }
+h2 { font-size: 15pt; color: #1f5f99; border-bottom: 1px solid #ccd; padding-bottom: 2px; margin-top: 22px; page-break-after: avoid; }
+h3 { font-size: 12pt; color: #333; margin-top: 14px; page-break-after: avoid; }
+code { font-family: Consolas, "DejaVu Sans Mono", monospace; background: #f2f4f7; padding: 0 3px; border-radius: 3px; font-size: 9.5pt; }
+pre { background: #f5f7fa; border: 1px solid #dde3ea; border-left: 4px solid #1f5f99; padding: 8px 10px; font-size: 9pt; line-height: 1.4; white-space: pre-wrap; page-break-inside: avoid; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; margin: 8px 0; font-size: 9.5pt; page-break-inside: avoid; }
+th, td { border: 1px solid #c8d0da; padding: 3px 8px; vertical-align: top; }
+th { background: #e8eef5; }
+img { max-width: 100%; max-height: 105mm; display: block; margin: 8px auto 2px auto; border: 1px solid #ccc; box-shadow: 0 1px 4px rgba(0,0,0,.15); }
+.cap { text-align: center; font-size: 9pt; color: #555; margin-bottom: 10px; }
+.fig { page-break-inside: avoid; }
+blockquote { border-left: 4px solid #e0a800; background: #fff8e1; margin: 8px 0; padding: 6px 10px; }
+hr { border: none; border-top: 1px solid #ccd; margin: 18px 0; }
+</style></head><body><h1>第八章（延伸實戰）：RX-5G v4——I/Q 混頻器、ESD 收尾、電感互耦、DRC 全清與密度填充</h1>
+<p>第七章結束時留下六個題目（第七章第 8 節）。這一章把它們<b>一次做完</b>，做成 <b>v4</b>：</p>
+<ul><li>把單一混頻器改成 I/Q 兩路，讓接收機可以做鏡像抑制。</li><li>每一顆焊墊都有放電路徑，並重畫 RF 焊墊的二極體。</li><li>算出八顆電感之間的互感，依結果重新規劃平面。</li><li>DRC 全部清掉，包含開槽規則，並加上密度填充，做出「可以送去流片」樣子的最終 GDS。</li><li>重新驗證系統雜訊指數（NF），並更正第六章的一個錯誤結論。</li></ul>
+<p>篇幅比前幾章長，因為這一章的目標是<b>章末不留開放題目</b>。真的沒做到的，第 9 節逐條列出原因與做法；最終驗證與流片流程留給第九章。</p>
+<table><tr><th>#</th><th>題目</th><th>結果</th></tr><tr><td>C</td><td>I/Q 混頻器</td><td>15/15 角落鎖定；typical 轉換增益 25.84／26.12 dB ✔；typical 鏡像抑制比（IRR）36.3 dB ✔；角落最差 19.7 dB ✘（單級 RC-CR 的極限＋走線寄生）</td></tr><tr><td>A／B</td><td>ESD</td><td>20 顆焊墊全部有放電路徑；RF 焊墊 HBM 峰值 <b>8.88 → 4.82 V</b> ✔；LNA 閘極 3.34 V ✔；IF／LO 焊墊的 MIM 在 ss 角落 6.2–6.5 V（列為代工確認項）</td></tr><tr><td>D</td><td>電感互耦</td><td>自己寫的部分電感萃取工具；最大的 LS–LT1 <b>0.044 → 0.0095</b>；RF 焊墊 LO 洩漏 <b>−24.9 → −36.6 dBm</b> ✔</td></tr><tr><td>E</td><td>DRC 全清</td><td>主 DRC 660 條規則 <b>0 錯誤</b>（含 MSLOT）；Metal1–4 密度過關；MetalTop、COMP、Poly 需 waiver</td></tr><tr><td>F</td><td>系統 NF</td><td>新的暫態雜訊方法與 <code>.noise</code> 只差 0.02 dB；第六章「LNA 少算 1.31 dB」的結論<b>是錯的</b>（見第 6 節勘誤）</td></tr><tr><td>—</td><td>焊墊禁置區（讀者提問）</td><td>自訂規則：焊墊開窗外 20 µm 不放元件；20 顆焊墊 0 違規</td></tr></table>
+<p>晶粒從 1.99 mm² 長到 <b>3.23 mm²</b>（1900 × 1700 µm），多出來的主要是 I/Q 鏈、第二顆混頻器、ESD 元件和焊墊環。</p>
+<blockquote><p><b>本章的分工</b>（作者用 Claude Code 完成，作者本人只做審閱與決策）：</p>
+<ul><li>Opus 5.5：計畫、佈局、報告與網頁。</li><li>Fable 5.2（medium）：審核計畫書（16 項）與初版佈局（21 項）各一次。</li><li>Sonnet：I/Q 電路設計、互感萃取、ESD 預算、雜訊方法、補償與佈局後驗證。</li></ul>
+<p>計畫書與審核紀錄在 [PLAN_v8.md](PLAN_v8.md)，逐階段的數字在 [PROGRESS_v8.md](PROGRESS_v8.md)。</p></blockquote>
+<div class="fig"><img src="img/l_chip_v4_fill.png"><div class="cap">v4 最終佈局（含密度填充）</div></div>
+<hr>
+<h2>0. 開始之前</h2>
+<h3>0.1 工作副本與凍結基準</h3>
+<ul><li><code>/root/rx5g_ch8</code>：模擬用（電路值的唯一來源）。</li><li><code>/root/rx5g_ch8L</code>：佈局用。</li><li>v3.1 的 GDS 與資料<b>凍結</b>當對照組（<code>docs/rx5g_v7_tutorial/gds/rx5g_top_v31.gds</code>），本章每一個數字都和它並排。</li></ul>
+<h3>0.2 本章的工具（<code>tools/</code>）</h3>
+<table><tr><th>工具</th><th>用途</th></tr><tr><td><code>kx_geom.py</code>、<code>kextract.py</code></td><td>從 GDS 取出螺旋電感的線段，用 Neumann 公式算部分自感與互感，輸出 ngspice 的 <code>K</code> 元件</td></tr><tr><td><code>nf_full.py</code></td><td>暫態雜訊（TRNOISE 注入 + Welch 平均）算系統 NF</td></tr><tr><td><code>iq_chain.py</code>、<code>iq_corner.py</code>、<code>iq_corners.sh</code></td><td>I/Q 鏈的電路產生器與 15 角落批次（含走線寄生掛鉤）</td></tr><tr><td><code>layout_v4/layout_v4.py</code></td><td>v4 佈局產生器（沿用第七章 <code>layout_top_v31.py</code>，區塊可平移／鏡像）</td></tr><tr><td><code>layout_v4/verify_v4.sh</code></td><td>一鍵：建 GDS → LVS → 主 DRC → 焊墊禁置 → 標籤 → 焊墊到箝位電阻</td></tr><tr><td><code>layout_v4/rcheck.py</code></td><td>從 GDS 金屬建電阻網路，算「焊墊→箝位」電阻（本章新增，第 4.5 節）</td></tr><tr><td><code>layout_v4/keepout_check.py</code></td><td>焊墊禁置區檢查（第 7 節）</td></tr><tr><td><code>layout_v4/fill_v4.sh</code>、<code>fill_post.py</code></td><td>PDK 填充器 + 本章的禁填後處理</td></tr></table>
+<hr>
+<h2>1. 計畫與審核</h2>
+<p>計畫書先送 Fable 審核，16 項意見中最重要的四項：</p>
+<ol><li><b>6.5 V 是閘氧化層的假設，不是焊墊上限。</b> ESD 矩陣改成每一列寫「焊墊後面是什麼元件、它的限值」：閘極 6.5 V、接面 10.5／11 V、MIM 另列。</li><li><b>漏了 ibias 和 lo1／lo2。</b> ibias 直接接電流鏡閘極；lo1／lo2 直流浮接，HBM 會直接打在 MIM 上。</li><li><b>少看了 LD↔LG 回授、LT→LS 的 LO 洩漏、兩顆 LT 互耦移動 VCO 頻率。</b> 驗收加 LNA 穩定性（μ，1–8 GHz）與 RF 焊墊 LO 洩漏。</li><li><b>A、B、C 共用同一份平面規劃。</b> 所以順序是：先把電路定下來（C），再一次做平面規劃，k、HBM、填充都只在最終佈局上跑一次。</li></ol>
+<p>執行順序因此變成：第 1 階段四條線平行做分析（1a I/Q、1b 互感、1c 雜訊、1d ESD）→ 第 2 階段佈局 → 第 3 階段審核 → 第 4 階段修正與填充 → 第 5 階段佈局後驗證。</p>
+<hr>
+<h2>2. 題目 D：電感互耦（先做，因為它決定平面規劃）</h2>
+<h3>2.1 方法</h3>
+<p>GF180 沒有免費的 EM 求解器可用，本章用<b>部分電感法</b>：</p>
+<ul><li>從 GDS 把每顆螺旋電感拆成直線段（<code>kx_geom.py</code>）。</li><li>任兩段平行線的互感用 Neumann／Grover 公式算，加總成 8×8 的電感矩陣（<code>kextract.py matrix</code>）。</li><li>自感和 Wheeler 公式比，低 7–10.6%（LS 差最多），屬合理範圍。</li><li>轉成 ngspice 的 <code>K</code> 元件。子電路裡的電感可以用<b>平坦化名稱</b>直接在頂層耦合，例如 <code>K1 l.xlna.xlg.ls l.xvco.xlt1.ls 0.044</code>，不用改子電路。</li></ul>
+<p>限制：沒有算地平面渦流（會讓 k 變小），所以結果是<b>上限</b>。</p>
+<div class="fig"><img src="img/f_kmatrix_v31.png"><div class="cap">v3.1 互感矩陣</div></div>
+<h3>2.2 v3.1 的結果</h3>
+<table><tr><th>電感對</th><th>k</th><th>影響（typical）</th></tr><tr><td>LS–LT1</td><td>0.044</td><td>RF 焊墊 LO 洩漏 −85 → <b>−24.9 dBm</b></td></tr><tr><td>LWB–LWC</td><td>0.038</td><td>lo1／lo2 不平衡 0.79 dB／−10.9°</td></tr><tr><td>LWB–LF</td><td>0.025</td><td>同上</td></tr><tr><td>LD–LG</td><td>0.018</td><td>LNA μ 1.023 → 1.018，仍穩定</td></tr></table>
+<p>另外 VCO 頻率被拉低 21.9 MHz（調諧電容 CT 要 +1.2%）。</p>
+<p><b>結論</b>：LNA 的源極電感 LS 和 VCO 的諧振電感 LT1 太近，是 LO 洩漏的主因 → 平面規劃要把 VCO 整組搬走。</p>
+<h3>2.3 v4 的結果</h3>
+<p>v4 把 VCO、LO 緩衝、LPF、Wilkinson 整組平移到右側：</p>
+<table><tr><th>電感對</th><th>v3.1</th><th>v4</th></tr><tr><td>LS–LT1</td><td>0.0444</td><td><b>0.0095</b></td></tr><tr><td>LWB–LWC</td><td>0.0379</td><td>0.0379</td></tr><tr><td>LWB–LF</td><td>0.0247</td><td>0.0247</td></tr><tr><td>LD–LG</td><td>0.0182</td><td>0.0182</td></tr></table>
+<div class="fig"><img src="img/k_matrix_v4.png"><div class="cap">v4 互感矩陣</div></div>
+<p>LO 洩漏改善 11.7 dB（−36.6 dBm）。lo1／lo2 不平衡幾乎沒變（0.79 dB／−10.2°），因為 LT 和 LPF／Wilkinson 是整組一起搬的。審核指出：加地環也治不好，真正的解法是把諧振電感放在 Wilkinson 的鏡像軸上（第 9 節）。</p>
+<hr>
+<h2>3. 題目 C：I/Q 混頻器</h2>
+<h3>3.1 架構</h3>
+<pre><code>VCO → isobuf（隔離）→ RC-CR 移相 → iqbuf ─→ 混頻器 I → IF I（ifp／ifn）
+                                  └→ q_iqbuf → 混頻器 Q → IF Q（q_ifp／q_ifn）
+LNA ──────────────────────────────────────┘（兩顆混頻器共用 LNA 輸出）</code></pre>
+<ul><li><b>RC-CR</b>：I 路串 R、並 C（低通，−45°）；Q 路串 C、並 R（高通，+45°），兩路相差 90°。</li><li><b>緩衝器</b>：前級（差動對）＋輸出級，每路各一組，把 RC-CR 的小訊號放大成能推混頻器的 LO 擺幅。</li><li>IF 的 I／Q 各自出焊墊；鏡像抑制最後一步（多相濾波或數位 Hilbert 轉換）放在晶片外。</li></ul>
+<h3>3.2 第一輪：五項不過</h3>
+<p>第一版（R 379／357 Ω、C 100 fF）在 typical 很好（IRR 32.7 dB），但五項驗收沒過：</p>
+<table><tr><th>項目</th><th>結果</th><th>原因</th></tr><tr><td>ff/−40 °C 相位誤差</td><td>5.41°</td><td>大訊號效應（後來查出是前級的負載極點）</td></tr><tr><td>ss/85 °C LO 擺幅</td><td>0.71 V（目標 1.145）</td><td>和舊電路共用偏壓鏡，尾電流 −22%</td></tr><tr><td>typical Q 擺幅</td><td>差 3%</td><td>兩路負載不對稱</td></tr><tr><td>熱／慢角轉換增益</td><td>掉 2–4 dB</td><td>同擺幅</td></tr><tr><td>IIP3 最差角</td><td>−12.97 dBm</td><td><b>量法不同</b>（第 3.4 節）</td></tr></table>
+<h3>3.3 第二輪：查原因再改</h3>
+<ul><li><b>擺幅</b>：一開始以為是尾電流不夠。實驗：把所有尾電流加 33%，擺幅只多 15%。真正的原因是尾電流管進了三極區（Vov ≈ 0.55 V，Vds 只有 0.3 V）。→ 新增<b>獨立偏壓 <code>biasq</code></b>，尾管 L 改 0.5 µm 讓它回到飽和區。</li><li><b>相位</b>：RC-CR 本身在頻帶×R／MIM 製程變動下都 ≤ 1.5°。漂移來自<b>前級的負載極點</b>隨振幅和溫度移動。→ 前級電流加倍（3 mA）、負載電阻 1300 → 1000 Ω、差動對縮小。最差相位 5.41° → <b>2.33°</b>。</li><li>試過但不採用：β 倍增器（定 gm）偏壓——ff/85 °C 尾電流 +40%，負載電阻沒有餘裕，擺幅反而崩掉。</li></ul>
+<h3>3.4 IIP3：兩種量法差 3 dB</h3>
+<p>第七章文件寫的 −10.97 dBm 是用 <code>lin_tb</code>：理想 LO、一顆混頻器、沒有焊墊。本章另外做了<b>全鏈</b>量法：兩顆混頻器掛在同一個 LNA、真的 VCO 驅動、含焊墊與走線。</p>
+<table><tr><th>設計</th><th>lin_tb ff −40 °C</th><th>全鏈 ff −40 °C</th></tr><tr><td>v3.1</td><td>−10.97</td><td>−13.63</td></tr><tr><td>v4（R_DEG 100 Ω，第二輪）</td><td>−10.75</td><td>−12.49</td></tr></table>
+<p>同一個電路，兩種量法固定差約 3 dB。<b>v3.1 用全鏈量法也沒過 −11 dBm</b>，所以這不是 I/Q 改版造成的退步，而是「規格要用哪一種量法定義」的問題。本章兩種都報。</p>
+<h3>3.5 R_DEG 的取捨</h3>
+<p>混頻器的源極退化電阻 R_DEG 是增益和線性度的交換：</p>
+<table><tr><th>R_DEG</th><th>typical 增益</th><th>lin_tb IIP3（ff −40）</th><th>NF</th></tr><tr><td>180 Ω（v3.1）</td><td>不足</td><td>−8.55</td><td>7.08 dB</td></tr><tr><td>125 Ω</td><td>24.68 dB（差一點）</td><td>−9.98</td><td>6.51 dB</td></tr><tr><td>100 Ω</td><td>25.07 dB</td><td>−10.75</td><td>6.52 dB</td></tr></table>
+<p>第二輪選 100 Ω。佈局後又因為走線寄生降到 80 Ω（第 5.3 節）。</p>
+<hr>
+<h2>4. 題目 A、B：ESD 收尾</h2>
+<h3>4.1 ESD 矩陣</h3>
+<p>先把 v3.1 每一顆焊墊、每一個極性的放電路徑列成矩陣（從 <code>routes.json</code> 的實際走線自動算方塊數，不手填）。每一列寫清楚：焊墊後面接的是閘極、接面還是 MIM，各自的限值。</p>
+<h3>4.2 定案的尺寸</h3>
+<table><tr><th>焊墊</th><th>保護</th><th>依據</th></tr><tr><td>rfin</td><td>pd2nw 3×100 µm（兩側取出金屬）＋ nd2ps 100 µm；RF 端箝位 2000＋2000 µm</td><td>第七章峰值 9 V 的主因是 2.5 µm 細帶，改成兩側取出、疊層 ≥ 6／9 µm</td></tr><tr><td>vdd18、vddv、vdd33</td><td>各一顆就近 RC 箝位（2000／2000／4000 µm）</td><td>v3.1 的 vdd18 經 7 Ω 才到箝位</td></tr><tr><td>ibias</td><td>二極體 100 µm ＋ 500 Ω ＋ 閘極端 20 µm 二次對</td><td>閘極直接接焊墊</td></tr><tr><td>ifp／ifn／q_ifp／q_ifn、lo1／lo2</td><td>二極體 200 µm</td><td>直流浮接，HBM 打在 MIM</td></tr><tr><td>vtune</td><td>100 ＋ 100 µm</td><td>接變容器</td></tr></table>
+<p>RF 端多了約 182 fF（二極體）＋ 55 fF（焊墊金屬）。模擬確認：C_EX 維持 0.27 pF 就夠，S11 ≤ −10 dB、NF 多 0.18 dB。</p>
+<p>為了補 IF／LO 二極體的電容，負載電容跟著縮：CW 640 → 267 fF、CL 500 → 109 fF。</p>
+<h3>4.3 MIM 的 6 V 問題</h3>
+<p>IF 和 LO 焊墊上的 MIM 在 HBM 時會看到 6.2–6.5 V（ss），超過 MIM 的 <b>6 V 工作額定</b>。注意這是工作額定，不是崩潰電壓；開源 PDK 沒有給 MIM 的 ESD 短時耐壓。<b>列為第九章的代工確認項。</b></p>
+<h3>4.4 Fable 審核抓到的三個接線錯誤</h3>
+<p>初版佈局 LVS、DRC 全過，但審核用座標手算電阻，發現三處：</p>
+<table><tr><th>#</th><th>問題</th><th>修正前</th><th>修正後</th></tr><tr><td>1</td><td>vdd18 焊墊和它的 28 µm 金屬帶之間<b>差 7 µm 沒接上</b>，電流繞細線到箝位</td><td>1.94 Ω</td><td><b>0.12 Ω</b></td></tr><tr><td>2</td><td>vddv 到箝位只有 8 µm 的 Metal4；vtune 二極體走同一條線回流</td><td>2.55 Ω</td><td><b>0.15 Ω</b></td></tr><tr><td>3</td><td>I/Q 鏈的 vdd33 只有一根 6 µm 豎線，I／Q 兩路壓降不同</td><td>99 mV</td><td><b>35 mV</b></td></tr></table>
+<p>第 1 項是<b>第七章犯過的同一個錯</b>。教訓：LVS 只管「有沒有接」，不管「接得多粗」。</p>
+<h3>4.5 新增的自動檢查：焊墊到箝位電阻</h3>
+<p><code>rcheck.py</code> 直接從 GDS 的金屬建電阻網路（1–2 µm 格點，Metal1–4 0.09 Ω/□、MetalTop 0.04 Ω/□），解出每一顆焊墊到箝位的電阻，和 ESD 預算比。這一項加進 <code>verify_v4.sh</code>，12 條路徑全部在預算內。</p>
+<h3>4.6 佈局後 HBM（20 顆焊墊）</h3>
+<div class="fig"><img src="img/f_post_hbm.png"><div class="cap">HBM 各焊墊峰值</div></div>
+<table><tr><th>焊墊</th><th>v3.1</th><th>v4 typical／ss</th><th>限值</th><th>結果</th></tr><tr><td>rfin 焊墊</td><td>8.88／9.20 V</td><td>4.82／5.25 V</td><td>—</td><td>✔</td></tr><tr><td>rfin → LNA 閘極 g1</td><td>6.19／6.37 V</td><td>3.34／3.64 V</td><td>6.5 V</td><td>✔</td></tr><tr><td>vdd18／vddv／vdd33</td><td>—</td><td>2.81／4.37／2.72 V</td><td>6.5 V</td><td>✔</td></tr><tr><td>IF 四顆</td><td>6.81 V（計畫值）</td><td>5.75–5.94／≤ 6.50 V</td><td>接面 11 V；MIM 6 V</td><td>接面 ✔，MIM 見 4.3</td></tr><tr><td>lo1／lo2</td><td>6.81 V（計畫值）</td><td>5.70／6.27 V</td><td>同上</td><td>同上</td></tr><tr><td>vtune</td><td>8.46 V（計畫值）</td><td>8.31／8.67 V</td><td>10.5 V</td><td>✔</td></tr><tr><td>ibias（Rs 之後的閘極）</td><td>5.27 V（計畫值）</td><td>4.60／4.99 V</td><td>6.5 V</td><td>✔</td></tr></table>
+<hr>
+<h2>5. 佈局：平面規劃、走線寄生與補償</h2>
+<h3>5.1 平面規劃</h3>
+<div class="fig"><img src="img/l_floorplan_v4.png"><div class="cap">v4 平面規劃</div></div>
+<ul><li>20 顆焊墊排成一圈焊墊環，距晶粒邊 40 µm 預留密封環。</li><li>LNA／偏壓／混頻器 I 沿用 v3.1 的框；<b>混頻器 Q 是混頻器 I 對 I/Q 軸（y = 770 µm）的鏡像</b>，LNA 輸出在軸上 T 形分岔，兩支等長。</li><li>VCO、LO 緩衝、LPF、Wilkinson 整組右移（拉開 LS–LT1）。</li><li>Metal1 地平面改成<b>網格</b>（20 µm 孔、28 µm 間距），一次解決 MSLOT 開槽規則和多晶矽密度問題。</li></ul>
+<h3>5.2 走線寄生讓增益掉了 2 dB</h3>
+<p>佈局完成後，把實際走線的 R、L、C 加回 I/Q 鏈：</p>
+<table><tr><th>角落</th><th>LO 擺幅 前 → 後</th><th>轉換增益 前 → 後</th></tr><tr><td>typical</td><td>1.41 → 1.12 V</td><td>25.07 → <b>23.72 dB</b> ✘</td></tr><tr><td>ss 85 °C</td><td>0.93 → 0.69 V</td><td>18.68 → 14.58 dB</td></tr></table>
+<p>逐條把走線拿掉做實驗，找出最大的元兇：<b>緩衝器到混頻器閘極</b>的走線 i_op／i_on 長 692／410 µm（55／32 fF，還不等長），其次是 isobuf 到 RC-CR 的 520 µm。正確的擺法是：緩衝器直接放在各自的混頻器旁邊、isobuf 緊貼 RC-CR。這需要重排 Q 側的 IF 扇出和三條偏壓豎線，屬於平面規劃層級的改動。<b>作者決定本章不重排</b>，改用電路補償，並把它列為已知限制。</p>
+<h3>5.3 補償：問題其實不在 LO</h3>
+<p>直覺是「擺幅掉了就加大擺幅」。但把輸出負載 RDQ 從 500 掃到 950 Ω：擺幅 1.35 → 1.13 V，<b>增益始終是 23.9 dB</b>。擺幅超過約 1.1 V 之後混頻器已經飽和開關，增益跟擺幅無關。</p>
+<p>真正的原因在 RF 路徑：走線電容把 <b>LNA 汲極諧振</b>拉偏了，LNA 增益從 21.84 掉到 20.45 dB。所以補償改兩個值：</p>
+<ul><li>LNA 汲極微調電容 CD：0.10 → <b>0.065 pF</b>（把諧振拉回 3.6 GHz）</li><li>混頻器 R_DEG：100 → <b>80 Ω</b></li></ul>
+<p>typical 增益回到 25.08／25.33 dB，只多 0.2 mA。代價是線性度（第 8 節的 IIP3）。</p>
+<h3>5.4 密度填充</h3>
+<p>用 PDK 的 <code>fill_all.rb</code> 產生填充方塊，再用本章的 <code>fill_post.py</code> 刪掉碰到禁填區的方塊：</p>
+<ul><li>電感標記（IND_MK）外加 20 µm</li><li>焊墊外加 20 µm</li><li>MIM 上電極外加 2 µm</li><li>RF／LO 走線外加 10 µm</li><li>I/Q 區（x 800–1400、y 470–1070）只放<b>對 I/Q 軸鏡像成對</b>的填充，維持兩路對稱</li></ul>
+<p>填充浮接（不接地），保持階層（陣列），否則 DRC 跑不完。</p>
+<table><tr><th>層</th><th>下限</th><th>填充前</th><th>填充後</th><th>結果</th></tr><tr><td>Metal1</td><td>30%</td><td>37.9%</td><td>42.7%</td><td>✔</td></tr><tr><td>Metal2</td><td>30%</td><td>12.3%</td><td>32.4%</td><td>✔</td></tr><tr><td>Metal3</td><td>30%</td><td>12.1%</td><td>32.3%</td><td>✔</td></tr><tr><td>Metal4</td><td>30%</td><td>18.1%</td><td>36.4%</td><td>✔</td></tr><tr><td>Metal5／MetalTop</td><td>30%</td><td>12.7%</td><td>26.3%</td><td>waiver</td></tr><tr><td>COMP</td><td>25%</td><td>1.1%</td><td>19.0%</td><td>waiver</td></tr><tr><td>Poly2</td><td>14%</td><td>0.35%</td><td>3.1%</td><td>waiver</td></tr></table>
+<p>三項 waiver 的原因相同：八顆電感（每顆外加 20 µm）和大片被動元件占掉的面積，填充器放不進東西。這在 RF 晶片很常見，實際流片要跟代工廠申請 waiver（第九章）。</p>
+<p><b>實務提醒</b>：同一份主 DRC，未填充版跑 2.5–8 分鐘，<b>填充版跑了 5 小時</b>（18,102 秒），大部分時間花在通孔規則上。填充一定放在最後一步做，之後只改填充以外的東西就先在未填充版上驗。</p>
+<h3>5.5 最終版圖</h3>
+<div class="fig"><img src="img/l_chip_v4.png"><div class="cap">v4 未填充</div></div>
+<div class="fig"><img src="img/l_compare_v31_v4.png"><div class="cap">v3.1 與 v4 同比例對照</div></div>
+<table><tr><th>檢查</th><th>未填充</th><th>填充</th></tr><tr><td>LVS</td><td>相符 214／0</td><td>相符 214／0</td></tr><tr><td>主 DRC（660 條，含 MSLOT）</td><td>0</td><td>0</td></tr><tr><td>焊墊禁置區（20 µm）</td><td>0</td><td>0</td></tr><tr><td>標籤（101 網）</td><td>無短路／斷路</td><td>同</td></tr><tr><td>焊墊→箝位電阻（12 條）</td><td>全過</td><td>（填充浮接，不影響）</td></tr></table>
+<p>最終 GDS：<code>gds/rx5g_top_v4_fill.gds</code>；未填充版 <code>gds/rx5g_top_v4.gds</code>。</p>
+<hr>
+<h2>6. 題目 F：系統 NF 與第六章勘誤</h2>
+<h3>6.1 方法</h3>
+<p>ngspice 45 的 <code>.tran</code> <b>沒有元件雜訊</b>，只能靠 TRNOISE 源把每個元件的雜訊注入。<code>nf_full.py</code> 的做法：</p>
+<ul><li>每顆電晶體、電阻用 Norton 雜訊源注入（PSD 由 <code>.noise</code> 的工作點算出）。</li><li>10 ps 步長、8 個隨機種子，Welch 平均，除以精確的源雜訊 PSD。</li><li>驗證：LNA 單獨跑，暫態 NF 2.883 dB vs <code>.noise</code> 2.864 dB，差 0.02 dB ✔。</li></ul>
+<h3>6.2 第六章勘誤</h3>
+<p>第六章說「LNA 的雜訊少算了 1.31 dB」，<b>這個結論是錯的</b>：</p>
+<ol><li>那 1.31 dB 其實是<b>單次週期圖的隨機散布</b>：同一個估計器重跑多次，結果是 3.04 ± 1.91 dB。</li><li>第六章模擬量的是 F_SSB／(1+r) 這個比值，不能直接和 SSB 手算的 4.47 dB 比。</li><li>鏡像比 r 在 3.72 GHz（IF 120 MHz）量，偏低；在正確的 IF 下 r = 0.625，不是 0.469。</li></ol>
+<p>更正後，v3.1 的系統 SSB NF（typical、R_DEG 180 Ω）= <b>7.08 dB</b>，手算 6.99 dB，兩者一致。</p>
+<h3>6.3 v4</h3>
+<p>v4 用單混頻器代理電路（R_DEG 80 Ω、v4 ESD）算得 <b>6.05 dB</b>（typical）。I/Q 兩路完整系統的暫態雜訊還沒跑（第 9 節）。</p>
+<hr>
+<h2>7. 讀者提問：焊墊離元件那麼近，DRC 能過嗎？</h2>
+<p>讀者在第七章的版圖上圈出底排第三顆焊墊：它和上方的電容幾乎貼在一起。量測結果：</p>
+<ul><li>那顆是 <b>vdd33</b> 焊墊，上方是 vdd33 的去耦 MIM；焊墊的 Metal4 和電容上電極的 Metal4 是同一塊（同網路、刻意相連）。</li><li>MIM 上電極距焊墊的 Metal5 只有 <b>0.25 µm</b>，電容標記（CAP_MK）還蓋到焊墊角落約 4 µm。</li><li>主 DRC 在這裡 <b>0 錯誤</b>。PDK 另有一份 <code>cup.drc</code>（焊墊下電路），但只有 CUP.2／CUP.3 兩條線寬／間距規則。</li></ul>
+<p>所以<b>規則上能過，實務上不行</b>：打線和探針的應力會傷到緊貼在焊墊旁的 MIM 和主動元件。代工廠的正式焊墊單元通常自帶禁置區，開源 deck 沒有這條。</p>
+<p>v4 因此加了一條<b>自訂規則</b>：焊墊開窗外 20 µm 內，只允許焊墊自己的引線和 ESD 二極體。<code>keepout_check.py</code> 檢查，20 顆焊墊 0 違規（放大到 60 µm 自我測試會抓到 26,432 處，確認腳本真的會抓）。</p>
+<hr>
+<h2>8. v4 規格總表</h2>
+<div class="fig"><img src="img/f_post_corners.png"><div class="cap">15 角落增益與 IRR</div></div>
+<div class="fig"><img src="img/f_post_lna.png"><div class="cap">LNA S11 與 NF</div></div>
+<table><tr><th>項目</th><th>規格</th><th>v3.1</th><th>v4 typical</th><th>v4 最差角落</th><th>結果</th></tr><tr><td>晶粒面積</td><td>—</td><td>1.99 mm²</td><td>3.23 mm²</td><td>—</td><td>—</td></tr><tr><td>15 角落鎖定</td><td>15/15</td><td>15/15</td><td>鎖定</td><td>15/15（V_TUNE 0.59–1.11 V）</td><td>✔</td></tr><tr><td>轉換增益 I／Q</td><td>typical ≥ 25 dB</td><td>25.10</td><td><b>25.84／26.12</b></td><td>17.35（ss 85）</td><td>✔（typical）</td></tr><tr><td>LO 擺幅（差動峰值）</td><td>1.145 V</td><td>1.345</td><td>1.137／1.141</td><td>0.712（ss 85）</td><td>✘</td></tr><tr><td>I/Q 相位誤差</td><td>≤ 3°</td><td>—</td><td>0.24°</td><td>2.16°</td><td>✔</td></tr><tr><td>IRR 原始／校正</td><td>≥ 25 dB</td><td>—</td><td>36.3／34.4</td><td>22.2（ff 85）／19.7（ss 85）</td><td>✘（2/15 角落）</td></tr><tr><td>LNA S11（含 k）</td><td>≤ −10 dB</td><td>−10.66</td><td>−12.76</td><td>−9.66（ff）</td><td>✘（差 0.34 dB）</td></tr><tr><td>LNA NF（3.6 GHz）</td><td>比 v3.1 多 ≤ 0.2 dB</td><td>2.861</td><td>3.095（+0.234）</td><td>3.554（ss）</td><td>✘（差 0.03 dB）</td></tr><tr><td>LNA μ（1–8 GHz）</td><td>&gt; 1</td><td>1.037</td><td>1.032</td><td>1.031</td><td>✔</td></tr><tr><td>IIP3，lin_tb（理想 LO）</td><td>≥ −11 dBm</td><td>−10.97</td><td>−7.17</td><td>−9.94（ff −40）</td><td>✔</td></tr><tr><td>IIP3，全鏈</td><td>≥ −11 dBm</td><td>−13.63</td><td>−14.41</td><td>−18.50（fs −40）</td><td>✘</td></tr><tr><td>RF 焊墊 LO 洩漏</td><td>—</td><td>−24.9 dBm</td><td><b>−36.6 dBm</b></td><td>—</td><td>改善 11.7 dB</td></tr><tr><td>lo1／lo2 不平衡</td><td>—</td><td>0.79 dB／−10.9°</td><td>0.79 dB／−10.2°</td><td>—</td><td>未改善</td></tr><tr><td>HBM rfin 焊墊／g1</td><td>g1 ≤ 6.5 V</td><td>8.88／6.19 V</td><td><b>4.82／3.34 V</b></td><td>5.25／3.64 V（ss）</td><td>✔</td></tr><tr><td>HBM IF／LO 焊墊的 MIM</td><td>6 V（工作額定）</td><td>—</td><td>5.70–5.94 V</td><td>6.50 V（ss）</td><td>代工確認</td></tr><tr><td>系統 SSB NF</td><td>—</td><td>7.08 dB</td><td>6.05 dB（單混頻器代理）</td><td>—</td><td>參考</td></tr><tr><td>電流 VDD18／VDDV／VDD33</td><td>—</td><td>3.55／9.27／3.04 mA</td><td>3.5／9.3／31.5 mA</td><td>51.4 mA 合計（ff −40）</td><td>—</td></tr><tr><td>DRC／LVS</td><td>0</td><td>8 個 MSLOT</td><td>0／相符</td><td>—</td><td>✔</td></tr><tr><td>密度</td><td>各層下限</td><td>7 項不足</td><td>Metal1–4 過</td><td>MetalTop、COMP、Poly</td><td>waiver</td></tr></table>
+<hr>
+<h2>9. 沒有達標的項目：原因與做法</h2>
+<p>作者的原則是本章不留開放題目，所以每一項沒過的都寫清楚<b>為什麼、怎麼修、為什麼這一章不修</b>：</p>
+<table><tr><th>項目</th><th>原因</th><th>做法</th><th>本章不修的理由</th></tr><tr><td>角落 IRR（19.7 dB）</td><td>單級 RC-CR 的 RC 乘積隨製程 ±20%，I／Q 振幅比在 −2.4 到 +2.2 dB 之間擺；ss 85 又加上擺幅不足</td><td>二級多相網路，或晶片外數位校正</td><td>架構改版</td></tr><tr><td>ss 85 °C LO 擺幅</td><td>長走線電容＋慢角電流</td><td>緩衝器擺到混頻器旁（第 5.2 節），或多 12 mA</td><td>作者決定不重排平面</td></tr><tr><td>全鏈 IIP3</td><td>R_DEG 降到 80 Ω 換增益；兩顆混頻器共用 LNA</td><td>規格改用 lin_tb 定義，或 LNA 輸出加緩衝分開兩路</td><td>是規格定義問題，v3.1 同樣不過</td></tr><tr><td>LNA S11 ff（−9.66 dB）</td><td>互感使 ff 角落頻帶偏 0.5 dB</td><td>C_EX 微調或 L_G 少半圈</td><td>差 0.34 dB，第九章最終驗證一起調</td></tr><tr><td>LNA NF +0.234 dB</td><td>新 ESD 的 182 fF</td><td>同上</td><td>同上</td></tr><tr><td>lo1／lo2 不平衡</td><td>LT 與 Wilkinson 互耦</td><td>諧振電感放到 Wilkinson 鏡像軸上</td><td>平面重排</td></tr><tr><td>兩條 RF 走線（lnaout、bo）填充間距不足</td><td>標籤被判成電源網格</td><td>修標籤層、重跑填充</td><td>重跑要 5 小時 DRC</td></tr><tr><td>保護環、Metal3／4 地軌</td><td>審核建議（應做，非必修）</td><td>第九章</td><td>—</td></tr><tr><td>I/Q 完整系統 NF</td><td>雜訊工具的元件表是單混頻器版</td><td>擴充 <code>SYS_FETS</code></td><td>第九章</td></tr></table>
+<hr>
+<h2>10. 總結：這一章學到的事</h2>
+<ol><li><b>LVS 管「有沒有接」，不管「接得多粗」。</b> 同一個 vdd18 焊墊的錯誤犯了兩次，第二次才用 <code>rcheck.py</code> 自動化。</li><li><b>規則上能過 ≠ 實務上能做。</b> 焊墊禁置區、MIM 的 ESD 耐壓、密度 waiver 都是開源 deck 沒寫的東西。</li><li><b>佈局前過關、佈局後掉 2 dB 是常態。</b> 走線寄生要在平面規劃時就估，不是畫完才量。</li><li><b>先找原因再補償。</b> 增益掉了，直覺是加大 LO 擺幅，實際上是 LNA 諧振被拉偏。</li><li><b>同一個規格，不同量法差 3 dB。</b> 規格表一定要寫量法。</li><li><b>舊結論要重驗。</b> 第六章的 1.31 dB 是統計散布，不是物理現象。</li><li><b>填充放最後。</b> 填充後 DRC 從幾分鐘變成 5 小時。</li></ol>
+<hr>
+<h2>11. 第九章：最終驗證與流片流程</h2>
+<p>第九章用 v4 的最終設計，模擬一次完整的流片流程：</p>
+<ul><li>全部驗證重跑一次（含 Monte Carlo、I/Q 完整系統 NF）。</li><li>第 9 節表中可以小改的項目（S11、NF、保護環、地軌、填充間距）在這裡收掉。</li><li>流片清單：密封環、晶片邊緣、waiver 申請（密度）、代工確認項（MIM 的 ESD 耐壓）、GDS 交付格式、封裝與打線圖。</li></ul>
+<hr>
+<h2>附錄：資料與紀錄</h2>
+<ul><li>計畫與審核：[PLAN_v8.md](PLAN_v8.md)；逐階段紀錄：[PROGRESS_v8.md](PROGRESS_v8.md)</li><li>佈局決策與偏離：<code>data/layout_v4_notes.md</code>；佈局審核：<code>data/layout_v4_review.md</code></li><li>I/Q 設計三輪紀錄：<code>data/iq_summary.md</code></li><li>ESD：<code>data/esd_plan.md</code>、<code>data/esd_matrix_v31.*</code>、<code>data/post_v4_hbm.json</code></li><li>互感：<code>data/k_matrix_v31.json</code>、<code>data/k_matrix_v4.json</code></li><li>佈局後驗證：<code>data/post_v4_summary.md</code>、<code>data/post_v4.json</code></li><li>密度：<code>data/density_v4.md</code></li><li>檢查紀錄：<code>logs/</code>（LVS、DRC、禁置區、標籤、電阻）</li></ul></body></html>

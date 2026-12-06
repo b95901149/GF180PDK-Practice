@@ -1,0 +1,27 @@
+Traceback (most recent call last):
+  File "/mnt/d/cursor/openPDK/docs/rx5g_v8_tutorial/tools/iq_corner.py", line 150, in <module>
+    r1, _ = one(v1)
+            ~~~^^^^
+  File "/mnt/d/cursor/openPDK/docs/rx5g_v8_tutorial/tools/iq_corner.py", line 99, in one
+    r = sim_tones(vt, [(frf, PIN)], tag_of(vt, "1t"))
+  File "/mnt/d/cursor/openPDK/docs/rx5g_v8_tutorial/tools/iq_corner.py", line 55, in sim_tones
+    return system.tran(p, tones, name, pads=True, routes=routes, iq=IQ, save_extra=SAVE)
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/rx5g_ch8/projects/rx5g_student/system.py", line 145, in tran
+    log = run(name, body, ctl, timeout=7200)
+  File "/root/rx5g_ch8/projects/rx5g_student/sim.py", line 53, in run
+    raise RuntimeError(f"ngspice failed for {name}:\n{out[-3000:]}\n{proc.stderr[-2000:]}")
+RuntimeError: ngspice failed for c8_f3_1104_typical_27_0.7690_1t:
+
+Note: No compatibility mode selected!
+
+
+Circuit: * c8_f3_1104_typical_27_0.7690_1t
+
+Error on line 49 or its substitute:
+  r.xlna.xcd.r_leak xlna.d2_d2r 0 r=                     inf   tc1=    1.460000000000000e-05     tc2=   -5.550000000000000e-08     dtemp=    0.000000000000000e+00   
+  unknown parameter (inf) 
+    Simulation interrupted due to error!
+
+
+

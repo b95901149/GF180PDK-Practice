@@ -1,0 +1,122 @@
+{
+ "rf_nets_found": [
+  "bo",
+  "fo",
+  "g1",
+  "i_on",
+  "i_op",
+  "i_xn",
+  "i_xp",
+  "iso_n",
+  "iso_p",
+  "lnaout",
+  "lo1",
+  "lo2",
+  "n1",
+  "q_on",
+  "q_op",
+  "q_yn",
+  "q_yp",
+  "rfin",
+  "tn",
+  "tp"
+ ],
+ "rf_labels_excluded": [
+  "fo",
+  "g1",
+  "i_on",
+  "i_op",
+  "iso_p",
+  "lo1",
+  "lo2",
+  "n1",
+  "q_on",
+  "q_op",
+  "q_yp",
+  "rfin",
+  "tn",
+  "tp"
+ ],
+ "rf_labels_without_own_net": [
+  "bo",
+  "i_xn",
+  "i_xp",
+  "iso_n",
+  "lnaout",
+  "q_yn"
+ ],
+ "mesh_probes_ignored": [
+  "bo",
+  "fo",
+  "i_on",
+  "i_op",
+  "i_xn",
+  "i_xp",
+  "iso_n",
+  "iso_p",
+  "lnaout",
+  "lo1",
+  "lo2",
+  "q_on",
+  "q_op",
+  "q_yn",
+  "q_yp",
+  "rfin",
+  "tn",
+  "tp"
+ ],
+ "rf_metal_um2": 46248,
+ "exclusion_um2": 1112311,
+ "fill": "floating (not connected)",
+ "layers": {
+  "COMP_FILL": {
+   "squares_before": 39688,
+   "squares_after": 25252,
+   "removed": 14436,
+   "iq_mirror_pairs": 0,
+   "instances": 4582
+  },
+  "POLY2_FILL": {
+   "squares_before": 4335,
+   "squares_after": 3033,
+   "removed": 1302,
+   "iq_mirror_pairs": 0,
+   "instances": 1392
+  },
+  "METAL1_FILL": {
+   "squares_before": 99986,
+   "squares_after": 39238,
+   "removed": 65630,
+   "iq_mirror_pairs": 2441,
+   "instances": 20655
+  },
+  "METAL2_FILL": {
+   "squares_before": 254884,
+   "squares_after": 168269,
+   "removed": 108811,
+   "iq_mirror_pairs": 11098,
+   "instances": 56619
+  },
+  "METAL3_FILL": {
+   "squares_before": 253081,
+   "squares_after": 168682,
+   "removed": 106403,
+   "iq_mirror_pairs": 11002,
+   "instances": 56513
+  },
+  "METAL4_FILL": {
+   "squares_before": 205441,
+   "squares_after": 152821,
+   "removed": 72088,
+   "iq_mirror_pairs": 9734,
+   "instances": 57180
+  },
+  "METAL5_FILL": {
+   "squares_before": 143666,
+   "squares_after": 112245,
+   "removed": 46857,
+   "iq_mirror_pairs": 7718,
+   "instances": 23342
+  }
+ }
+}

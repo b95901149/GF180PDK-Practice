@@ -1,0 +1,301 @@
+* Extracted by KLayout with GF180MCU LVS runset on : 06/12/2026 11:15
+
+.SUBCKT rx5g_top gnd ifp ifn q_ifp q_ifn ibias vdd33 ibias_g lo1 vbq c3a_n1
++ c3b_n1 c3a_n2 c3b_n2 c3b_a c3a_a c3a_n3 c3b_n3 pgq q_op q_on q_bs vcmrf vbt
++ vb q_mn q_mp q_pn q_pp vcmiq q_lopi q_loni c2_a q_mx_n1 q_mx_n2 q_ps vcmlo
++ vdd18 q_tail q_gp q_gn c2_n3 q_yp q_yn q_rfn pg lnaout c2_n1 c2_n2 q_tailb
++ iso_p iso_n rfn tail tailb i_ps i_gp i_gn i_xp i_xn mx_n1 loni lopi mx_n2
++ i_op i_on i_pp i_pn i_bs i_mn i_mp n1 rfin iso_bs iso_gn iso_gp bs gp d1
++ cl_n3 gn vtail dn dp vddv cl_n2 cl_n1 cl_a vtune c5_n1 c5_n2 c5_a c5_n3
+D$1 gnd lo1 diode_nd2ps_03v3 A=400P P=808U
+D$4 gnd vtune diode_nd2ps_03v3 A=100P P=202U
+D$5 gnd q_ifp diode_nd2ps_03v3 A=200P P=404U
+D$6 gnd ibias_g diode_nd2ps_03v3 A=20P P=42U
+D$7 gnd ibias diode_nd2ps_03v3 A=100P P=202U
+D$8 gnd rfin diode_nd2ps_03v3 A=100P P=202U
+D$9 gnd ifp diode_nd2ps_03v3 A=200P P=404U
+D$11 gnd ifn diode_nd2ps_03v3 A=200P P=404U
+D$14 gnd q_ifn diode_nd2ps_03v3 A=200P P=404U
+D$17 ifn vdd33 diode_pd2nw_03v3 A=200P P=404U
+D$18 rfin vdd18 diode_pd2nw_03v3 A=300P P=606U
+D$19 ibias vdd33 diode_pd2nw_03v3 A=100P P=202U
+D$21 q_ifn vdd33 diode_pd2nw_03v3 A=200P P=404U
+D$22 q_ifp vdd33 diode_pd2nw_03v3 A=200P P=404U
+D$24 ifp vdd33 diode_pd2nw_03v3 A=200P P=404U
+D$26 ibias_g vdd33 diode_pd2nw_03v3 A=20P P=42U
+D$27 lo1 vdd33 diode_pd2nw_03v3 A=400P P=808U
+D$34 vtune vddv diode_pd2nw_03v3 A=100P P=202U
+R$35 ibias ibias_g gnd 448.430493274 ppolyf_u_1k L=2U W=4.46U
+R$44 vdd33 c3a_a gnd 279850 ppolyf_u_1k L=279.85U W=1U
+R$45 vdd33 c3b_a gnd 279850 ppolyf_u_1k L=279.85U W=1U
+R$46 q_on vdd33 gnd 673.400673401 ppolyf_u_1k L=2U W=2.97U
+R$47 q_op vdd33 gnd 673.400673401 ppolyf_u_1k L=2U W=2.97U
+R$48 q_mn vcmiq gnd 9830 ppolyf_u_1k L=9.83U W=1U
+R$49 q_mp vcmiq gnd 9830 ppolyf_u_1k L=9.83U W=1U
+R$50 vdd33 q_ifp gnd 896.860986547 ppolyf_u_1k L=2U W=2.23U
+R$51 vdd33 q_ifn gnd 896.860986547 ppolyf_u_1k L=2U W=2.23U
+R$56 c2_a vdd18 gnd 279850 ppolyf_u_1k L=279.85U W=1U
+R$57 q_lopi vcmlo gnd 9830 ppolyf_u_1k L=9.83U W=1U
+R$58 q_pn vdd33 gnd 896.860986547 ppolyf_u_1k L=2U W=2.23U
+R$59 q_pp vdd33 gnd 896.860986547 ppolyf_u_1k L=2U W=2.23U
+R$60 lo1 lo1 gnd 89.7263346792 ppolyf_u_1k L=2U W=22.29U
+R$61 ibias_g vb gnd 1801.8018018 ppolyf_u_1k L=2U W=1.11U
+R$62 q_loni vcmlo gnd 9830 ppolyf_u_1k L=9.83U W=1U
+R$63 gnd vcmrf gnd 44630 ppolyf_u_1k L=44.63U W=1U
+R$64 q_tail q_tailb gnd 71.7875089734 ppolyf_u_1k L=2U W=27.86U
+R$65 q_gp vcmiq gnd 9830 ppolyf_u_1k L=9.83U W=1U
+R$66 q_gn vcmiq gnd 9830 ppolyf_u_1k L=9.83U W=1U
+R$67 lnaout vcmrf gnd 4915 ppolyf_u_1k L=9.83U W=2U
+R$68 q_rfn vcmrf gnd 9830 ppolyf_u_1k L=9.83U W=1U
+R$69 vcmiq q_yp gnd 370.37037037 ppolyf_u_1k L=2U W=5.4U
+R$70 vcmiq q_yn gnd 370.37037037 ppolyf_u_1k L=2U W=5.4U
+R$71 vdd33 vcmlo gnd 27830 ppolyf_u_1k L=27.83U W=1U
+R$72 vcmrf vcmlo gnd 19430 ppolyf_u_1k L=19.43U W=1U
+R$73 tail tailb gnd 71.7875089734 ppolyf_u_1k L=2U W=27.86U
+R$75 vcmrf rfn gnd 9830 ppolyf_u_1k L=9.83U W=1U
+R$76 vcmiq i_gp gnd 9830 ppolyf_u_1k L=9.83U W=1U
+R$77 vcmiq i_gn gnd 9830 ppolyf_u_1k L=9.83U W=1U
+R$78 i_xp iso_p gnd 382.40917782 ppolyf_u_1k L=2U W=5.23U
+R$79 i_xn iso_n gnd 382.40917782 ppolyf_u_1k L=2U W=5.23U
+R$80 vcmlo loni gnd 9830 ppolyf_u_1k L=9.83U W=1U
+R$81 vcmlo lopi gnd 9830 ppolyf_u_1k L=9.83U W=1U
+R$82 i_pn vdd33 gnd 896.860986547 ppolyf_u_1k L=2U W=2.23U
+R$83 i_pp vdd33 gnd 896.860986547 ppolyf_u_1k L=2U W=2.23U
+R$84 vcmiq i_mn gnd 9830 ppolyf_u_1k L=9.83U W=1U
+R$85 vcmiq i_mp gnd 9830 ppolyf_u_1k L=9.83U W=1U
+R$86 ifp vdd33 gnd 896.860986547 ppolyf_u_1k L=2U W=2.23U
+R$87 ifn vdd33 gnd 896.860986547 ppolyf_u_1k L=2U W=2.23U
+R$88 i_on vdd33 gnd 673.400673401 ppolyf_u_1k L=2U W=2.97U
+R$89 i_op vdd33 gnd 673.400673401 ppolyf_u_1k L=2U W=2.97U
+R$90 gnd vcmiq gnd 25230 ppolyf_u_1k L=25.23U W=1U
+R$91 vcmiq iso_gp gnd 9830 ppolyf_u_1k L=9.83U W=1U
+R$92 vcmiq iso_gn gnd 9830 ppolyf_u_1k L=9.83U W=1U
+R$93 vb n1 gnd 9830 ppolyf_u_1k L=9.83U W=1U
+R$94 vcmiq vdd33 gnd 26830 ppolyf_u_1k L=26.83U W=1U
+R$95 iso_p vdd33 gnd 448.430493274 ppolyf_u_1k L=2U W=4.46U
+R$96 iso_n vdd33 gnd 448.430493274 ppolyf_u_1k L=2U W=4.46U
+R$97 vcmrf gn gnd 9830 ppolyf_u_1k L=9.83U W=1U
+R$98 vcmrf gp gnd 9830 ppolyf_u_1k L=9.83U W=1U
+R$99 dn vddv gnd 44.8631673396 ppolyf_u_1k L=2U W=44.58U
+R$100 dp vddv gnd 44.8631673396 ppolyf_u_1k L=2U W=44.58U
+R$105 vdd18 cl_a gnd 279850 ppolyf_u_1k L=279.85U W=1U
+R$109 c5_a vddv gnd 279850 ppolyf_u_1k L=279.85U W=1U
+C$111 gnd vbq 1.98005e-11 cap_mim_2f0_m2m3_noshield A=9900.25P P=398U
+C$112 gnd vdd33 8.52020516e-11 cap_mim_2f0_m2m3_noshield A=42601.0258P
++ P=1901.84U
+C$116 gnd vcmrf 1.98005e-11 cap_mim_2f0_m2m3_noshield A=9900.25P P=398U
+C$117 gnd vbt 1.98005e-11 cap_mim_2f0_m2m3_noshield A=9900.25P P=398U
+C$118 gnd vb 1.98005e-11 cap_mim_2f0_m2m3_noshield A=9900.25P P=398U
+C$120 gnd c3a_a 2.5006592e-12 cap_mim_2f0_m2m3_noshield A=1250.3296P P=141.44U
+C$121 gnd c3b_a 2.5006592e-12 cap_mim_2f0_m2m3_noshield A=1250.3296P P=141.44U
+C$122 q_mn q_pn 9.999392e-13 cap_mim_2f0_m2m3_noshield A=499.9696P P=89.44U
+C$123 q_mp q_pp 9.999392e-13 cap_mim_2f0_m2m3_noshield A=499.9696P P=89.44U
+C$124 gnd c2_a 2.5006592e-12 cap_mim_2f0_m2m3_noshield A=1250.3296P P=141.44U
+C$125 q_lopi q_op 9.999392e-13 cap_mim_2f0_m2m3_noshield A=499.9696P P=89.44U
+C$126 gnd q_ifp 1.089288e-13 cap_mim_2f0_m2m3_noshield A=54.4644P P=29.52U
+C$127 gnd q_ifn 1.089288e-13 cap_mim_2f0_m2m3_noshield A=54.4644P P=29.52U
+C$128 q_loni q_on 9.999392e-13 cap_mim_2f0_m2m3_noshield A=499.9696P P=89.44U
+C$129 gnd lo1 3.2147396e-12 cap_mim_2f0_m2m3_noshield A=1607.3698P P=343.34U
+C$131 gnd rfn 3.9997568e-12 cap_mim_2f0_m2m3_noshield A=1999.8784P P=178.88U
+C$132 gnd q_rfn 3.9997568e-12 cap_mim_2f0_m2m3_noshield A=1999.8784P P=178.88U
+C$133 q_gp q_yp 9.999392e-13 cap_mim_2f0_m2m3_noshield A=499.9696P P=89.44U
+C$134 q_gn q_yn 9.999392e-13 cap_mim_2f0_m2m3_noshield A=499.9696P P=89.44U
+C$135 q_yp iso_p 9.99698e-14 cap_mim_2f0_m2m3_noshield A=49.9849P P=28.28U
+C$136 q_yn iso_n 9.99698e-14 cap_mim_2f0_m2m3_noshield A=49.9849P P=28.28U
+C$138 gnd i_xp 9.99698e-14 cap_mim_2f0_m2m3_noshield A=49.9849P P=28.28U
+C$139 gnd vcmlo 1.98005e-11 cap_mim_2f0_m2m3_noshield A=9900.25P P=398U
+C$140 i_gp i_xp 9.999392e-13 cap_mim_2f0_m2m3_noshield A=499.9696P P=89.44U
+C$141 i_gn i_xn 9.999392e-13 cap_mim_2f0_m2m3_noshield A=499.9696P P=89.44U
+C$142 gnd i_xn 9.99698e-14 cap_mim_2f0_m2m3_noshield A=49.9849P P=28.28U
+C$144 lopi i_op 9.999392e-13 cap_mim_2f0_m2m3_noshield A=499.9696P P=89.44U
+C$145 loni i_on 9.999392e-13 cap_mim_2f0_m2m3_noshield A=499.9696P P=89.44U
+C$146 gnd vcmiq 1.98005e-11 cap_mim_2f0_m2m3_noshield A=9900.25P P=398U
+C$147 i_mn i_pn 9.999392e-13 cap_mim_2f0_m2m3_noshield A=499.9696P P=89.44U
+C$148 i_mp i_pp 9.999392e-13 cap_mim_2f0_m2m3_noshield A=499.9696P P=89.44U
+C$149 n1 rfin 3.0000258e-12 cap_mim_2f0_m2m3_noshield A=1500.0129P P=154.92U
+C$150 gnd ifp 1.089288e-13 cap_mim_2f0_m2m3_noshield A=54.4644P P=29.52U
+C$151 gnd ifn 1.089288e-13 cap_mim_2f0_m2m3_noshield A=54.4644P P=29.52U
+C$152 gnd n1 2.700488e-13 cap_mim_2f0_m2m3_noshield A=135.0244P P=46.48U
+C$154 iso_gp vddv 4.999122e-13 cap_mim_2f0_m2m3_noshield A=249.9561P P=63.24U
+C$155 iso_gn vddv 4.999122e-13 cap_mim_2f0_m2m3_noshield A=249.9561P P=63.24U
+C$156 gnd vdd18 8.62667912e-11 cap_mim_2f0_m2m3_noshield A=43133.3956P
++ P=1851.44U
+C$157 gp vddv 4.999122e-13 cap_mim_2f0_m2m3_noshield A=249.9561P P=63.24U
+C$159 lnaout vdd18 1.4002632e-12 cap_mim_2f0_m2m3_noshield A=700.1316P P=105.84U
+C$160 gnd vddv 7.9202e-11 cap_mim_2f0_m2m3_noshield A=39601P P=1592U
+C$163 vddv vddv 3.623432e-13 cap_mim_2f0_m2m3_noshield A=181.1716P P=53.84U
+C$164 gn vddv 4.999122e-13 cap_mim_2f0_m2m3_noshield A=249.9561P P=63.24U
+C$165 lo1 dp 1.9996488e-12 cap_mim_2f0_m2m3_noshield A=999.8244P P=126.48U
+C$166 gnd cl_a 2.5006592e-12 cap_mim_2f0_m2m3_noshield A=1250.3296P P=141.44U
+C$173 gnd c5_a 2.5006592e-12 cap_mim_2f0_m2m3_noshield A=1250.3296P P=141.44U
+M$174 gnd gnd gnd gnd nfet_03v3 L=0.5U W=648U AS=375.84P AD=375.84P PS=1386.48U
++ PD=1386.48U
+M$175 vbq vbq gnd gnd nfet_03v3 L=0.5U W=8U AS=3.52P AD=3.52P PS=13.76U
++ PD=13.76U
+M$178 vdd33 vdd33 vdd33 vdd33 pfet_03v3 L=1U W=80U AS=46.4P AD=46.4P PS=169.28U
++ PD=169.28U
+M$179 vbq pgq vdd33 vdd33 pfet_03v3 L=1U W=10U AS=6P AD=6P PS=21.2U PD=21.2U
+M$181 gnd gnd gnd gnd nfet_03v3 L=0.28U W=1738U AS=1268.74P AD=1268.74P
++ PS=3686.24U PD=3686.24U
+M$182 pgq ibias_g gnd gnd nfet_03v3 L=0.28U W=5U AS=3.75P AD=3.75P PS=11.5U
++ PD=11.5U
+M$185 pg ibias_g gnd gnd nfet_03v3 L=0.28U W=5U AS=3.75P AD=3.75P PS=11.5U
++ PD=11.5U
+M$188 ibias_g ibias_g gnd gnd nfet_03v3 L=0.28U W=5U AS=3.75P AD=3.75P PS=11.5U
++ PD=11.5U
+M$190 gnd gnd gnd gnd nfet_03v3 L=1U W=188U AS=109.04P AD=109.04P PS=399.2U
++ PD=399.2U
+M$191 vbt vbt gnd gnd nfet_03v3 L=1U W=4U AS=2.4P AD=2.4P PS=9.2U PD=9.2U
+M$194 vbt pg vdd33 vdd33 pfet_03v3 L=1U W=10U AS=6P AD=6P PS=21.2U PD=21.2U
+M$197 pgq pgq vdd33 vdd33 pfet_03v3 L=1U W=10U AS=6P AD=6P PS=21.2U PD=21.2U
+M$200 pg pg vdd33 vdd33 pfet_03v3 L=1U W=10U AS=6P AD=6P PS=21.2U PD=21.2U
+M$202 q_tail vbt gnd gnd nfet_03v3 L=1U W=40U AS=14.4P AD=14.4P PS=52.88U
++ PD=52.88U
+M$208 q_tailb vbt gnd gnd nfet_03v3 L=1U W=40U AS=14.4P AD=14.4P PS=52.88U
++ PD=52.88U
+M$214 tailb vbt gnd gnd nfet_03v3 L=1U W=40U AS=14.4P AD=14.4P PS=52.88U
++ PD=52.88U
+M$220 tail vbt gnd gnd nfet_03v3 L=1U W=40U AS=14.4P AD=14.4P PS=52.88U
++ PD=52.88U
+M$226 d1 n1 gnd gnd nfet_03v3 L=0.28U W=200U AS=92.4P AD=92.4P PS=238.48U
++ PD=238.48U
+M$250 vdd18 vdd18 d1 gnd nfet_03v3 L=0.28U W=100U AS=46.2P AD=46.2P PS=119.24U
++ PD=119.24U
+M$264 bs vbt gnd gnd nfet_03v3 L=1U W=160U AS=51.2P AD=51.2P PS=190.24U
++ PD=190.24U
+M$283 dn gn bs gnd nfet_03v3 L=0.28U W=60U AS=29P AD=29P PS=75.8U PD=75.8U
+M$291 dp gp bs gnd nfet_03v3 L=0.28U W=60U AS=29P AD=29P PS=75.8U PD=75.8U
+M$299 q_pn q_gp q_ps gnd nfet_03v3 L=0.28U W=24U AS=12.24P AD=12.24P PS=34.08U
++ PD=34.08U
+M$305 q_pp q_gn q_ps gnd nfet_03v3 L=0.28U W=24U AS=12.24P AD=12.24P PS=34.08U
++ PD=34.08U
+M$311 i_pp i_gn i_ps gnd nfet_03v3 L=0.28U W=24U AS=12.24P AD=12.24P PS=34.08U
++ PD=34.08U
+M$317 i_pn i_gp i_ps gnd nfet_03v3 L=0.28U W=24U AS=12.24P AD=12.24P PS=34.08U
++ PD=34.08U
+M$323 q_on q_mn q_bs gnd nfet_03v3 L=0.28U W=40U AS=20.4P AD=20.4P PS=54.08U
++ PD=54.08U
+M$329 q_op q_mp q_bs gnd nfet_03v3 L=0.28U W=40U AS=20.4P AD=20.4P PS=54.08U
++ PD=54.08U
+M$335 i_op i_mp i_bs gnd nfet_03v3 L=0.28U W=40U AS=20.4P AD=20.4P PS=54.08U
++ PD=54.08U
+M$341 i_on i_mn i_bs gnd nfet_03v3 L=0.28U W=40U AS=20.4P AD=20.4P PS=54.08U
++ PD=54.08U
+M$347 q_bs vbq gnd gnd nfet_03v3 L=0.5U W=480U AS=153.6P AD=153.6P PS=570.72U
++ PD=570.72U
+M$407 i_bs vbq gnd gnd nfet_03v3 L=0.5U W=480U AS=153.6P AD=153.6P PS=570.72U
++ PD=570.72U
+M$467 q_mx_n1 lnaout q_tail gnd nfet_03v3 L=0.28U W=80U AS=37.6P AD=37.6P
++ PS=97.52U PD=97.52U
+M$477 q_mx_n2 q_rfn q_tailb gnd nfet_03v3 L=0.28U W=80U AS=37.6P AD=37.6P
++ PS=97.52U PD=97.52U
+M$487 mx_n1 lnaout tail gnd nfet_03v3 L=0.28U W=80U AS=37.6P AD=37.6P PS=97.52U
++ PD=97.52U
+M$497 mx_n2 rfn tailb gnd nfet_03v3 L=0.28U W=80U AS=37.6P AD=37.6P PS=97.52U
++ PD=97.52U
+M$507 q_ifp q_lopi q_mx_n1 gnd nfet_03v3 L=0.28U W=20U AS=10.2P AD=10.2P
++ PS=29.08U PD=29.08U
+M$513 q_ifn q_loni q_mx_n1 gnd nfet_03v3 L=0.28U W=20U AS=10.2P AD=10.2P
++ PS=29.08U PD=29.08U
+M$519 q_ifn q_lopi q_mx_n2 gnd nfet_03v3 L=0.28U W=20U AS=10.2P AD=10.2P
++ PS=29.08U PD=29.08U
+M$525 q_ifp q_loni q_mx_n2 gnd nfet_03v3 L=0.28U W=20U AS=10.2P AD=10.2P
++ PS=29.08U PD=29.08U
+M$531 ifp lopi mx_n1 gnd nfet_03v3 L=0.28U W=20U AS=10.2P AD=10.2P PS=29.08U
++ PD=29.08U
+M$537 ifn lopi mx_n2 gnd nfet_03v3 L=0.28U W=20U AS=10.2P AD=10.2P PS=29.08U
++ PD=29.08U
+M$543 ifp loni mx_n2 gnd nfet_03v3 L=0.28U W=20U AS=10.2P AD=10.2P PS=29.08U
++ PD=29.08U
+M$549 ifn loni mx_n1 gnd nfet_03v3 L=0.28U W=20U AS=10.2P AD=10.2P PS=29.08U
++ PD=29.08U
+M$555 iso_bs vbq gnd gnd nfet_03v3 L=0.5U W=480U AS=153.6P AD=153.6P PS=570.72U
++ PD=570.72U
+M$615 iso_p iso_gp iso_bs gnd nfet_03v3 L=0.28U W=80U AS=37.6P AD=37.6P
++ PS=97.52U PD=97.52U
+M$625 iso_n iso_gn iso_bs gnd nfet_03v3 L=0.28U W=80U AS=37.6P AD=37.6P
++ PS=97.52U PD=97.52U
+M$635 vddv vddv vtail gnd nfet_03v3 L=0.28U W=120U AS=58P AD=58P PS=151.6U
++ PD=151.6U
+M$650 c3a_n2 c3a_n1 vdd33 vdd33 pfet_03v3 L=0.28U W=67.2U AS=31.584P AD=31.584P
++ PS=83.12U PD=83.12U
+M$658 vdd33 vdd33 vdd33 vdd33 pfet_03v3 L=0.28U W=136U AS=99.28P AD=99.28P
++ PS=289.52U PD=289.52U
+M$660 c3b_n2 c3b_n1 vdd33 vdd33 pfet_03v3 L=0.28U W=67.2U AS=31.584P AD=31.584P
++ PS=83.12U PD=83.12U
+M$670 c2_n2 c2_n1 vdd18 vdd18 pfet_03v3 L=0.28U W=67.2U AS=31.584P AD=31.584P
++ PS=83.12U PD=83.12U
+M$678 vdd18 vdd18 vdd18 vdd18 pfet_03v3 L=0.28U W=136U AS=99.28P AD=99.28P
++ PS=289.52U PD=289.52U
+M$680 cl_n2 cl_n1 vdd18 vdd18 pfet_03v3 L=0.28U W=67.2U AS=31.584P AD=31.584P
++ PS=83.12U PD=83.12U
+M$690 c5_n2 c5_n1 vddv vddv pfet_03v3 L=0.28U W=67.2U AS=31.584P AD=31.584P
++ PS=83.12U PD=83.12U
+M$698 vddv vddv vddv vddv pfet_03v3 L=0.28U W=68U AS=49.64P AD=49.64P
++ PS=144.76U PD=144.76U
+M$700 c3a_n2 c3a_n1 gnd gnd nfet_03v3 L=0.28U W=33.6U AS=17.136P AD=17.136P
++ PS=46.08U PD=46.08U
+M$706 c2_n2 c2_n1 gnd gnd nfet_03v3 L=0.28U W=33.6U AS=17.136P AD=17.136P
++ PS=46.08U PD=46.08U
+M$712 c3b_n2 c3b_n1 gnd gnd nfet_03v3 L=0.28U W=33.6U AS=17.136P AD=17.136P
++ PS=46.08U PD=46.08U
+M$718 c5_n2 c5_n1 gnd gnd nfet_03v3 L=0.28U W=33.6U AS=17.136P AD=17.136P
++ PS=46.08U PD=46.08U
+M$724 cl_n2 cl_n1 gnd gnd nfet_03v3 L=0.28U W=33.6U AS=17.136P AD=17.136P
++ PS=46.08U PD=46.08U
+M$731 c3a_n3 c3a_n2 vdd33 vdd33 pfet_03v3 L=0.28U W=400U AS=178.4P AD=178.4P
++ PS=437.84U PD=437.84U
+M$753 c3b_n3 c3b_n2 vdd33 vdd33 pfet_03v3 L=0.28U W=400U AS=178.4P AD=178.4P
++ PS=437.84U PD=437.84U
+M$775 c2_n3 c2_n2 vdd18 vdd18 pfet_03v3 L=0.28U W=400U AS=178.4P AD=178.4P
++ PS=437.84U PD=437.84U
+M$797 cl_n3 cl_n2 vdd18 vdd18 pfet_03v3 L=0.28U W=400U AS=178.4P AD=178.4P
++ PS=437.84U PD=437.84U
+M$819 c5_n3 c5_n2 vddv vddv pfet_03v3 L=0.28U W=400U AS=178.4P AD=178.4P
++ PS=437.84U PD=437.84U
+M$841 c3a_n3 c3a_n2 gnd gnd nfet_03v3 L=0.28U W=200U AS=89.2P AD=89.2P
++ PS=227.84U PD=227.84U
+M$863 c2_n3 c2_n2 gnd gnd nfet_03v3 L=0.28U W=200U AS=89.2P AD=89.2P PS=227.84U
++ PD=227.84U
+M$885 c3b_n3 c3b_n2 gnd gnd nfet_03v3 L=0.28U W=200U AS=89.2P AD=89.2P
++ PS=227.84U PD=227.84U
+M$907 c5_n3 c5_n2 gnd gnd nfet_03v3 L=0.28U W=200U AS=89.2P AD=89.2P PS=227.84U
++ PD=227.84U
+M$929 cl_n3 cl_n2 gnd gnd nfet_03v3 L=0.28U W=200U AS=89.2P AD=89.2P PS=227.84U
++ PD=227.84U
+M$951 c3a_n1 c3a_a vdd33 vdd33 pfet_03v3 L=0.28U W=11.2U AS=6.608P AD=6.608P
++ PS=19.16U PD=19.16U
+M$955 c3b_n1 c3b_a vdd33 vdd33 pfet_03v3 L=0.28U W=11.2U AS=6.608P AD=6.608P
++ PS=19.16U PD=19.16U
+M$959 c2_n1 c2_a vdd18 vdd18 pfet_03v3 L=0.28U W=11.2U AS=6.608P AD=6.608P
++ PS=19.16U PD=19.16U
+M$963 cl_n1 cl_a vdd18 vdd18 pfet_03v3 L=0.28U W=11.2U AS=6.608P AD=6.608P
++ PS=19.16U PD=19.16U
+M$967 c5_n1 c5_a vddv vddv pfet_03v3 L=0.28U W=11.2U AS=6.608P AD=6.608P
++ PS=19.16U PD=19.16U
+M$971 c3a_n1 c3a_a gnd gnd nfet_03v3 L=0.28U W=5.6U AS=4.2P AD=4.2P PS=12.7U
++ PD=12.7U
+M$974 c2_n1 c2_a gnd gnd nfet_03v3 L=0.28U W=5.6U AS=4.2P AD=4.2P PS=12.7U
++ PD=12.7U
+M$977 c5_n1 c5_a gnd gnd nfet_03v3 L=0.28U W=5.6U AS=4.2P AD=4.2P PS=12.7U
++ PD=12.7U
+M$980 c3b_n1 c3b_a gnd gnd nfet_03v3 L=0.28U W=5.6U AS=4.2P AD=4.2P PS=12.7U
++ PD=12.7U
+M$983 cl_n1 cl_a gnd gnd nfet_03v3 L=0.28U W=5.6U AS=4.2P AD=4.2P PS=12.7U
++ PD=12.7U
+M$985 vtail vbt gnd gnd nfet_03v3 L=1U W=180U AS=60P AD=60P PS=222U PD=222U
+M$1010 vtune vddv vtune gnd nfet_03v3 L=0.5U W=480U AS=153.6P AD=153.6P
++ PS=601.44U PD=601.44U
+M$1129 q_ps vbq gnd gnd nfet_03v3 L=0.5U W=240U AS=80P AD=80P PS=296U PD=296U
+M$1161 i_ps vbq gnd gnd nfet_03v3 L=0.5U W=240U AS=80P AD=80P PS=296U PD=296U
+M$1194 vdd33 c3a_n3 gnd gnd nfet_03v3 L=0.28U W=2000U AS=892P AD=892P
++ PS=2189.2U PD=2189.2U
+M$1216 vdd18 c2_n3 gnd gnd nfet_03v3 L=0.28U W=2000U AS=892P AD=892P PS=2189.2U
++ PD=2189.2U
+M$1348 vddv c5_n3 gnd gnd nfet_03v3 L=0.28U W=2000U AS=892P AD=892P PS=2189.2U
++ PD=2189.2U
+M$1480 vdd33 c3b_n3 gnd gnd nfet_03v3 L=0.28U W=2000U AS=892P AD=892P
++ PS=2189.2U PD=2189.2U
+M$1634 vdd18 cl_n3 gnd gnd nfet_03v3 L=0.28U W=2000U AS=892P AD=892P PS=2189.2U
++ PD=2189.2U
+.ENDS rx5g_top

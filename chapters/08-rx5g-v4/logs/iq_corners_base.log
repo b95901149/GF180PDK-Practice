@@ -1,0 +1,60 @@
+base ff         -40C VT=0.465 LO=3.5978 GHz CG_i= 28.39 LO diffpk=1.552 I=3.6/11.0/3.4
+base typical     85C VT=0.775 LO=3.5999 GHz CG_i= 22.68 LO diffpk=1.237 I=3.6/8.8/3.0
+base typical    -40C VT=0.645 LO=3.5998 GHz CG_i= 27.35 LO diffpk=1.450 I=3.5/9.9/3.1
+base typical     27C VT=0.715 LO=3.5993 GHz CG_i= 25.13 LO diffpk=1.344 I=3.6/9.3/3.0
+base ff          27C VT=0.545 LO=3.5987 GHz CG_i= 26.28 LO diffpk=1.440 I=3.7/10.4/3.3
+base ff          85C VT=0.615 LO=3.6004 GHz CG_i= 23.99 LO diffpk=1.335 I=3.8/10.0/3.3
+base typical     85C VT=0.787 LO=3.6057 GHz CG_i= 22.48 LO diffpk=1.241 I=3.6/8.8/3.0
+base ff         -40C VT=0.477 LO=3.6027 GHz CG_i= 28.26 LO diffpk=1.556 I=3.6/11.0/3.4
+base ff          85C VT=0.627 LO=3.6061 GHz CG_i= 23.83 LO diffpk=1.338 I=3.8/10.0/3.3
+base typical    -40C VT=0.657 LO=3.6050 GHz CG_i= 27.18 LO diffpk=1.454 I=3.5/9.9/3.1
+base ff          27C VT=0.557 LO=3.6040 GHz CG_i= 26.13 LO diffpk=1.443 I=3.7/10.4/3.3
+base typical     27C VT=0.727 LO=3.6048 GHz CG_i= 24.93 LO diffpk=1.348 I=3.6/9.3/3.0
+base ff         -40C VT=0.470 LO=3.6000 GHz CG_i= 28.33 LO diffpk=1.554 I=3.6/11.0/3.4
+base typical     85C VT=0.775 LO=3.6000 GHz CG_i= 22.68 LO diffpk=1.237 I=3.6/8.8/3.0
+base ff          85C VT=0.614 LO=3.6000 GHz CG_i= 24.00 LO diffpk=1.335 I=3.8/10.0/3.3
+base typical    -40C VT=0.645 LO=3.6000 GHz CG_i= 27.34 LO diffpk=1.450 I=3.5/9.9/3.1
+base typical     27C VT=0.717 LO=3.6000 GHz CG_i= 25.10 LO diffpk=1.345 I=3.6/9.3/3.0
+base ff          27C VT=0.548 LO=3.6000 GHz CG_i= 26.24 LO diffpk=1.441 I=3.7/10.4/3.3
+DONE {"flo": 3600000403.392, "fif": 100000403.392, "cg_i": 22.679, "g_lna": 22.646, "lo_diff_pk": 1.237, "lo_se_pk": 0.619, "lo_pk_v31def": 0.619, "i18": 0.004, "iv": 0.009, "i33": 0.003, "vt": 0.775, "locked": true, "tag": "base", "iq": false, "corner": "typical", "temp": 85.0, "iip3_dbm": -12.099, "iip3_hi_dbm": -9.32, "iip3_m35_dbm": -12.23, "im3_slope": 3.041}
+DONE {"flo": 3599995322.527, "fif": 99995322.527, "cg_i": 28.335, "g_lna": 25.196, "lo_diff_pk": 1.554, "lo_se_pk": 0.78, "lo_pk_v31def": 0.777, "i18": 0.004, "iv": 0.011, "i33": 0.003, "vt": 0.47, "locked": true, "tag": "base", "iq": false, "corner": "ff", "temp": -40.0, "iip3_dbm": -14.968, "iip3_hi_dbm": -13.632, "iip3_m35_dbm": -15.231, "im3_slope": 3.084}
+DONE {"flo": 3600000205.032, "fif": 100000205.032, "cg_i": 27.344, "g_lna": 25.113, "lo_diff_pk": 1.45, "lo_se_pk": 0.726, "lo_pk_v31def": 0.725, "i18": 0.003, "iv": 0.01, "i33": 0.003, "vt": 0.645, "locked": true, "tag": "base", "iq": false, "corner": "typical", "temp": -40.0, "iip3_dbm": -14.088, "iip3_hi_dbm": -12.595, "iip3_m35_dbm": -14.312, "im3_slope": 3.073}
+DONE {"flo": 3600001256.283, "fif": 100001256.283, "cg_i": 25.103, "g_lna": 23.766, "lo_diff_pk": 1.345, "lo_se_pk": 0.673, "lo_pk_v31def": 0.672, "i18": 0.004, "iv": 0.009, "i33": 0.003, "vt": 0.717, "locked": true, "tag": "base", "iq": false, "corner": "typical", "temp": 27.0, "iip3_dbm": -13.169, "iip3_hi_dbm": -10.757, "iip3_m35_dbm": -13.309, "im3_slope": 3.043}
+DONE {"flo": 3599996174.442, "fif": 99996174.442, "cg_i": 26.245, "g_lna": 24.085, "lo_diff_pk": 1.441, "lo_se_pk": 0.723, "lo_pk_v31def": 0.72, "i18": 0.004, "iv": 0.01, "i33": 0.003, "vt": 0.548, "locked": true, "tag": "base", "iq": false, "corner": "ff", "temp": 27.0, "iip3_dbm": -13.841, "iip3_hi_dbm": -11.811, "iip3_m35_dbm": -14.076, "im3_slope": 3.077}
+DONE {"flo": 3600001610.642, "fif": 100001610.642, "cg_i": 23.997, "g_lna": 23.16, "lo_diff_pk": 1.335, "lo_se_pk": 0.669, "lo_pk_v31def": 0.667, "i18": 0.004, "iv": 0.01, "i33": 0.003, "vt": 0.614, "locked": true, "tag": "base", "iq": false, "corner": "ff", "temp": 85.0, "iip3_dbm": -12.769, "iip3_hi_dbm": -10.301, "iip3_m35_dbm": -12.998, "im3_slope": 3.078}
+base ss          27C VT=0.915 LO=3.5985 GHz CG_i= 22.66 LO diffpk=1.269 I=3.4/8.1/2.8
+base ss          85C VT=0.980 LO=3.6000 GHz CG_i= 19.85 LO diffpk=1.145 I=3.5/7.6/2.7
+base ss         -40C VT=0.845 LO=3.6007 GHz CG_i= 25.15 LO diffpk=1.385 I=3.3/8.7/2.8
+base fs         -40C VT=0.680 LO=3.5993 GHz CG_i= 27.65 LO diffpk=1.451 I=3.6/10.2/3.1
+base fs          27C VT=0.745 LO=3.5982 GHz CG_i= 25.89 LO diffpk=1.359 I=3.7/9.7/3.1
+base fs          85C VT=0.805 LO=3.5998 GHz CG_i= 23.73 LO diffpk=1.268 I=3.7/9.3/3.1
+base ss          27C VT=0.927 LO=3.6021 GHz CG_i= 22.50 LO diffpk=1.273 I=3.4/8.1/2.8
+base ss          85C VT=0.992 LO=3.6032 GHz CG_i= 19.71 LO diffpk=1.148 I=3.5/7.6/2.7
+base ss         -40C VT=0.857 LO=3.6044 GHz CG_i= 24.99 LO diffpk=1.389 I=3.3/8.7/2.8
+base fs          85C VT=0.817 LO=3.6057 GHz CG_i= 23.54 LO diffpk=1.271 I=3.7/9.3/3.1
+base fs         -40C VT=0.692 LO=3.6045 GHz CG_i= 27.51 LO diffpk=1.454 I=3.6/10.2/3.1
+base fs          27C VT=0.757 LO=3.6038 GHz CG_i= 25.71 LO diffpk=1.361 I=3.7/9.7/3.1
+base ss          27C VT=0.920 LO=3.6000 GHz CG_i= 22.60 LO diffpk=1.271 I=3.4/8.1/2.8
+base ss          85C VT=0.980 LO=3.6000 GHz CG_i= 19.85 LO diffpk=1.145 I=3.5/7.6/2.7
+base ss         -40C VT=0.843 LO=3.6000 GHz CG_i= 25.18 LO diffpk=1.384 I=3.3/8.7/2.8
+base fs          85C VT=0.805 LO=3.6000 GHz CG_i= 23.72 LO diffpk=1.268 I=3.7/9.3/3.1
+base fs         -40C VT=0.682 LO=3.6000 GHz CG_i= 27.63 LO diffpk=1.451 I=3.6/10.2/3.1
+base fs          27C VT=0.749 LO=3.6000 GHz CG_i= 25.83 LO diffpk=1.359 I=3.7/9.7/3.1
+DONE {"flo": 3600014984.221, "fif": 100014984.221, "cg_i": 22.596, "g_lna": 22.232, "lo_diff_pk": 1.271, "lo_se_pk": 0.637, "lo_pk_v31def": 0.635, "i18": 0.003, "iv": 0.008, "i33": 0.003, "vt": 0.92, "locked": true, "tag": "base", "iq": false, "corner": "ss", "temp": 27.0, "iip3_dbm": -11.775, "iip3_hi_dbm": -8.824, "iip3_m35_dbm": -11.84, "im3_slope": 3.017}
+DONE {"flo": 3600001046.455, "fif": 100001046.455, "cg_i": 19.851, "g_lna": 20.951, "lo_diff_pk": 1.145, "lo_se_pk": 0.574, "lo_pk_v31def": 0.572, "i18": 0.003, "iv": 0.008, "i33": 0.003, "vt": 0.98, "locked": true, "tag": "base", "iq": false, "corner": "ss", "temp": 85.0, "iip3_dbm": -10.55, "iip3_hi_dbm": -7.487, "iip3_m35_dbm": -10.629, "im3_slope": 3.024}
+DONE {"flo": 3600000266.516, "fif": 100000266.516, "cg_i": 23.723, "g_lna": 23.37, "lo_diff_pk": 1.268, "lo_se_pk": 0.635, "lo_pk_v31def": 0.634, "i18": 0.004, "iv": 0.009, "i33": 0.003, "vt": 0.805, "locked": true, "tag": "base", "iq": false, "corner": "fs", "temp": 85.0, "iip3_dbm": -12.545, "iip3_hi_dbm": -10.089, "iip3_m35_dbm": -12.75, "im3_slope": 3.069}
+DONE {"flo": 3599989404.802, "fif": 99989404.802, "cg_i": 25.182, "g_lna": 23.865, "lo_diff_pk": 1.384, "lo_se_pk": 0.693, "lo_pk_v31def": 0.692, "i18": 0.003, "iv": 0.009, "i33": 0.003, "vt": 0.843, "locked": true, "tag": "base", "iq": false, "corner": "ss", "temp": -40.0, "iip3_dbm": -12.619, "iip3_hi_dbm": -10.479, "iip3_m35_dbm": -12.747, "im3_slope": 3.041}
+DONE {"flo": 3600000443.77, "fif": 100000443.77, "cg_i": 27.632, "g_lna": 25.649, "lo_diff_pk": 1.451, "lo_se_pk": 0.727, "lo_pk_v31def": 0.726, "i18": 0.004, "iv": 0.01, "i33": 0.003, "vt": 0.682, "locked": true, "tag": "base", "iq": false, "corner": "fs", "temp": -40.0, "iip3_dbm": -14.565, "iip3_hi_dbm": -13.406, "iip3_m35_dbm": -14.814, "im3_slope": 3.078}
+DONE {"flo": 3600000985.779, "fif": 100000985.779, "cg_i": 25.829, "g_lna": 24.394, "lo_diff_pk": 1.359, "lo_se_pk": 0.68, "lo_pk_v31def": 0.68, "i18": 0.004, "iv": 0.01, "i33": 0.003, "vt": 0.749, "locked": true, "tag": "base", "iq": false, "corner": "fs", "temp": 27.0, "iip3_dbm": -13.256, "iip3_hi_dbm": -11.423, "iip3_m35_dbm": -13.51, "im3_slope": 3.086}
+base sf          27C VT=0.690 LO=3.5996 GHz CG_i= 24.04 LO diffpk=1.313 I=3.5/8.6/3.0
+base sf          85C VT=0.750 LO=3.5998 GHz CG_i= 21.29 LO diffpk=1.184 I=3.5/8.1/2.9
+base sf         -40C VT=0.615 LO=3.5994 GHz CG_i= 26.85 LO diffpk=1.442 I=3.4/9.3/3.0
+base sf          27C VT=0.702 LO=3.6051 GHz CG_i= 23.83 LO diffpk=1.317 I=3.5/8.6/3.0
+base sf          85C VT=0.762 LO=3.6057 GHz CG_i= 21.08 LO diffpk=1.189 I=3.5/8.1/2.9
+base sf         -40C VT=0.627 LO=3.6046 GHz CG_i= 26.65 LO diffpk=1.446 I=3.4/9.3/3.0
+base sf          27C VT=0.691 LO=3.6000 GHz CG_i= 24.03 LO diffpk=1.313 I=3.5/8.6/3.0
+base sf          85C VT=0.750 LO=3.6000 GHz CG_i= 21.28 LO diffpk=1.185 I=3.5/8.1/2.9
+base sf         -40C VT=0.616 LO=3.6000 GHz CG_i= 26.83 LO diffpk=1.442 I=3.4/9.3/3.0
+DONE {"flo": 3600001220.996, "fif": 100001220.996, "cg_i": 24.025, "g_lna": 23.001, "lo_diff_pk": 1.313, "lo_se_pk": 0.658, "lo_pk_v31def": 0.656, "i18": 0.003, "iv": 0.009, "i33": 0.003, "vt": 0.691, "locked": true, "tag": "base", "iq": false, "corner": "sf", "temp": 27.0, "iip3_dbm": -12.718, "iip3_hi_dbm": -9.897, "iip3_m35_dbm": -12.812, "im3_slope": 3.026}
+DONE {"flo": 3600001194.073, "fif": 100001194.073, "cg_i": 21.281, "g_lna": 21.806, "lo_diff_pk": 1.185, "lo_se_pk": 0.593, "lo_pk_v31def": 0.592, "i18": 0.004, "iv": 0.008, "i33": 0.003, "vt": 0.75, "locked": true, "tag": "base", "iq": false, "corner": "sf", "temp": 85.0, "iip3_dbm": -11.491, "iip3_hi_dbm": -8.609, "iip3_m35_dbm": -11.598, "im3_slope": 3.033}
+DONE {"flo": 3600001088.575, "fif": 100001088.575, "cg_i": 26.827, "g_lna": 24.494, "lo_diff_pk": 1.442, "lo_se_pk": 0.722, "lo_pk_v31def": 0.721, "i18": 0.003, "iv": 0.009, "i33": 0.003, "vt": 0.616, "locked": true, "tag": "base", "iq": false, "corner": "sf", "temp": -40.0, "iip3_dbm": -14.438, "iip3_hi_dbm": -12.256, "iip3_m35_dbm": -14.547, "im3_slope": 3.029}
