@@ -6,7 +6,14 @@
   <atom:link href="https://b95901149.github.io/GF180PDK-Practice/feed.xml" rel="self" type="application/rss+xml"/>
   <description>New chapters and site changes of GF180PDK Practice, an RF chip flow with open-source tools. GF180PDK 實作練習的新章節與網站更新。</description>
   <language>en</language>
-  <lastBuildDate>Sun, 06 Dec 2026 21:00:00 +0800</lastBuildDate>
+  <lastBuildDate>Sun, 06 Dec 2026 18:40:00 +0800</lastBuildDate>
+  <item>
+   <title>Chapter 8 video done (about 13 minutes, Chinese narration and subtitles); the upload folder now includes ch08</title>
+   <link>https://b95901149.github.io/GF180PDK-Practice/#updates</link>
+   <guid isPermaLink="false">gf180pdk-practice-2026-12-06T18:40</guid>
+   <pubDate>Sun, 06 Dec 2026 18:40:00 +0800</pubDate>
+   <description>Chapter 8 video done (about 13 minutes, Chinese narration and subtitles); the upload folder now includes ch08 / 第 8 章影片完成（約 13 分鐘，中文配音與字幕）：上傳資料夾加入 ch08</description>
+  </item>
   <item>
    <title>Added chapter 8: RX-5G v4 — I/Q mixer, ESD at all 20 pads, inductor coupling extraction, main DRC at 0 errors with density fill, the final full layout; chapter 6's NF result corrected (Chinese and English, PDF)</title>
    <link>https://b95901149.github.io/GF180PDK-Practice/#updates</link>

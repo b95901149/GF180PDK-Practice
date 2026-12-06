@@ -12,6 +12,11 @@ window.SITE = {
  ],
  "updates": [
   {
+   "date": "2026-12-06 18:40",
+   "zh": "第 8 章影片完成（約 13 分鐘，中文配音與字幕）：上傳資料夾加入 ch08",
+   "en": "Chapter 8 video done (about 13 minutes, Chinese narration and subtitles); the upload folder now includes ch08"
+  },
+  {
    "date": "2026-12-06 21:00",
    "zh": "新增第 8 章：RX-5G v4——I/Q 混頻器、20 顆焊墊的 ESD、電感互耦萃取、主 DRC 0 錯誤與密度填充、最終完整版圖；更正第 6 章的 NF 結論（中英文、PDF）",
    "en": "Added chapter 8: RX-5G v4 — I/Q mixer, ESD at all 20 pads, inductor coupling extraction, main DRC at 0 errors with density fill, the final full layout; chapter 6's NF result corrected (Chinese and English, PDF)"
@@ -112,7 +117,7 @@ window.SITE = {
    "en": "First release: guides for ch0–ch5, the course site and the YouTube upload kit"
   }
  ],
- "last_update": "2026-12-06 21:00",
+ "last_update": "2026-12-06 18:40",
  "chapters": [
   {
    "n": "00",
